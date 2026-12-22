@@ -5,6 +5,7 @@
 - A model can have value sigs, such as `value sig Group { members: set Node }`. Two groups with the same members are the same group, and `Group[x]` is the group whose members are `x`. A warning tells when the scope has too few atoms for all values. Java Alloy cannot open a model with a value sig.
 - Check Refinement also compares predicates with fairness and liveness, such as `always eventually press`. A counterexample then says from which state the trace repeats.
 - The results of the commands of a run are below each other in the Alloy view, in the order of the model. A command without a name shows its text, such as `Run { no Key } for 2`, and not the number that Alloy gives it.
+- Models in Markdown files run, as in Java Alloy. The first line of the file must be `---`, the start of a header that ends with a second line `---`. A model can also open a module that is in a Markdown file.
 
 ## 0.3.1
 

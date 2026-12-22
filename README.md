@@ -34,7 +34,7 @@ Give the sigs in the fields an exact scope, as in `for exactly 6 Node`, when you
 
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
 
-**Edit models.** You get errors while you type, colours for the Alloy 6 keywords, definitions, references, renaming over files, and an outline. Alloy code blocks in Markdown files work too.
+**Edit models.** You get errors while you type, colours for the Alloy 6 keywords, definitions, references, renaming over files, and an outline. A Markdown file works too when its first line is `---`, the start of a header that ends with a second line `---`. Alloy then reads the code blocks that start with ```` ```alloy ````.
 
 ## Commands and keys
 

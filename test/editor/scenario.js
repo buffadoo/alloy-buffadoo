@@ -177,6 +177,19 @@ async function scenario() {
         assert.deepStrictEqual(history.runs[0].commands.map(({ title }) => title),
             ["Run { some Key } for 2", "Run hasKeys for 3", "Check { no Key }"]);
     });
+    await step("a model in a Markdown file", async () => {
+        const model = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "keys.md"));
+        await vscode.window.showTextDocument(model);
+        const [lens] = await until(async () => {
+            const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", model);
+            return found.length === 1 && found;
+        }, "lens in Markdown");
+        assert.strictEqual(lens.range.start.line, 12);
+        await vscode.commands.executeCommand(lens.command.command, ...lens.command.arguments);
+        await finished(16);
+        assert.deepStrictEqual(history.runs[0].commands.map(({ title, outcome }) => [title, outcome]),
+            [["Run { some Key } for 2", "instance"]]);
+    });
 }
 
 exports.run = async () => {
