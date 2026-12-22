@@ -83,6 +83,46 @@ async function scenario() {
         await until(() => vscode.window.tabGroups.all.some(group =>
             group.tabs.some(tab => /^Alloy Visualizer: /.test(tab.label))), "title of the visualizer");
     });
+    // Takes the choice at the given place in each list, and the default scope in the last box. In the
+    // list of the variables to hide it marks the variable at the given place.
+    const choose = async (name, places, hidden) => {
+        let failure;
+        command(name).then(undefined, error => failure = error);
+        for (const place of hidden === undefined ? [...places, 0] : [...places, hidden, 0]) {
+            await new Promise(resolve => setTimeout(resolve, 700));
+            for (let i = 0; i < place; i++)
+                await vscode.commands.executeCommand("workbench.action.quickOpenSelectNext");
+            if (hidden !== undefined && place === hidden)
+                await vscode.commands.executeCommand("workbench.action.quickPickManyToggle");
+            await vscode.commands.executeCommand("workbench.action.acceptSelectedQuickOpenItem");
+            if (failure) throw failure;
+        }
+    };
+    const checked = async (number, title, outcome) => {
+        await finished(number);
+        const [card] = history.runs[0].commands;
+        assert.deepStrictEqual([card.title, card.outcome], [title, outcome], JSON.stringify(card));
+        return card;
+    };
+    // The lists have the predicates in the order of the server.
+    await step("check a refinement and a reachability", async () => {
+        const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "lamp.als"));
+        await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
+        const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", lamp);
+        const names = symbols.filter(({ kind }) => kind === vscode.SymbolKind.Boolean).map(({ name }) => name).filter(name => name !== "$$Default");
+        const place = (name, without) => names.filter(other => other !== without).indexOf(name);
+        await choose("checkRefinement", [place("keepsChanging"), place("choosesFirst", "keepsChanging"), 0]);
+        const failed = await checked(7, "keepsChanging refines choosesFirst", "doesNotHold");
+        assert.match(failed.states, /State 0\n  shown = \{Off/);
+        // The previous choices are now the first ones.
+        await choose("checkRefinement", [1 + place("choosesLate", "keepsChanging"), 0], 2);
+        await checked(8, "choosesLate refines choosesFirst hiding planned", "holds");
+        await choose("checkReachability", [place("isOff"), 0]);
+        await checked(9, "isOff stays reachable", "holds");
+        await choose("checkReachability", [0, 1 + place("choosesLate", "isOff")]);
+        const late = await checked(10, "isOff stays reachable within choosesLate", "doesNotHold");
+        assert.match(late.states, /State 1/);
+    });
     if (process.env.ALLOY_TEST_WAIT) {
         await vscode.commands.executeCommand("workbench.action.closeSidebar");
         await new Promise(resolve => setTimeout(resolve, Number(process.env.ALLOY_TEST_WAIT)));
@@ -92,7 +132,7 @@ async function scenario() {
         await command("showParseTree");
         await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
         await command("showMetamodel");
-        await finished(7);
+        await finished(11);
         assert.strictEqual(history.runs[0].commands[0].title, "Metamodel");
     });
     await step("a model with a syntax error", async () => {
@@ -102,7 +142,7 @@ async function scenario() {
         await until(() => vscode.languages.getDiagnostics(file).length > 0, "diagnostics");
         void command("runAllCommands");
         await new Promise(resolve => setTimeout(resolve, 1000));
-        assert.strictEqual(history.runs[0].number, 7);
+        assert.strictEqual(history.runs[0].number, 11);
     });
 }
 

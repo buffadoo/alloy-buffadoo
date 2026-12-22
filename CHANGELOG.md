@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- The new command Check Refinement answers whether every trace of one predicate is a trace of another when you hide variables. Check Reachability answers whether a predicate can still become true from every state. Both check traces of any length.
+- The extension includes the mCRL2 tools that these commands use.
+
 ## 0.2.4
 
 - The licence of the `alloy` program names Buffadoo.

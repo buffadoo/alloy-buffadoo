@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 import {
-    CodeLens, LanguageClient, LanguageClientOptions, Middleware, ServerOptions, State
+    CodeLens, LanguageClient, LanguageClientOptions, Middleware, ServerOptions, State, SymbolInformation
 } from 'vscode-languageclient/node';
 import { Settings } from '../settings';
+import { alloyProgram } from './alloyProgram';
 import { JavaAlloy } from './javaAlloy';
 import { RunTarget } from './runTarget';
 import { UnwrappedParameter } from './unwrappedParameter';
@@ -18,9 +19,8 @@ export class LanguageServer {
     private listedCommands: ListedCommand[] = [];
 
     constructor(context: vscode.ExtensionContext, java: JavaAlloy | undefined, middleware: Middleware) {
-        const program = Settings.languageServerPath || context.asAbsolutePath('bin/alloy');
         const usesJava = Settings.useJavaLanguageServer && java !== undefined;
-        const serverOptions: ServerOptions = usesJava ? () => java.startLanguageServer() : { command: program, args: ['ls'] };
+        const serverOptions: ServerOptions = usesJava ? () => java.startLanguageServer() : { command: alloyProgram(context), args: ['ls'] };
         const clientOptions: LanguageClientOptions = {
             documentSelector: ['alloy', 'markdown'].map(language => ({ scheme: 'file', language })),
             // A model that a command can run then has no errors in the editor. Java's server ignores the option.
@@ -66,6 +66,12 @@ export class LanguageServer {
         this.listedCommands = [];
         await this.client.sendRequest('ListAlloyCommands', new UnwrappedParameter(uri));
         return this.listedCommands.map(({ title, command }) => ({ title, target: command.arguments }));
+    }
+
+    /** The names of a model, or nothing for a model with errors. */
+    async symbolsOf(uri: string): Promise<SymbolInformation[]> {
+        return await this.client.sendRequest<SymbolInformation[] | null>(
+            'textDocument/documentSymbol', { textDocument: { uri } }) ?? [];
     }
 
     async commandAt(uri: string, position: vscode.Position): Promise<RunTarget | undefined> {

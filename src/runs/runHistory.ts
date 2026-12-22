@@ -1,6 +1,7 @@
+import { TraceCheckOutcome, TraceCheckResult } from '../traceChecks/traceCheckResult';
 import { OutputKind, OutputMessage } from './outputMessage';
 
-export type Outcome = 'running' | 'instance' | 'counterexample' | 'noInstance' | 'noCounterexample' | 'done' | 'stopped';
+export type Outcome = 'running' | 'instance' | 'counterexample' | 'noInstance' | 'noCounterexample' | 'done' | TraceCheckOutcome;
 
 export interface ResultPart {
     text: string;
@@ -15,6 +16,8 @@ export interface CommandResult {
     activity: string;
     result: ResultPart[];
     details: string[];
+    /** The states of the counterexample of a trace check. */
+    states?: string;
 }
 
 export interface Run {
@@ -54,6 +57,16 @@ export class RunHistory {
             case OutputKind.result: this.addResult(run, output); break;
             default: this.addProgress(run, output);
         }
+    }
+
+    startTraceCheck(title: string): void {
+        this.startCommand(this.startRun(), title).activity = 'Checking with mCRL2...';
+    }
+
+    completeTraceCheck({ outcome, text, states }: TraceCheckResult): void {
+        const [run] = this.runs;
+        Object.assign(run.commands[0], { outcome, states, result: [{ text }] });
+        this.complete(run, '');
     }
 
     /** Ends the current run when the server stops before it says so. */

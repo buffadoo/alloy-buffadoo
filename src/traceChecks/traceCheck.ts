@@ -1,0 +1,42 @@
+/** A check of all traces of a model by mCRL2, as the alloy program takes it. */
+export interface TraceCheck {
+    title: string;
+    parameters: string[];
+}
+
+export interface Refinement {
+    concrete: string;
+    abstract: string;
+    hidden: string[];
+    scope: string;
+}
+
+export interface Reachability {
+    predicate: string;
+    /** The predicate that the traces satisfy, or an empty text for all traces of the model. */
+    within: string;
+    scope: string;
+}
+
+function option(name: string, value: string): string[] {
+    return value ? [name, value] : [];
+}
+
+function scopeText(scope: string): string {
+    return scope ? ` for ${scope}` : '';
+}
+
+export function checkOfRefinement({ concrete, abstract, hidden, scope }: Refinement): TraceCheck {
+    const hiding = hidden.length > 0 ? ` hiding ${hidden.join(', ')}` : '';
+    return {
+        title: `${concrete} refines ${abstract}${hiding}${scopeText(scope)}`,
+        parameters: ['refine', '-c', concrete, '-a', abstract, ...option('-h', hidden.join(',')), ...option('-s', scope)]
+    };
+}
+
+export function checkOfReachability({ predicate, within, scope }: Reachability): TraceCheck {
+    return {
+        title: `${predicate} stays reachable${within ? ` within ${within}` : ''}${scopeText(scope)}`,
+        parameters: ['reach', '-p', predicate, ...option('-w', within), ...option('-s', scope)]
+    };
+}

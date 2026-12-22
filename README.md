@@ -8,6 +8,13 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 
 **Run commands.** Each `run` and `check` has a link above it. The view *Alloy* at the bottom shows a card for each command with its outcome, its time and a button that opens the instance or counterexample.
 
+**Check all traces.** Two commands check traces of any length with the mCRL2 tools, which are in the extension. They ask for predicates of the model that have no parameters.
+
+- *Check Refinement* answers whether every trace of one predicate is also a trace of another, when the variables that you hide are left out.
+- *Check Reachability* answers whether a predicate can still become true from every state of every trace.
+
+The card shows the answer, and the states of a counterexample when there is one. The answer is for the scope that you give, and the facts of the model always apply. Predicates and facts that need liveness, such as `eventually`, give no verdict. The predicate to reach is about one state, so it has no primes.
+
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
 
 **Edit models.** You get errors while you type, colours for the Alloy 6 keywords, definitions, references, renaming over files, and an outline. Alloy code blocks in Markdown files work too.
@@ -23,6 +30,8 @@ Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
 | Alloy: Choose a Command to Run | <kbd>C</kbd> |
 | Alloy: Run Latest Command Again | <kbd>L</kbd> |
 | Alloy: Stop the Run | <kbd>S</kbd> |
+| Alloy: Check Refinement | <kbd>F</kbd> |
+| Alloy: Check Reachability | <kbd>H</kbd> |
 | Alloy: Open Latest Instance | <kbd>I</kbd> |
 | Alloy: Show Metamodel | <kbd>M</kbd> |
 | Alloy: Show Parse Tree | <kbd>T</kbd> |
@@ -50,4 +59,4 @@ Turn off other extensions for Alloy, because they give the same files a second l
 
 ## Credits
 
-Alloy is made by the [Alloy community](https://alloytools.org/). This extension began as a version of the [Alloy extension of Arash Sahebolamri](https://github.com/s-arash/VSCodeAlloyExtension) and was written anew in version 0.2.0.
+Alloy is made by the [Alloy community](https://alloytools.org/). The checks of all traces use the tools of [mCRL2](https://www.mcrl2.org/). This extension began as a version of the [Alloy extension of Arash Sahebolamri](https://github.com/s-arash/VSCodeAlloyExtension) and was written anew in version 0.2.0.

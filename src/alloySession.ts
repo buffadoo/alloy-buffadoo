@@ -4,10 +4,15 @@ import { ModelCommands } from './runs/modelCommands';
 import { OutputMessage } from './runs/outputMessage';
 import { RunHistory } from './runs/runHistory';
 import { RunResultsView } from './runs/runResultsView';
+import { alloyProgram } from './server/alloyProgram';
 import { JavaAlloy } from './server/javaAlloy';
 import { LanguageServer } from './server/languageServer';
 import { RunLinks } from './server/runLinks';
 import { Settings } from './settings';
+import { TraceCheck } from './traceChecks/traceCheck';
+import { TraceCheckCommands } from './traceChecks/traceCheckCommands';
+import { TraceCheckProgram } from './traceChecks/traceCheckProgram';
+import { resultOf } from './traceChecks/traceCheckResult';
 import { VisualizerPage } from './visualizer/visualizerPage';
 import { VisualizerPanel } from './visualizer/visualizerPanel';
 
@@ -21,14 +26,19 @@ export class AlloySession {
     private readonly results: RunResultsView;
     private readonly commands: ModelCommands;
     private readonly parseTree: ParseTreeView;
+    private readonly traceCheckProgram: TraceCheckProgram;
+    private readonly traceCheckCommands: TraceCheckCommands;
 
     constructor(private readonly context: vscode.ExtensionContext) {
         const jar = Settings.javaAlloyJar;
         this.java = jar ? new JavaAlloy(jar, message => void vscode.window.showErrorMessage(message)) : undefined;
         this.server = new LanguageServer(context, this.java, this.links.middleware);
         this.results = new RunResultsView(context.extensionUri, this.history,
-            { stop: () => void this.server.stopRun(), open: link => this.openResult(link) });
-        this.commands = new ModelCommands(this.server, this.history);
+            { stop: () => void this.stopRun(), open: link => this.openResult(link) });
+        this.commands = new ModelCommands(this.server, this.history, () => this.stopRun());
+        this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context), context.asAbsolutePath('bin/mcrl2'));
+        this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, context.workspaceState,
+            (check, modelFile) => this.checkTraces(check, modelFile));
         this.parseTree = new ParseTreeView(this.server.client);
         this.visualizer = new VisualizerPanel(this.server.client,
             new VisualizerPage(context.asAbsolutePath('webview')), context.globalState);
@@ -44,6 +54,7 @@ export class AlloySession {
             vscode.window.registerWebviewViewProvider(RunResultsView.viewName, this.results),
             vscode.workspace.onDidChangeConfiguration(change => this.applySettings(change)),
             ...this.commands.register(),
+            ...this.traceCheckCommands.register(),
             ...this.parseTree.register(),
             vscode.commands.registerCommand('alloyBuffadoo.openLatestInstance', () => this.openLatestInstance()),
             vscode.commands.registerCommand('alloyBuffadoo.showParseTree', () =>
@@ -53,6 +64,7 @@ export class AlloySession {
     }
 
     async stop(): Promise<void> {
+        this.traceCheckProgram.stop();
         await this.server.client.stop();
         this.java?.dispose();
     }
@@ -64,7 +76,25 @@ export class AlloySession {
         this.results.update();
     }
 
+    private async checkTraces(check: TraceCheck, modelFile: string): Promise<void> {
+        this.history.startTraceCheck(check.title);
+        void this.results.reveal();
+        this.results.update();
+        this.history.completeTraceCheck(resultOf(await this.traceCheckProgram.run(check, modelFile)));
+        this.results.update();
+    }
+
+    private async stopRun(): Promise<void> {
+        if (this.traceCheckProgram.isRunning)
+            this.traceCheckProgram.stop();
+        else
+            await this.server.stopRun();
+    }
+
     private abandonRun(): void {
+        // A trace check does not need the language server.
+        if (this.traceCheckProgram.isRunning)
+            return;
         this.history.abandonRun('The language server stopped.');
         this.results.update();
     }

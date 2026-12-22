@@ -8,7 +8,8 @@ const modelLanguages = ['alloy', 'markdown'];
 
 /** The commands of the command palette that run the commands of the model in the editor. */
 export class ModelCommands {
-    constructor(private readonly server: LanguageServer, private readonly history: RunHistory) { }
+    constructor(private readonly server: LanguageServer, private readonly history: RunHistory,
+        private readonly stop: () => Promise<void>) { }
 
     register(): vscode.Disposable[] {
         const actions: { [name: string]: (...parameters: any[]) => unknown } = {
@@ -21,7 +22,7 @@ export class ModelCommands {
                 this.run(() => this.server.runLatest(document.uri.toString()))),
             'alloyBuffadoo.showMetamodel': () => this.withModel(({ document }) =>
                 this.run(() => this.server.showMetamodel(document.uri.toString()))),
-            'alloyBuffadoo.stopRun': () => this.server.stopRun()
+            'alloyBuffadoo.stopRun': () => this.stop()
         };
         return Object.entries(actions).map(([name, action]) => vscode.commands.registerCommand(name, action, this));
     }
@@ -55,12 +56,12 @@ export class ModelCommands {
         });
     }
 
-    /** The server reads the models from their files and runs one thing at a time. */
-    private async run(start: () => Promise<void>): Promise<void> {
+    /** Saves the models, because Alloy reads them from their files, and runs one thing at a time. */
+    async run(start: () => Promise<void>): Promise<void> {
         if (this.history.isRunning) {
             const answer = await vscode.window.showInformationMessage('Alloy is still running a command.', 'Stop It');
             if (answer)
-                await this.server.stopRun();
+                await this.stop();
             return;
         }
         for (const document of vscode.workspace.textDocuments)

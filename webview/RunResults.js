@@ -6,7 +6,8 @@
     const page = document.getElementById("runs");
     const names = {
         running: "Running", instance: "Instance found", counterexample: "Counterexample found",
-        noInstance: "No instance", noCounterexample: "No counterexample", done: "Done", stopped: "Not finished"
+        noInstance: "No instance", noCounterexample: "No counterexample", done: "Done", stopped: "Not finished",
+        holds: "Holds", doesNotHold: "Does not hold", noVerdict: "No verdict"
     };
     // The cards whose details the user opened, by run and place.
     const opened = new Set();
@@ -46,6 +47,8 @@
             node.append(element("p", "unexpected", "This is not what the command expects."));
         if (command.activity || text)
             node.append(element("p", "text", command.activity || text));
+        if (command.states)
+            node.append(element("pre", "states", command.states));
         for (const { link, text: linkedText } of command.result)
             if (link)
                 node.append(button(command.title === "Metamodel" ? "Show metamodel" : linkText(link, linkedText),

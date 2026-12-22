@@ -1,0 +1,78 @@
+const test = require("node:test"), assert = require("node:assert");
+const fs = require("fs"), os = require("os"), path = require("path");
+const { ModelNames } = require("../out/test/traceChecks/modelNames.js");
+const { checkOfRefinement, checkOfReachability } = require("../out/test/traceChecks/traceCheck.js");
+const { resultOf } = require("../out/test/traceChecks/traceCheckResult.js");
+const { TraceCheckProgram } = require("../out/test/traceChecks/traceCheckProgram.js");
+const { RunHistory } = require("../out/test/runs/runHistory.js");
+
+const kinds = { sig: 5, field: 8, one: 19, pred: 17, fun: 12 };
+
+test("the names are those that a trace check can use", () => {
+    const text = `one sig Room {}
+var one sig lamp, spare in Room {}
+one var sig door in Room {}
+sig Book { var place, owner: Room, title: Room, var reader: lone Room }
+pred open { some Book }
+pred lend[b: Book] { some b.place }
+pred give (b: Book) { some b.place }
+fun first: Room { Room }`;
+    const at = (kind, name, containerName) => ({ name, kind: kinds[kind], containerName, offset: text.search(new RegExp(`\\b${name}\\b`)) });
+    const names = new ModelNames(text, [at("one", "Room"), at("one", "lamp"), at("one", "spare"), at("one", "door"), at("sig", "Book"),
+        ...["place", "owner", "title", "reader"].map(name => at("field", name, "Book")),
+        at("pred", "open"), at("pred", "lend"), at("pred", "give"), at("fun", "first"), { name: "$$Default", kind: kinds.pred, offset: 0 }]);
+    assert.deepStrictEqual(names.predicates, ["open"]);
+    assert.deepStrictEqual(names.variables, ["lamp", "spare", "door", "Book.place", "Book.owner", "Book.reader"]);
+});
+
+test("the choices become the parameters of the program", () => {
+    assert.deepStrictEqual(checkOfRefinement({ concrete: "Late", abstract: "Planned", hidden: ["plan", "Book.place"], scope: "3 but 2 Book" }), {
+        title: "Late refines Planned hiding plan, Book.place for 3 but 2 Book",
+        parameters: ["refine", "-c", "Late", "-a", "Planned", "-h", "plan,Book.place", "-s", "3 but 2 Book"] });
+    assert.deepStrictEqual(checkOfReachability({ predicate: "off", within: "", scope: "" }),
+        { title: "off stays reachable", parameters: ["reach", "-p", "off"] });
+});
+
+test("the exit code gives the outcome", () => {
+    assert.deepStrictEqual(resultOf({ exitCode: 0, output: "It holds.\n", errors: "" }), { outcome: "holds", text: "It holds.", states: "" });
+    assert.deepStrictEqual(resultOf({ exitCode: 2, output: "It fails:\nState 0\n  x = {}\n", errors: "" }),
+        { outcome: "doesNotHold", text: "It fails:", states: "State 0\n  x = {}" });
+    assert.deepStrictEqual(resultOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: There is no predicate p\n" }),
+        { outcome: "noVerdict", text: "There is no predicate p", states: "" });
+    assert.strictEqual(resultOf({ exitCode: null, output: "", errors: "" }).outcome, "stopped");
+});
+
+test("a trace check is a run of one card", () => {
+    const history = new RunHistory();
+    history.startTraceCheck("a refines b");
+    assert.strictEqual(history.isRunning, true);
+    history.completeTraceCheck({ outcome: "doesNotHold", text: "It fails:", states: "State 0" });
+    const [{ running, commands: [card] }] = history.runs;
+    assert.strictEqual(running, false);
+    assert.deepStrictEqual([card.title, card.outcome, card.states, card.activity], ["a refines b", "doesNotHold", "State 0", ""]);
+});
+
+test("a stop ends the program and what it started, and removes its folder", async () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "alloy-test-")), notes = path.join(folder, "notes");
+    const script = path.join(folder, "alloy");
+    fs.writeFileSync(script, `#!/bin/sh\nsleep 60 &\necho "$! $TMPDIR $ALLOY_MCRL2_BIN" > "$2"\nwait\n`, { mode: 0o755 });
+    delete process.env.ALLOY_MCRL2_BIN;
+    const program = new TraceCheckProgram(script, "/tools");
+    const end = program.run({ title: "", parameters: ["reach"] }, notes);
+    while (!fs.existsSync(notes) || !fs.readFileSync(notes, "utf8").endsWith("\n"))
+        await new Promise(resolve => setTimeout(resolve, 20));
+    assert.strictEqual(program.isRunning, true);
+    program.stop();
+    assert.strictEqual((await end).exitCode, null);
+    const [started, workFolder, tools] = fs.readFileSync(notes, "utf8").trim().split(" ");
+    assert.throws(() => process.kill(Number(started), 0));
+    assert.strictEqual(fs.existsSync(workFolder), false);
+    assert.strictEqual(tools, "/tools");
+    assert.strictEqual(program.isRunning, false);
+    fs.rmSync(folder, { recursive: true });
+});
+
+test("a program that is not there gives no verdict", async () => {
+    const end = await new TraceCheckProgram("/no/alloy", "/tools").run({ title: "", parameters: [] }, "a.als");
+    assert.strictEqual(resultOf(end).outcome, "noVerdict");
+});
