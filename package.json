@@ -1,0 +1,262 @@
+{
+  "name": "alloy-buffadoo",
+  "displayName": "Alloy (Buffadoo)",
+  "description": "Write, run and visualize Alloy 6 models. Includes the analyzer, so Java is not needed.",
+  "version": "0.2.4",
+  "publisher": "Buffadoo",
+  "license": "SEE LICENSE IN LICENCE",
+  "icon": "images/icon.png",
+  "author": {
+    "name": "Buffadoo"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/buffadoo/alloy-buffadoo.git"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization"
+  ],
+  "keywords": [
+    "alloy",
+    "alloy 6",
+    "formal methods",
+    "model checking",
+    "specification"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "alloy",
+        "aliases": [
+          "Alloy",
+          "alloy"
+        ],
+        "extensions": [
+          ".als"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "alloy",
+        "scopeName": "source.alloy",
+        "path": "./syntaxes/alloy.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.alloy.codeblock",
+        "path": "./syntaxes/alloy.markdown.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.alloy": "alloy"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "alloyBuffadoo.runCommandAtCursor",
+        "title": "Run Command at Cursor",
+        "category": "Alloy",
+        "icon": "$(play)"
+      },
+      {
+        "command": "alloyBuffadoo.runAllCommands",
+        "title": "Run All Commands",
+        "category": "Alloy",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "alloyBuffadoo.chooseCommandToRun",
+        "title": "Choose a Command to Run",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.runLatestCommandAgain",
+        "title": "Run Latest Command Again",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.stopRun",
+        "title": "Stop the Run",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.openLatestInstance",
+        "title": "Open Latest Instance",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.showMetamodel",
+        "title": "Show Metamodel",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.showParseTree",
+        "title": "Show Parse Tree",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.openJavaAlloy",
+        "title": "Open Java Alloy",
+        "category": "Alloy"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "alloyBuffadoo.runCommandAtCursor",
+        "key": "ctrl+alt+a r",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.runAllCommands",
+        "key": "ctrl+alt+a a",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.chooseCommandToRun",
+        "key": "ctrl+alt+a c",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.runLatestCommandAgain",
+        "key": "ctrl+alt+a l",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.stopRun",
+        "key": "ctrl+alt+a s",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.openLatestInstance",
+        "key": "ctrl+alt+a i",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.showMetamodel",
+        "key": "ctrl+alt+a m",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      },
+      {
+        "command": "alloyBuffadoo.showParseTree",
+        "key": "ctrl+alt+a t",
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "alloyBuffadoo.runCommandAtCursor",
+          "when": "resourceLangId == alloy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "alloyBuffadoo.runAllCommands",
+          "when": "resourceLangId == alloy",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "alloyBuffadoo.runCommandAtCursor",
+          "when": "resourceLangId == alloy",
+          "group": "1_run@1"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "alloyBuffadoo",
+          "title": "Alloy",
+          "icon": "$(beaker)"
+        }
+      ]
+    },
+    "views": {
+      "alloyBuffadoo": [
+        {
+          "id": "alloyBuffadoo.runResults",
+          "name": "Results",
+          "type": "webview"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "alloyBuffadoo.parseTree",
+          "name": "Alloy Parse Tree",
+          "when": "alloyBuffadoo.parseTreeShown"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Alloy",
+      "properties": {
+        "alloy.runLinkPlace": {
+          "type": "string",
+          "enum": [
+            "aboveCommand",
+            "onKeyword"
+          ],
+          "enumDescriptions": [
+            "A link above each command.",
+            "A link on the word run or check, so that no lines are added to the editor."
+          ],
+          "default": "aboveCommand",
+          "description": "Where the editor shows the link that runs a command."
+        },
+        "alloy.modernTheme": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the visualizer with a modern look, in the colours of VS Code. When off, it looks as in Java's Alloy. The Theme menu of the visualizer changes this too."
+        },
+        "alloy.languageServerPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path of another alloy program of the C++ version of Alloy (alloy-cpp) to run the language server. When empty, the program in the extension runs it. Reload the window after a change."
+        },
+        "alloy.javaAlloyJar": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Path of a Java Alloy jar with a language server, for the command Open Java Alloy and the setting alloy.useJavaLanguageServer. Needs Java. Reload the window after a change."
+        },
+        "alloy.useJavaLanguageServer": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "description": "For testing: run the language server and the visualizer of the jar in alloy.javaAlloyJar instead of the C++ version. Reload the window after a change."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js",
+    "vscode:prepublish": "npm run check && npm run build -- --minify",
+    "package-extension": "node scripts/package.js",
+    "test": "npm run check && esbuild src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts --bundle --platform=node --format=cjs --outdir=out/test && node --test test/*.test.js",
+    "test:editor": "npm run build && node test/editor/start.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "5.9"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  }
+}

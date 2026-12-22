@@ -1,0 +1,11 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENCE
+!language-configuration.json
+!syntaxes/**
+!webview/**
+!images/**
+!out/extension.js
+!bin/**

@@ -1,0 +1,135 @@
+import { OutputKind, OutputMessage } from './outputMessage';
+
+export type Outcome = 'running' | 'instance' | 'counterexample' | 'noInstance' | 'noCounterexample' | 'done' | 'stopped';
+
+export interface ResultPart {
+    text: string;
+    link?: string;
+}
+
+/** What is known about one command of a run. */
+export interface CommandResult {
+    title: string;
+    outcome: Outcome;
+    unexpected: boolean;
+    activity: string;
+    result: ResultPart[];
+    details: string[];
+}
+
+export interface Run {
+    number: number;
+    running: boolean;
+    commands: CommandResult[];
+    notes: string[];
+}
+
+const activities = /^(Generating CNF|Solving|Writing the XML file|Starting the solver)\.\.\.$/;
+const outcomes: [RegExp, Outcome][] = [
+    [/No counterexample found/, 'noCounterexample'],
+    [/Counterexample found/, 'counterexample'],
+    [/No instance found/, 'noInstance'],
+    [/Instance found/, 'instance']
+];
+
+/** The runs of this session, made from the messages that the server sends while it runs commands. */
+export class RunHistory {
+    private static readonly maximumLength = 20;
+    readonly runs: Run[] = [];
+    latestInstance: string | undefined;
+    private inSummary = false;
+    private count = 0;
+
+    get isRunning(): boolean {
+        return this.runs[0]?.running ?? false;
+    }
+
+    add(output: OutputMessage): void {
+        const run = this.isRunning ? this.runs[0] : this.startRun();
+        if (output.link?.startsWith('XML: '))
+            this.latestInstance = output.link;
+        switch (output.messageType) {
+            case OutputKind.runCompleted: this.complete(run, output.message.trim()); break;
+            case OutputKind.warning: run.notes.push(output.message.trim()); break;
+            case OutputKind.result: this.addResult(run, output); break;
+            default: this.addProgress(run, output);
+        }
+    }
+
+    /** Ends the current run when the server stops before it says so. */
+    abandonRun(reason: string): void {
+        if (this.isRunning)
+            this.complete(this.runs[0], reason);
+    }
+
+    clear(): void {
+        this.runs.splice(this.isRunning ? 1 : 0);
+    }
+
+    private startRun(): Run {
+        const run: Run = { number: ++this.count, running: true, commands: [], notes: [] };
+        this.runs.unshift(run);
+        this.runs.splice(RunHistory.maximumLength);
+        this.inSummary = false;
+        return run;
+    }
+
+    private startCommand(run: Run, title: string): CommandResult {
+        const command: CommandResult =
+            { title, outcome: 'running', unexpected: false, activity: '', result: [], details: [] };
+        run.commands.push(command);
+        return command;
+    }
+
+    private complete(run: Run, message: string): void {
+        run.running = false;
+        for (const command of run.commands) {
+            command.activity = '';
+            if (command.outcome === 'running')
+                command.outcome = 'stopped';
+        }
+        if (message)
+            run.notes.push(message === 'failure' ? 'The run failed.' : message);
+    }
+
+    private addProgress(run: Run, output: OutputMessage): void {
+        const title = /^Executing "(.*)"$/s.exec(output.message.trim());
+        if (title) {
+            this.startCommand(run, title[1]);
+            return;
+        }
+        // The cards of the commands already show what the summary repeats.
+        this.inSummary ||= /^\d+ commands were executed/.test(output.message);
+        const command = run.commands.at(-1);
+        if (this.inSummary || !command)
+            return;
+        if (output.replaceLast)
+            command.details.pop();
+        for (const line of output.message.split('\n').map(text => text.trim()).filter(text => text)) {
+            if (activities.test(line))
+                command.activity = line;
+            else
+                command.details.push(line);
+        }
+    }
+
+    private addResult(run: Run, output: OutputMessage): void {
+        if (this.inSummary && output.link)
+            return;
+        const current = run.commands.at(-1);
+        if (!output.link && (this.inSummary || !current || /^There (were|are) /.test(output.message))) {
+            run.notes.push(output.message.trim());
+            return;
+        }
+        const command = current ?? this.startCommand(run, 'Metamodel');
+        command.activity = '';
+        const outcome = outcomes.find(([pattern]) => pattern.test(output.message));
+        if (outcome) {
+            command.outcome = outcome[1];
+            command.unexpected = output.message.includes('contrary to expectation');
+        } else if (command.outcome === 'running') {
+            command.outcome = 'done';
+        }
+        command.result.push({ text: output.message.replace(/\s+/g, ' '), link: output.link });
+    }
+}

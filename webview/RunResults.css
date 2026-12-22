@@ -1,0 +1,28 @@
+body { color: var(--vscode-foreground); font: var(--vscode-font-size) var(--vscode-font-family); padding: 0 16px 16px; }
+h1, h2, p, pre { margin: 0; }
+h1 { font-size: 1em; font-weight: 600; opacity: .8; }
+h2 { font-size: 1.05em; font-weight: 600; overflow-wrap: anywhere; }
+.run { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 12px; align-items: start; }
+.run + .run { border-top: 1px solid var(--vscode-panel-border); padding-top: 12px; }
+.head, .note { grid-column: 1 / -1; }
+.head { display: flex; align-items: center; gap: 12px; }
+.card { --outcome: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-panel-border); border-left: 3px solid var(--outcome); border-radius: 4px; padding: 10px 12px; display: grid; gap: 8px; justify-items: start; }
+.card header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.badge { color: var(--outcome); border: 1px solid currentColor; border-radius: 9px; padding: 0 8px; font-size: .85em; line-height: 1.6; }
+.running { --outcome: var(--vscode-charts-blue); }
+.instance, .noCounterexample { --outcome: var(--vscode-charts-green); }
+.counterexample { --outcome: var(--vscode-charts-red); }
+.noInstance, .stopped { --outcome: var(--vscode-charts-orange); }
+.text { color: var(--vscode-descriptionForeground); }
+.unexpected { color: var(--vscode-errorForeground); font-weight: 600; }
+.details { width: 100%; }
+.details summary { cursor: pointer; }
+.details pre { font-family: var(--vscode-editor-font-family); font-size: .9em; margin-top: 6px; white-space: pre-wrap; }
+button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 0; border-radius: 3px; cursor: pointer; font: inherit; padding: 4px 12px; }
+button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button.open { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+button.open:hover { background: var(--vscode-button-hoverBackground); }
+button:focus-visible, summary:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+button.problems { background: none; color: var(--vscode-textLink-foreground); justify-self: start; padding: 0; }
+.clear { margin-top: 16px; }
+.empty { color: var(--vscode-descriptionForeground); margin-top: 16px; }

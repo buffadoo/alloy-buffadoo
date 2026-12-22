@@ -1,0 +1,30 @@
+// Runs scenario.js in a separate window of the installed VS Code, with its own
+// settings and without other extensions:
+//   node test/editor/start.js [port for the developer tools]
+const { spawn } = require("child_process");
+const fs = require("fs"), os = require("os"), path = require("path");
+
+const program = process.env.VSCODE_PROGRAM || "/Applications/Visual Studio Code.app/Contents/MacOS/Code";
+const extension = path.join(__dirname, "../.."), folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "alloy-"));
+fs.cpSync(path.join(__dirname, "../models"), path.join(folder, "models"), { recursive: true });
+const settings = { "chat.disableAIFeatures": true, "telemetry.telemetryLevel": "off", "extensions.autoUpdate": false,
+    "git.enabled": false, "workbench.secondarySideBar.defaultVisibility": "hidden", "editor.minimap.enabled": false, "typescript.disableAutomaticTypeAcquisition": true,
+};
+fs.mkdirSync(path.join(folder, "user/User"), { recursive: true });
+fs.writeFileSync(path.join(folder, "user/User/settings.json"), JSON.stringify(settings));
+console.log("folder: " + folder);
+const report = path.join(folder, "report.txt");
+const environment = { ...process.env, ALLOY_TEST_MODELS: path.join(folder, "models"), ALLOY_TEST_REPORT: report };
+for (const name of Object.keys(environment))
+    if (name.startsWith("VSCODE_") || name === "ELECTRON_RUN_AS_NODE")
+        delete environment[name];
+spawn(program, [`--user-data-dir=${folder}/user`, `--extensions-dir=${folder}/extensions`,
+    `--extensionDevelopmentPath=${extension}`, `--extensionTestsPath=${path.join(__dirname, "scenario.js")}`,
+    "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes", "--disable-gpu", "--disable-updates",
+    "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows",
+    ...(process.argv[2] ? [`--remote-debugging-port=${process.argv[2]}`] : []), path.join(folder, "models")],
+    { env: environment, stdio: "ignore" }).on("exit", () => {
+    const text = fs.existsSync(report) ? fs.readFileSync(report, "utf8") : "The scenario did not start.\n";
+    process.stdout.write(text);
+    process.exit(/^passed /m.test(text) ? 0 : 1);
+});

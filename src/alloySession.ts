@@ -1,0 +1,101 @@
+import * as vscode from 'vscode';
+import { ParseTreeView } from './parseTree/parseTreeView';
+import { ModelCommands } from './runs/modelCommands';
+import { OutputMessage } from './runs/outputMessage';
+import { RunHistory } from './runs/runHistory';
+import { RunResultsView } from './runs/runResultsView';
+import { JavaAlloy } from './server/javaAlloy';
+import { LanguageServer } from './server/languageServer';
+import { RunLinks } from './server/runLinks';
+import { Settings } from './settings';
+import { VisualizerPage } from './visualizer/visualizerPage';
+import { VisualizerPanel } from './visualizer/visualizerPanel';
+
+/** The language server and the views of the extension, from its activation to its end. */
+export class AlloySession {
+    readonly history = new RunHistory();
+    readonly visualizer: VisualizerPanel;
+    private readonly java: JavaAlloy | undefined;
+    private readonly links = new RunLinks();
+    private readonly server: LanguageServer;
+    private readonly results: RunResultsView;
+    private readonly commands: ModelCommands;
+    private readonly parseTree: ParseTreeView;
+
+    constructor(private readonly context: vscode.ExtensionContext) {
+        const jar = Settings.javaAlloyJar;
+        this.java = jar ? new JavaAlloy(jar, message => void vscode.window.showErrorMessage(message)) : undefined;
+        this.server = new LanguageServer(context, this.java, this.links.middleware);
+        this.results = new RunResultsView(context.extensionUri, this.history,
+            { stop: () => void this.server.stopRun(), open: link => this.openResult(link) });
+        this.commands = new ModelCommands(this.server, this.history);
+        this.parseTree = new ParseTreeView(this.server.client);
+        this.visualizer = new VisualizerPanel(this.server.client,
+            new VisualizerPage(context.asAbsolutePath('webview')), context.globalState);
+    }
+
+    async start(): Promise<void> {
+        const { client } = this.server;
+        client.onNotification('alloy/showExecutionOutput', (output: OutputMessage) => this.addOutput(output));
+        // Java's server asks for a visualizer. The C++ server has its own.
+        client.onNotification('alloy/OpenModel', (file: string) => this.java?.openVisualizer(file));
+        this.context.subscriptions.push(
+            this.server.onStopped(() => this.abandonRun()),
+            vscode.window.registerWebviewViewProvider(RunResultsView.viewName, this.results),
+            vscode.workspace.onDidChangeConfiguration(change => this.applySettings(change)),
+            ...this.commands.register(),
+            ...this.parseTree.register(),
+            vscode.commands.registerCommand('alloyBuffadoo.openLatestInstance', () => this.openLatestInstance()),
+            vscode.commands.registerCommand('alloyBuffadoo.showParseTree', () =>
+                this.commands.withModel(({ document }) => this.parseTree.show(document.uri.toString()))),
+            vscode.commands.registerCommand('alloyBuffadoo.openJavaAlloy', () => this.openJavaAlloy()));
+        await client.start();
+    }
+
+    async stop(): Promise<void> {
+        await this.server.client.stop();
+        this.java?.dispose();
+    }
+
+    private addOutput(output: OutputMessage): void {
+        if (!this.history.isRunning)
+            void this.results.reveal();
+        this.history.add(output);
+        this.results.update();
+    }
+
+    private abandonRun(): void {
+        this.history.abandonRun('The language server stopped.');
+        this.results.update();
+    }
+
+    private openResult(link: string): void {
+        if (link.startsWith('XML: '))
+            this.visualizer.expectInstance();
+        void this.server.openResult(link);
+    }
+
+    private openLatestInstance(): void {
+        if (this.history.latestInstance)
+            this.openResult(this.history.latestInstance);
+        else
+            void vscode.window.showInformationMessage('No run in this session has found an instance yet.');
+    }
+
+    private openJavaAlloy(): void {
+        const jar = Settings.javaAlloyJar;
+        const document = vscode.window.activeTextEditor?.document;
+        if (this.java)
+            this.java.openEditor(document?.languageId === 'alloy' ? document.fileName : undefined);
+        else
+            void vscode.window.showInformationMessage(jar ? 'Reload the window to use the setting alloy.javaAlloyJar.'
+                : 'Set alloy.javaAlloyJar to the jar of Java Alloy first.');
+    }
+
+    private applySettings(change: vscode.ConfigurationChangeEvent): void {
+        if (change.affectsConfiguration(Settings.modernThemeName))
+            this.visualizer.applyTheme();
+        if (change.affectsConfiguration(Settings.runLinkPlaceName))
+            this.links.refresh(this.server.client);
+    }
+}

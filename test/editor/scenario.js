@@ -1,0 +1,119 @@
+// What a user does with a model, with the language server of the extension.
+const assert = require("assert"), fs = require("fs"), path = require("path");
+const vscode = require("vscode");
+
+async function until(condition, what) {
+    for (let i = 0; i < 80; i++) {
+        const value = await condition();
+        if (value) return value;
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    throw new Error("Timeout: " + what);
+}
+
+const start = Date.now();
+const report = line => fs.appendFileSync(process.env.ALLOY_TEST_REPORT, `${line} (${Date.now() - start} ms)\n`);
+
+async function scenario() {
+    const file = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "lights.als"));
+    const editor = await vscode.window.showTextDocument(file);
+    const session = await vscode.extensions.getExtension("Buffadoo.alloy-buffadoo").activate();
+    const { history, visualizer } = session;
+    const command = (name, ...parameters) => vscode.commands.executeCommand("alloyBuffadoo." + name, ...parameters);
+    const outcomes = () => history.runs[0].commands.map(({ outcome }) => outcome);
+    const finished = number => until(() => history.runs[0]?.number === number && !history.isRunning, "run " + number);
+    const step = async (name, action) => { await action(); report("ok: " + name); };
+
+    await step("links above the commands", async () => {
+        const lenses = await until(async () => {
+            const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", file);
+            return found.length === 3 && found;
+        }, "lenses");
+        assert.deepStrictEqual(lenses.map(lens => lens.command.title), ["$(play) Run", "$(play) Check", "$(play) Check"]);
+        await vscode.commands.executeCommand(lenses[0].command.command, ...lenses[0].command.arguments);
+        await finished(1);
+        assert.deepStrictEqual(outcomes(), ["instance"]);
+    });
+    await step("run all commands", async () => {
+        await command("runAllCommands");
+        await finished(2);
+        assert.deepStrictEqual(outcomes(), ["instance", "counterexample", "noCounterexample"]);
+    });
+    await step("run the command at the cursor", async () => {
+        editor.selection = new vscode.Selection(8, 3, 8, 3);
+        await command("runCommandAtCursor");
+        await finished(3);
+        assert.deepStrictEqual(outcomes(), ["counterexample"]);
+    });
+    await step("run the latest command again", async () => {
+        await command("runLatestCommandAgain");
+        await finished(4);
+        assert.deepStrictEqual(outcomes(), ["counterexample"]);
+    });
+    await step("run a changed model that was not saved", async () => {
+        await editor.edit(edit => edit.replace(new vscode.Range(5, 0, 5, 0), "fact { no Light }\n"));
+        editor.selection = new vscode.Selection(9, 3, 9, 3);
+        await command("runCommandAtCursor");
+        await finished(5);
+        assert.deepStrictEqual(outcomes(), ["noCounterexample"]);
+        await vscode.commands.executeCommand("undo");
+        await editor.document.save();
+    });
+    await step("links on the keywords", async () => {
+        const settings = vscode.workspace.getConfiguration("alloy");
+        await settings.update("runLinkPlace", "onKeyword", true);
+        const links = await vscode.commands.executeCommand("vscode.executeLinkProvider", file);
+        assert.ok(links.some(link => link.target?.toString(true).startsWith("command:alloyBuffadoo.runCommand?[")), JSON.stringify(links));
+        assert.strictEqual((await vscode.commands.executeCommand("vscode.executeCodeLensProvider", file)).length, 0);
+        await settings.update("runLinkPlace", undefined, true);
+    });
+    await step("language features", async () => {
+        const place = new vscode.Position(6, 31);
+        const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", file);
+        assert.ok(symbols.length > 3);
+        const references = await vscode.commands.executeCommand("vscode.executeReferenceProvider", file, new vscode.Position(3, 5));
+        assert.ok(references.length > 3, "references " + references.length);
+        assert.ok((await vscode.commands.executeCommand("vscode.executeDefinitionProvider", file, new vscode.Position(4, 16))).length > 0);
+    });
+    await step("open the latest instance", async () => {
+        await command("runAllCommands");
+        await finished(6);
+        await command("openLatestInstance");
+        await until(() => visualizer.isShown, "visualizer");
+        await until(() => vscode.window.tabGroups.all.some(group =>
+            group.tabs.some(tab => /^Alloy Visualizer: /.test(tab.label))), "title of the visualizer");
+    });
+    if (process.env.ALLOY_TEST_WAIT) {
+        await vscode.commands.executeCommand("workbench.action.closeSidebar");
+        await new Promise(resolve => setTimeout(resolve, Number(process.env.ALLOY_TEST_WAIT)));
+    }
+    await step("parse tree and metamodel", async () => {
+        await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
+        await command("showParseTree");
+        await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
+        await command("showMetamodel");
+        await finished(7);
+        assert.strictEqual(history.runs[0].commands[0].title, "Metamodel");
+    });
+    await step("a model with a syntax error", async () => {
+        await editor.document.save();
+        const other = await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
+        await other.edit(edit => edit.insert(new vscode.Position(0, 0), "sig {\n"));
+        await until(() => vscode.languages.getDiagnostics(file).length > 0, "diagnostics");
+        void command("runAllCommands");
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        assert.strictEqual(history.runs[0].number, 7);
+    });
+}
+
+exports.run = async () => {
+    const limit = new Promise((_, reject) => setTimeout(() => reject(new Error("The scenario takes too long.")),
+        50000 + Number(process.env.ALLOY_TEST_WAIT || 0)));
+    try {
+        await Promise.race([scenario(), limit]);
+        report("passed");
+    } catch (error) {
+        report("failed: " + error.stack);
+        throw error;
+    }
+};

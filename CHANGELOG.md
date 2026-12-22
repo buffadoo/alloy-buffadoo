@@ -1,0 +1,133 @@
+# Changelog
+
+## 0.2.4
+
+- The licence of the `alloy` program names Buffadoo.
+
+## 0.2.3
+
+- The source of the extension is in a new repository, `buffadoo/alloy-buffadoo`.
+
+## 0.2.2
+
+- On a Mac the extension needs macOS 14 or later, and a processor of Apple.
+
+## 0.2.1
+
+- A step shows the text that a comment in the model gives it, as in `// step 2: The user turns the lamp on.`. The first text is about the state in which the trace starts, and the steps get the numbers of the comments.
+- The end of a trace has a list of the values that a step set and that no later step changed. A click on the number of a step shows the step.
+- The button "others also hold" works again.
+
+## 0.2.0
+
+- The extension is written anew, and is called `alloy-buffadoo`. Uninstall `buffadoo.alloy` before you install it.
+- The results of commands are cards in the view Alloy at the bottom, with the outcome, the time and a button for the instance.
+- The commands have new names and new keys, which start with Ctrl+Alt+A. New are Choose a Command to Run and Stop the Run.
+- A changed model is saved before a command runs.
+- The setting `alloy.runLinkPlace` replaces `alloy.commandHighlightMode`.
+- The jar of Java Alloy is no longer in the extension. The setting `alloy.javaAlloyJar` names a jar for Open Java Alloy and for the Java language server.
+
+## 0.1.17
+
+- The table of a step and the graphs have the same colours and marks: green for new, red for gone and orange for changed. This is also so for arrows and for the sets of an atom.
+- The colour of a sig is a line at the left of its boxes, so that a strong colour means a change. A red arrow is still a contradiction.
+- Pointing at an atom in the table shows it in the graphs, and the other way around. A click on it in the table moves the graphs to it.
+- The graphs only colour the changes that the table shows. An atom that is in the table and not in the graphs is marked "not in the picture".
+
+## 0.1.16
+
+- Names in the table with the changes stay on one line. The column with the steps gets wider when a name needs it, unless you have set its width yourself.
+- The table has gray lines.
+
+## 0.1.15
+
+- The changes of a step are grouped by atom, as in the graph. An atom that is new or gone is marked so, and a set that an atom got into or left is a line with "yes" and "no".
+- The column "Before" is only there when a value has an old value.
+- The entry "Start" is gone. Its values are behind the button above the graph.
+
+## 0.1.14
+
+- The changes of a step are a table with a column "Before" and a column "After", so that all old values and all new values are aligned. The column with the steps is wider.
+
+## 0.1.13
+
+- The name of a step is the name of the predicate exactly as the model has it, as in `switchLight`, so that it can be found in the model.
+
+## 0.1.12
+
+- The column on the left lists the steps of a trace, each with its number, its name and its arguments. The selected step also shows what it changes. States are no longer entries of the list.
+- An atom that is new or gone is one line with its values below it.
+- The graphs of a step are titled "Before" and "After". All values of a state are behind a button next to the title, and the tooltip has the number that Alloy gives the state.
+
+## 0.1.11
+
+- Each step of a trace has the name of the predicate that the `run` command requires at that step, written as words, as in "switch light" for `switchLight`. Its arguments are in brackets. Other predicates that also hold for the step are behind "N others also hold".
+- In the trace on the left a state is a box with its values, and a step is an arrow between two states with its name and what it changes.
+- A step for which the model has no predicate says so, and a step that changes nothing is marked.
+- The magic layout of a trace no longer projects over a type, which hid the atoms that change.
+- Names in cards, arrows and lists have no module path. The tooltip shows it.
+- A model that a command can run no longer has errors about ambiguous names in the editor, and has its Execute links.
+
+## 0.1.10
+
+- The modern theme draws the graph itself: atoms are cards with their values in two columns, arrows are curved lines with a label, and many unchanged values are folded.
+- An atom is at the same place before and after a step. A changed value shows the old and the new one, and "+" and "−" mark the arrows that the step adds and removes.
+- Dragging moves a card or the graph, the wheel moves it and with Ctrl or Cmd zooms, and pointing at a card shows its arrows.
+- The toolbar is above the whole page, and the trace shows changes in fewer words.
+
+## 0.1.9
+
+- The visualizer has a modern look in the colours and the font of VS Code, also in a dark theme. One toolbar replaces the menu bar, the buttons with images and the overview of the states, and the trace on the left is a timeline. The menus of the menu bar are under "⋯".
+- "Modern Theme" in the Theme menu switches between the modern look and the look of Java's Alloy. The setting is `alloy.modernTheme`.
+- With the light colours a red arrow always means that two relations contradict each other. Its label says which, as in "book contradicts chapters".
+
+## 0.1.8
+
+- "Draw inside" in the toolbar draws the atoms of a relation inside each other, such as the chapters of a book. The values of an atom are lines in its box, with the value before and after a step. The list has the relations by which each atom has at most one whole. The theme panel has the choice for every relation, and a theme file saves it.
+- An arrow from a part back to its whole is hidden. When it goes to another atom, it is thick and red.
+- The graph has light colours with a darker border. "Light colours" in the projection menu turns this off.
+
+## 0.1.7
+
+- A step is named after its action, such as `switch[Light0]`, and no longer after the test predicate that uses the action.
+- The graph and the column show the changes that the predicate of the step is about. The rest is in a closed tree "Other changes" in the column. "Only the changes of the predicate" in the projection menu turns this off.
+- The names of sigs and atoms are without the path of their module, unless two sigs have the same name.
+- For a sig with many atoms the column shows only the atoms that it got and lost.
+
+## 0.1.6
+
+- The predicates of a step stand out: as a colored label between the states in the column, and in a bar above the graphs.
+
+## 0.1.5
+
+- The graph shows the sig of each atom with its parents, as in "Version extends Entity". "Sig and parents of each atom" in the projection menu turns this off.
+
+## 0.1.4
+
+- The states of a trace list only what changed. What stayed the same is in a closed tree of sigs, atoms and fields.
+- When nothing changes in a step, the visualizer shows the whole instance once.
+- The toolbar and the menus of the visualizer look and work as in Java's Alloy: images, tool tips, keys, the Window menu with the open instances, and the arrow keys in a menu.
+
+## 0.1.3
+- The menus of the visualizer work as a menu bar: only one is open at a time, a second click or Escape closes it, and moving the mouse goes to the next menu. Export To opens when the mouse is on it.
+
+## 0.1.2
+
+- The visualizer shows a trace in a column on the left: the variables of each state, with what changed since the state before. The graphs on the right show the states before and after the step.
+- Each step of the trace shows the predicates of the model that hold for it, with their arguments, such as `delete[File2]`. These are the predicates that refer to the next state with `'` or `after`.
+- The arrow keys walk through the steps of the trace; Home and End go to the first and the last one.
+- "Only what changed" in the projection menu hides the atoms and the arrows that are the same in both states. It is on at first; turn it off to see the full instance.
+
+## 0.1.1
+- The visualizer shows a graph at the scale that fits the panel, also after the panel changes size, until you zoom in or out.
+- An instance that you open gets the Magic Layout, unless you loaded, changed or reset the theme.
+
+## 0.1.0
+- First version by Buffadoo.
+- The extension includes the C++ version of Alloy and runs its language server by default, so Java is no longer needed for editing, running commands and the visualizer.
+- Added the setting `alloy.languageServerPath`, which names another program of the C++ version of Alloy.
+- Added the setting `alloy.useJavaLanguageServer`, which runs the language server of Java Alloy instead, for testing.
+- Added the visualizer in VS Code, with the C++ language server.
+- The visualizer and the output of commands stay visible when their panel moves to another window.
+- Added the commands Execute Latest Command, Show Metamodel and Show Parse Tree.
+- Added syntax highlighting for Alloy 6, with the temporal keywords. The extension no longer needs the extension alloy-vscode.

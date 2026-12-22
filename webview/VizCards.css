@@ -1,0 +1,70 @@
+/* The cards of the modern theme. --hue is the colour of the theme of the graph.
+   The table and the graphs of a step have the same colours for a change. */
+body.modern { --new: var(--vscode-gitDecoration-addedResourceForeground, #1b7a34); --gone: var(--vscode-gitDecoration-deletedResourceForeground, #b3261e);
+              --changed: var(--vscode-editorWarning-foreground, #c98a1b); }
+.new { --kind: var(--new); }
+.gone { --kind: var(--gone); }
+.changed { --kind: var(--changed); }
+.mark { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10px; font-weight: 600; border: 1px solid; color: var(--kind); }
+#cards { display: none; flex: 1 1 auto; min-height: 0; }
+body.modern #cards.on { display: flex; }
+body.modern #cards.on ~ #panes, body.modern #paneTitles:has(~ #cards.on) { display: none !important; }
+body.modern #paneTitles { background: var(--page); border-color: var(--line); font: 600 12px var(--ui); color: var(--text); }
+body.modern #paneTitles > span { padding: 6px 14px; }
+body.modern #paneTitles > span + span { border-color: var(--line); }
+.card-pane { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; cursor: grab; user-select: none;
+             background: radial-gradient(color-mix(in srgb, var(--muted) 22%, transparent) 1px, transparent 1px) 0 0 / 22px 22px; }
+.card-pane + .card-pane { border-left: 1px solid var(--line); }
+.card-pane:active { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.world svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; z-index: 1; }
+.pane-title { position: absolute; left: 14px; top: 12px; z-index: 3; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 12px;
+              background: var(--raised); border: 1px solid var(--line); }
+.pane-title { cursor: default; max-width: calc(100% - 48px); }
+.pane-title .all-values { display: inline; margin-left: 8px; font-weight: 400; }
+.pane-title .list { display: none; max-height: 50vh; min-width: 240px; overflow: auto; margin-top: 6px; padding: 6px 4px 2px; border-top: 1px solid var(--line);
+                    line-height: 1.5; user-select: text; }
+.pane-title .list.on { display: block; }
+.pane-title small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.pane-error { padding: 50px 16px; white-space: pre-wrap; color: var(--muted); font: 13px var(--ui); }
+.card { position: relative; box-sizing: border-box; padding: 9px 12px 10px; border-radius: 9px; cursor: default; font-size: 12px; line-height: 1.5;
+        --clear: oklch(from var(--hue) 0.66 calc(c * 1.7) h);
+        border: 1px solid color-mix(in srgb, var(--muted) 45%, var(--page)); border-left: 3px solid color-mix(in srgb, var(--clear) 40%, color-mix(in srgb, var(--muted) 45%, var(--page)));
+        background: var(--raised); transition: opacity 0.12s; }
+.card.plain { --clear: var(--muted); }
+.card.root { position: absolute; width: max-content; min-width: 130px; max-width: 420px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), 0 4px 14px rgba(0, 0, 0, 0.07); }
+.card:is(.new, .gone, .changed) { border: 2px solid var(--kind); padding: 8px 11px 9px 12px; background: color-mix(in srgb, var(--kind) 9%, var(--page)); }
+.card.pointed { outline: 3px solid var(--accent); outline-offset: 2px; }
+.card-title { font-weight: 600; font-size: 13px; }
+.card-kind { color: var(--muted); font-size: 11px; }
+.card-note { display: inline-block; margin: 3px 4px 1px 0; padding: 0 7px; border-radius: 9px; font-size: 11px; color: var(--muted);
+             background: color-mix(in srgb, var(--muted) 16%, transparent); }
+.card-note.added { --note: var(--new); }
+.card-note.removed { --note: var(--gone); }
+.card-note:is(.added, .removed) { color: var(--note); font-weight: 600; background: color-mix(in srgb, var(--note) 14%, transparent); }
+.values { display: grid; grid-template-columns: auto 1fr; gap: 1px 14px; margin-top: 3px; }
+.values .name { color: var(--muted); }
+.values .value { overflow-wrap: anywhere; }
+.values .old { color: var(--muted); }
+.card .fold { display: block; margin: 2px 0 0; padding: 0; border: none; background: none; cursor: pointer; font: 12px var(--ui); color: var(--accent); }
+.card .fold:hover { text-decoration: underline; }
+.parts { display: grid; gap: 8px; margin-top: 9px; }
+.parts.wide { grid-template-columns: 1fr 1fr; }
+.edge { fill: none; --line-color: color-mix(in srgb, var(--hue) 30%, var(--muted)); stroke: var(--line-color); stroke-width: 1.5; transition: opacity 0.12s; }
+.edge.head { fill: var(--line-color); stroke: none; }
+.edge.added, .edge.removed { stroke-width: 2.25; }
+.edge.head.added, .edge.head.removed { stroke-width: 0; }
+.edge.added.in-table { --line-color: var(--new); }
+.edge.removed.in-table { --line-color: var(--gone); }
+.edge.removed:not(.head) { stroke-dasharray: 6 4; }
+.edge.contradiction { --hue: var(--vscode-errorForeground, #d1242f); stroke: var(--hue); stroke-width: 2.5; }
+.edge.head.contradiction { fill: var(--hue); stroke-width: 0; }
+.edge-label { position: absolute; z-index: 2; padding: 1px 8px; border-radius: 9px; font-size: 11px; line-height: 16px; white-space: nowrap;
+              background: var(--page); border: 1px solid color-mix(in srgb, var(--hue) 20%, var(--line)); transition: opacity 0.12s;
+              color: color-mix(in srgb, var(--hue) 25%, var(--muted)); }
+.edge-label.added.in-table { color: var(--new); border-color: var(--new); font-weight: 600; }
+.edge-label.removed.in-table { color: var(--gone); border-color: var(--gone); font-weight: 600; }
+.edge-label.added::before { content: "+\a0"; font-weight: 700; }
+.edge-label.removed::before { content: "\2212\a0"; font-weight: 700; }
+.edge-label.contradiction { --hue: var(--vscode-errorForeground, #d1242f); color: var(--hue); border-color: var(--hue); font-weight: 600; }
+.highlighting .card.root:not(.near), .highlighting .edge:not(.near), .highlighting .edge-label:not(.near) { opacity: 0.25; }

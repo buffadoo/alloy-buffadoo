@@ -1,0 +1,78 @@
+import * as vscode from 'vscode';
+import {
+    CodeLens, LanguageClient, LanguageClientOptions, Middleware, ServerOptions, State
+} from 'vscode-languageclient/node';
+import { Settings } from '../settings';
+import { JavaAlloy } from './javaAlloy';
+import { RunTarget } from './runTarget';
+import { UnwrappedParameter } from './unwrappedParameter';
+
+interface ListedCommand {
+    title: string;
+    command: { arguments: RunTarget };
+}
+
+/** The language server of Alloy and the requests that this extension sends to it. */
+export class LanguageServer {
+    readonly client: LanguageClient;
+    private listedCommands: ListedCommand[] = [];
+
+    constructor(context: vscode.ExtensionContext, java: JavaAlloy | undefined, middleware: Middleware) {
+        const program = Settings.languageServerPath || context.asAbsolutePath('bin/alloy');
+        const usesJava = Settings.useJavaLanguageServer && java !== undefined;
+        const serverOptions: ServerOptions = usesJava ? () => java.startLanguageServer() : { command: program, args: ['ls'] };
+        const clientOptions: LanguageClientOptions = {
+            documentSelector: ['alloy', 'markdown'].map(language => ({ scheme: 'file', language })),
+            // A model that a command can run then has no errors in the editor. Java's server ignores the option.
+            initializationOptions: { resolvesNamesAsCommands: true },
+            middleware
+        };
+        this.client = new LanguageClient('alloy', 'Alloy', serverOptions, clientOptions);
+        this.client.onNotification('alloy/commandsListResult', (list: { commands: ListedCommand[] }) => {
+            this.listedCommands = list.commands;
+        });
+    }
+
+    onStopped(action: () => void): vscode.Disposable {
+        return this.client.onDidChangeState(change => {
+            if (change.newState === State.Stopped)
+                action();
+        });
+    }
+
+    run(target: RunTarget): Promise<void> {
+        return this.client.sendRequest('ExecuteAlloyCommand', new UnwrappedParameter(target));
+    }
+
+    runLatest(uri: string): Promise<void> {
+        return this.client.sendRequest('ExecuteLatestAlloyCommand', new UnwrappedParameter([uri]));
+    }
+
+    stopRun(): Promise<void> {
+        return this.client.sendRequest('StopExecution');
+    }
+
+    showMetamodel(uri: string): Promise<void> {
+        return this.client.sendRequest('ShowMetamodel', new UnwrappedParameter([uri]));
+    }
+
+    /** Opens the instance or marks the unsat core that a link of a result names. */
+    openResult(link: string): Promise<void> {
+        return this.client.sendNotification('OpenModel', new UnwrappedParameter(link));
+    }
+
+    /** The commands of a model with their titles. The server sends the list before it answers the request. */
+    async commandsOf(uri: string): Promise<{ title: string, target: RunTarget }[]> {
+        this.listedCommands = [];
+        await this.client.sendRequest('ListAlloyCommands', new UnwrappedParameter(uri));
+        return this.listedCommands.map(({ title, command }) => ({ title, target: command.arguments }));
+    }
+
+    async commandAt(uri: string, position: vscode.Position): Promise<RunTarget | undefined> {
+        const lenses = await this.client.sendRequest<CodeLens[]>('textDocument/codeLens', { textDocument: { uri } });
+        const lens = lenses.find(({ range }) => position.line >= range.start.line && position.line <= range.end.line
+            && this.client.protocol2CodeConverter.asRange(range).contains(position))
+            ?? lenses.find(({ range }) => range.start.line === position.line);
+        return lens?.command?.arguments as RunTarget | undefined;
+    }
+}
