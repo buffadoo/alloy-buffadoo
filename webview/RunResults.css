@@ -2,9 +2,8 @@ body { color: var(--vscode-foreground); font: var(--vscode-font-size) var(--vsco
 h1, h2, p, pre { margin: 0; }
 h1 { font-size: 1em; font-weight: 600; opacity: .8; }
 h2 { font-size: 1.05em; font-weight: 600; overflow-wrap: anywhere; }
-.run { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-top: 12px; align-items: start; }
+.run { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
 .run + .run { border-top: 1px solid var(--vscode-panel-border); padding-top: 12px; }
-.head, .note { grid-column: 1 / -1; }
 .head { display: flex; align-items: center; gap: 12px; }
 .card { --outcome: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-panel-border); border-left: 3px solid var(--outcome); border-radius: 4px; padding: 10px 12px; display: grid; gap: 8px; justify-items: start; }
 .card header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
