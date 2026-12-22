@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { LanguageServer } from '../server/languageServer';
 import { RunLinks } from '../server/runLinks';
 import { RunTarget, allCommandsOf } from '../server/runTarget';
+import { CommandTitles } from './commandTitles';
 import { RunHistory } from './runHistory';
 
 const modelLanguages = ['alloy', 'markdown'];
@@ -13,13 +14,13 @@ export class ModelCommands {
 
     register(): vscode.Disposable[] {
         const actions: { [name: string]: (...parameters: any[]) => unknown } = {
-            [RunLinks.commandName]: (...target: RunTarget) => this.run(() => this.server.run(target)),
+            [RunLinks.commandName]: (...target: RunTarget) => this.runTarget(target),
             'alloyBuffadoo.runCommandAtCursor': () => this.runAtCursor(),
             'alloyBuffadoo.runAllCommands': () => this.withModel(({ document }) =>
-                this.run(() => this.server.run(allCommandsOf(document.uri.toString())))),
+                this.runTarget(allCommandsOf(document.uri.toString()))),
             'alloyBuffadoo.chooseCommandToRun': () => this.chooseAndRun(),
             'alloyBuffadoo.runLatestCommandAgain': () => this.withModel(({ document }) =>
-                this.run(() => this.server.runLatest(document.uri.toString()))),
+                this.runCommands(document.uri.toString(), () => this.server.runLatest(document.uri.toString()))),
             'alloyBuffadoo.showMetamodel': () => this.withModel(({ document }) =>
                 this.run(() => this.server.showMetamodel(document.uri.toString()))),
             'alloyBuffadoo.stopRun': () => this.stop()
@@ -39,7 +40,7 @@ export class ModelCommands {
         return this.withModel(async ({ document, selection }) => {
             const target = await this.server.commandAt(document.uri.toString(), selection.active);
             if (target)
-                await this.run(() => this.server.run(target));
+                await this.runTarget(target);
             else
                 void vscode.window.showInformationMessage('There is no run or check command at the cursor.');
         });
@@ -52,8 +53,30 @@ export class ModelCommands {
                 commands.map(({ title, target }) => ({ label: title, description: `line ${target[2] + 1}`, target })),
                 { title: 'Alloy commands', placeHolder: 'Run which command?' });
             if (choice)
-                await this.run(() => this.server.run(choice.target));
+                await this.runTarget(choice.target);
         });
+    }
+
+    private runTarget(target: RunTarget): Promise<void> {
+        return this.runCommands(target[0], () => this.server.run(target));
+    }
+
+    private runCommands(uri: string, start: () => Promise<void>): Promise<void> {
+        return this.run(async () => {
+            this.history.titles = await this.titlesOf(uri);
+            await start();
+        });
+    }
+
+    /** Commands get the titles of Alloy when the server does not give their places. */
+    private async titlesOf(uri: string): Promise<CommandTitles> {
+        try {
+            const document = await vscode.workspace.openTextDocument(vscode.Uri.parse(uri));
+            const ranges = await this.server.commandRangesOf(uri);
+            return new CommandTitles(ranges.map(range => document.getText(range)));
+        } catch {
+            return new CommandTitles();
+        }
     }
 
     /** Saves the models, because Alloy reads them from their files, and runs one thing at a time. */

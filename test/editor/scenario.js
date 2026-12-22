@@ -169,6 +169,14 @@ async function scenario() {
         assert.match(warning.message, /^Group can have 4 values in this scope, but its scope is 1/);
         assert.deepStrictEqual([warning.severity, warning.range.start.line], [vscode.DiagnosticSeverity.Warning, 12]);
     });
+    await step("titles of commands without a name", async () => {
+        const model = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "unnamed.als"));
+        await vscode.window.showTextDocument(model);
+        await command("runAllCommands");
+        await finished(15);
+        assert.deepStrictEqual(history.runs[0].commands.map(({ title }) => title),
+            ["Run { some Key } for 2", "Run hasKeys for 3", "Check { no Key }"]);
+    });
 }
 
 exports.run = async () => {

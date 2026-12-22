@@ -74,11 +74,21 @@ export class LanguageServer {
             'textDocument/documentSymbol', { textDocument: { uri } }) ?? [];
     }
 
+    /** The ranges of the commands of a model, in the order of the commands. */
+    async commandRangesOf(uri: string): Promise<vscode.Range[]> {
+        const lenses = await this.runLensesOf(uri);
+        return lenses.map(({ range }) => this.client.protocol2CodeConverter.asRange(range));
+    }
+
     async commandAt(uri: string, position: vscode.Position): Promise<RunTarget | undefined> {
-        const lenses = await this.client.sendRequest<CodeLens[]>('textDocument/codeLens', { textDocument: { uri } });
+        const lenses = await this.runLensesOf(uri);
         const lens = lenses.find(({ range }) => position.line >= range.start.line && position.line <= range.end.line
             && this.client.protocol2CodeConverter.asRange(range).contains(position))
             ?? lenses.find(({ range }) => range.start.line === position.line);
         return lens?.command?.arguments as RunTarget | undefined;
+    }
+
+    private runLensesOf(uri: string): Promise<CodeLens[]> {
+        return this.client.sendRequest('textDocument/codeLens', { textDocument: { uri } });
     }
 }

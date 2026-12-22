@@ -1,4 +1,5 @@
 import { TraceCheckOutcome, TraceCheckResult } from '../traceChecks/traceCheckResult';
+import { CommandTitle, CommandTitles } from './commandTitles';
 import { OutputKind, OutputMessage } from './outputMessage';
 
 export type Outcome = 'running' | 'instance' | 'counterexample' | 'noInstance' | 'noCounterexample' | 'done' | TraceCheckOutcome;
@@ -9,8 +10,7 @@ export interface ResultPart {
 }
 
 /** What is known about one command of a run. */
-export interface CommandResult {
-    title: string;
+export interface CommandResult extends CommandTitle {
     outcome: Outcome;
     unexpected: boolean;
     activity: string;
@@ -40,6 +40,8 @@ export class RunHistory {
     private static readonly maximumLength = 20;
     readonly runs: Run[] = [];
     latestInstance: string | undefined;
+    /** The titles of the commands of the model that runs. */
+    titles = new CommandTitles();
     private inSummary = false;
     private count = 0;
 
@@ -60,7 +62,7 @@ export class RunHistory {
     }
 
     startTraceCheck(title: string): void {
-        this.startCommand(this.startRun(), title).activity = 'Checking with mCRL2...';
+        this.startCommand(this.startRun(), { title }).activity = 'Checking with mCRL2...';
     }
 
     completeTraceCheck({ outcome, text, states }: TraceCheckResult): void {
@@ -87,9 +89,9 @@ export class RunHistory {
         return run;
     }
 
-    private startCommand(run: Run, title: string): CommandResult {
+    private startCommand(run: Run, title: CommandTitle): CommandResult {
         const command: CommandResult =
-            { title, outcome: 'running', unexpected: false, activity: '', result: [], details: [] };
+            { ...title, outcome: 'running', unexpected: false, activity: '', result: [], details: [] };
         run.commands.push(command);
         return command;
     }
@@ -108,7 +110,7 @@ export class RunHistory {
     private addProgress(run: Run, output: OutputMessage): void {
         const title = /^Executing "(.*)"$/s.exec(output.message.trim());
         if (title) {
-            this.startCommand(run, title[1]);
+            this.startCommand(run, this.titles.titleOf(title[1]));
             return;
         }
         // The cards of the commands already show what the summary repeats.
@@ -134,7 +136,7 @@ export class RunHistory {
             run.notes.push(output.message.trim());
             return;
         }
-        const command = current ?? this.startCommand(run, 'Metamodel');
+        const command = current ?? this.startCommand(run, { title: 'Metamodel' });
         command.activity = '';
         const outcome = outcomes.find(([pattern]) => pattern.test(output.message));
         if (outcome) {

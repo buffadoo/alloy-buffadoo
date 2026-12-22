@@ -43,6 +43,8 @@
         const text = command.result.map(part => part.text).join("").trim();
         const node = element("article", "card " + command.outcome,
             element("header", "", element("span", "badge", names[command.outcome]), element("h2", "", command.title)));
+        if (command.fullTitle)
+            node.querySelector("h2").title = command.fullTitle;
         if (command.unexpected)
             node.append(element("p", "unexpected", "This is not what the command expects."));
         if (command.activity || text)
