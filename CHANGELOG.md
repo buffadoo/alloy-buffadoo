@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- The new command Check Machine Closure answers whether every start of a trace can still go on to a trace that satisfies a fairness predicate.
+
 ## 0.3.0
 
 - The new command Check Refinement answers whether every trace of one predicate is a trace of another when you hide variables. Check Reachability answers whether a predicate can still become true from every state. Both check traces of any length.

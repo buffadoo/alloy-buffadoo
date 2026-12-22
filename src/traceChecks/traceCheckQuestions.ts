@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { ModelNames } from './modelNames';
-import { Reachability, Refinement } from './traceCheck';
+import { Closure, Reachability, Refinement } from './traceCheck';
+
+type Traces = Pick<Reachability, 'within' | 'scope'>;
 
 const allTraces = 'All traces of the model';
 // The questions stay open while the user looks at the model.
@@ -27,16 +29,25 @@ export class TraceCheckQuestions {
     }
 
     async askReachability(previous?: Reachability): Promise<Reachability | undefined> {
-        const { predicates } = this.names;
         const predicate = await this.choose('Reachability: the predicate to reach',
-            'Can this predicate still be reached from every state?', predicates, previous?.predicate);
-        if (!predicate)
-            return undefined;
-        const within = await this.choose('Reachability: the traces to examine', 'From the states of which traces?',
-            [allTraces, ...predicates.filter(name => name !== predicate)], previous?.within);
+            'Can this predicate still be reached from every state?', this.names.predicates, previous?.predicate);
+        const traces = predicate && await this.askTraces('Reachability', predicate, previous);
+        return traces ? { predicate, ...traces } : undefined;
+    }
+
+    async askClosure(previous?: Closure): Promise<Closure | undefined> {
+        const fairness = await this.choose('Machine closure: the fairness predicate',
+            'Can every start of a trace go on to satisfy this predicate?', this.names.predicates, previous?.fairness);
+        const traces = fairness && await this.askTraces('Machine closure', fairness, previous);
+        return traces ? { fairness, ...traces } : undefined;
+    }
+
+    /** Asks for the traces that a check of the predicate examines, and their scope. */
+    private async askTraces(check: string, predicate: string, previous?: Traces): Promise<Traces | undefined> {
+        const within = await this.choose(`${check}: the traces to examine`, 'Which traces?',
+            [allTraces, ...this.names.predicates.filter(name => name !== predicate)], previous?.within);
         const scope = within && await this.askScope(previous?.scope);
-        return within && scope !== undefined
-            ? { predicate, within: within === allTraces ? '' : within, scope } : undefined;
+        return within && scope !== undefined ? { within: within === allTraces ? '' : within, scope } : undefined;
     }
 
     /** The previous choice comes first, so that Enter takes it. */

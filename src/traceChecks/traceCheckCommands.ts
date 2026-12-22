@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { ModelCommands } from '../runs/modelCommands';
 import { LanguageServer } from '../server/languageServer';
 import { ModelNames } from './modelNames';
-import { TraceCheck, checkOfReachability, checkOfRefinement } from './traceCheck';
+import { TraceCheck, checkOfClosure, checkOfReachability, checkOfRefinement } from './traceCheck';
 import { TraceCheckQuestions } from './traceCheckQuestions';
 
 /** Asks for the choices of a check, starting from those of the check before it. */
@@ -22,7 +22,9 @@ export class TraceCheckCommands {
             vscode.commands.registerCommand('alloyBuffadoo.checkRefinement', () => this.check('refinement',
                 (questions, previous) => questions.askRefinement(previous), checkOfRefinement)),
             vscode.commands.registerCommand('alloyBuffadoo.checkReachability', () => this.check('reachability',
-                (questions, previous) => questions.askReachability(previous), checkOfReachability))
+                (questions, previous) => questions.askReachability(previous), checkOfReachability)),
+            vscode.commands.registerCommand('alloyBuffadoo.checkClosure', () => this.check('closure',
+                (questions, previous) => questions.askClosure(previous), checkOfClosure))
         ];
     }
 

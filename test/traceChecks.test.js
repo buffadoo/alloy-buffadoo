@@ -1,7 +1,7 @@
 const test = require("node:test"), assert = require("node:assert");
 const fs = require("fs"), os = require("os"), path = require("path");
 const { ModelNames } = require("../out/test/traceChecks/modelNames.js");
-const { checkOfRefinement, checkOfReachability } = require("../out/test/traceChecks/traceCheck.js");
+const { checkOfRefinement, checkOfReachability, checkOfClosure } = require("../out/test/traceChecks/traceCheck.js");
 const { resultOf } = require("../out/test/traceChecks/traceCheckResult.js");
 const { TraceCheckProgram } = require("../out/test/traceChecks/traceCheckProgram.js");
 const { RunHistory } = require("../out/test/runs/runHistory.js");
@@ -31,6 +31,10 @@ test("the choices become the parameters of the program", () => {
         parameters: ["refine", "-c", "Late", "-a", "Planned", "-h", "plan,Book.place", "-s", "3 but 2 Book"] });
     assert.deepStrictEqual(checkOfReachability({ predicate: "off", within: "", scope: "" }),
         { title: "off stays reachable", parameters: ["reach", "-p", "off"] });
+    assert.deepStrictEqual(checkOfClosure({ fairness: "returns", within: "", scope: "" }),
+        { title: "returns is machine-closed", parameters: ["closure", "-f", "returns"] });
+    assert.deepStrictEqual(checkOfClosure({ fairness: "returns", within: "off", scope: "3" }),
+        { title: "returns is machine-closed within off for 3", parameters: ["closure", "-f", "returns", "-w", "off", "-s", "3"] });
 });
 
 test("the exit code gives the outcome", () => {

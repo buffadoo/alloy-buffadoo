@@ -18,8 +18,19 @@ export interface Reachability {
     scope: string;
 }
 
+export interface Closure {
+    fairness: string;
+    /** The predicate that the traces satisfy, or an empty text for all traces of the model. */
+    within: string;
+    scope: string;
+}
+
 function option(name: string, value: string): string[] {
     return value ? [name, value] : [];
+}
+
+function withinText(within: string): string {
+    return within ? ` within ${within}` : '';
 }
 
 function scopeText(scope: string): string {
@@ -36,7 +47,14 @@ export function checkOfRefinement({ concrete, abstract, hidden, scope }: Refinem
 
 export function checkOfReachability({ predicate, within, scope }: Reachability): TraceCheck {
     return {
-        title: `${predicate} stays reachable${within ? ` within ${within}` : ''}${scopeText(scope)}`,
+        title: `${predicate} stays reachable${withinText(within)}${scopeText(scope)}`,
         parameters: ['reach', '-p', predicate, ...option('-w', within), ...option('-s', scope)]
+    };
+}
+
+export function checkOfClosure({ fairness, within, scope }: Closure): TraceCheck {
+    return {
+        title: `${fairness} is machine-closed${withinText(within)}${scopeText(scope)}`,
+        parameters: ['closure', '-f', fairness, ...option('-w', within), ...option('-s', scope)]
     };
 }

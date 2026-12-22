@@ -10,3 +10,4 @@ pred choosesFirst {
 }
 pred keepsChanging { shown = Off and always (shown' != Off and shown' != shown) }
 pred isOff { shown = Off }
+pred turnsRed { eventually shown = Red }

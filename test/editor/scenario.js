@@ -105,12 +105,15 @@ async function scenario() {
         return card;
     };
     // The lists have the predicates in the order of the server.
-    await step("check a refinement and a reachability", async () => {
+    const placeInLamp = async () => {
         const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "lamp.als"));
         await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
         const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", lamp);
         const names = symbols.filter(({ kind }) => kind === vscode.SymbolKind.Boolean).map(({ name }) => name).filter(name => name !== "$$Default");
-        const place = (name, without) => names.filter(other => other !== without).indexOf(name);
+        return (name, without) => names.filter(other => other !== without).indexOf(name);
+    };
+    await step("check a refinement and a reachability", async () => {
+        const place = await placeInLamp();
         await choose("checkRefinement", [place("keepsChanging"), place("choosesFirst", "keepsChanging"), 0]);
         const failed = await checked(7, "keepsChanging refines choosesFirst", "doesNotHold");
         assert.match(failed.states, /State 0\n  shown = \{Off/);
@@ -123,6 +126,14 @@ async function scenario() {
         const late = await checked(10, "isOff stays reachable within choosesLate", "doesNotHold");
         assert.match(late.states, /State 1/);
     });
+    await step("check a machine closure", async () => {
+        const place = await placeInLamp();
+        await choose("checkClosure", [place("turnsRed"), 0]);
+        await checked(11, "turnsRed is machine-closed", "holds");
+        await choose("checkClosure", [0, 1 + place("choosesLate", "turnsRed")]);
+        const green = await checked(12, "turnsRed is machine-closed within choosesLate", "doesNotHold");
+        assert.match(green.states, /State 1\n  shown = \{Green/);
+    });
     if (process.env.ALLOY_TEST_WAIT) {
         await vscode.commands.executeCommand("workbench.action.closeSidebar");
         await new Promise(resolve => setTimeout(resolve, Number(process.env.ALLOY_TEST_WAIT)));
@@ -132,7 +143,7 @@ async function scenario() {
         await command("showParseTree");
         await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
         await command("showMetamodel");
-        await finished(11);
+        await finished(13);
         assert.strictEqual(history.runs[0].commands[0].title, "Metamodel");
     });
     await step("a model with a syntax error", async () => {
@@ -142,7 +153,7 @@ async function scenario() {
         await until(() => vscode.languages.getDiagnostics(file).length > 0, "diagnostics");
         void command("runAllCommands");
         await new Promise(resolve => setTimeout(resolve, 1000));
-        assert.strictEqual(history.runs[0].number, 11);
+        assert.strictEqual(history.runs[0].number, 13);
     });
 }
 
