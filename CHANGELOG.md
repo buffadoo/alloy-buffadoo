@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- A model can have value sigs, such as `value sig Group { members: set Node }`. Two groups with the same members are the same group, and `Group[x]` is the group whose members are `x`. A warning tells when the scope has too few atoms for all values. Java Alloy cannot open a model with a value sig.
+
 ## 0.3.1
 
 - The new command Check Machine Closure answers whether every start of a trace can still go on to a trace that satisfies a fairness predicate.

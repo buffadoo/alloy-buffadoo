@@ -43,7 +43,9 @@ function differencesIn(file, tokens, grammar) {
         // The minus of a negative number has the scope of an operator.
         const column = kind === 'NUMBER' && text[start - 1] === '-' ? +start + 1 : +start;
         const isWord = /[A-Za-z]/.test(text[column - 1]);
-        const expected = scopeOfKind[kind] || (isWord ? keyword : /^(keyword\.operator|punctuation|source)\b/);
+        // To the lexer the keyword of a value sig is a name.
+        const isValueKeyword = /^value\s+(\w+\s+)*sig\s/.test(text.slice(column - 1));
+        const expected = isValueKeyword ? keyword : scopeOfKind[kind] || (isWord ? keyword : /^(keyword\.operator|punctuation|source)\b/);
         const scope = coloured.find(t => column - 1 < t.endIndex)?.scopes.at(-1) ?? 'no such column';
         ++count;
         if (!expected.test(scope)) differences.push(`${file}:${line}:${column} ${kind} has ${scope}: ${text.trim()}`);

@@ -21,7 +21,13 @@ export function resultOf({ exitCode, output, errors }: ProgramEnd): TraceCheckRe
     if (exitCode !== 0 && exitCode !== 2)
         return { outcome: 'noVerdict', text: errorText(errors), states: '' };
     const [verdict, ...states] = output.trimEnd().split('\n');
-    return { outcome: exitCode === 0 ? 'holds' : 'doesNotHold', text: verdict, states: states.join('\n') };
+    return { outcome: exitCode === 0 ? 'holds' : 'doesNotHold', text: verdict + warningText(errors), states: states.join('\n') };
+}
+
+/** The warnings about the scope, which the program writes after the verdict. */
+function warningText(errors: string): string {
+    const warnings = errors.replace(/^Warnings?\n/, '').replace(/^\s*\d+\. /gm, '').trim();
+    return warnings && `\nWarning: ${warnings}`;
 }
 
 /** The errors without the heading and the number that the program puts before them. */

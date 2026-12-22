@@ -132,6 +132,10 @@
                 },
                 {
                     "name": "storage.modifier.alloy",
+                    "match": "value(?=\\s+(?:(?:abstract|private|var|lone|one|some)\\s+)*sig\\s)"
+                },
+                {
+                    "name": "storage.modifier.alloy",
                     "match": "(?:abstract|private|var|extends)(?![\\p{L}\\p{Nl}\\p{Sc}\\p{Pc}\\p{M}\\p{Nd}\"])"
                 },
                 {

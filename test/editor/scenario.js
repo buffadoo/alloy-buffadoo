@@ -154,6 +154,20 @@ async function scenario() {
         void command("runAllCommands");
         await new Promise(resolve => setTimeout(resolve, 1000));
         assert.strictEqual(history.runs[0].number, 13);
+        await vscode.commands.executeCommand("workbench.action.files.revert");
+    });
+    await step("a value sig with too few atoms", async () => {
+        const groups = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "groups.als"));
+        await vscode.window.showTextDocument(groups, vscode.ViewColumn.One);
+        await command("runAllCommands");
+        await finished(14);
+        assert.deepStrictEqual(outcomes(), ["counterexample", "noCounterexample"]);
+        const [warning] = await until(() => {
+            const found = vscode.languages.getDiagnostics(groups);
+            return found.length && found;
+        }, "warning");
+        assert.match(warning.message, /^Group can have 4 values in this scope, but its scope is 1/);
+        assert.deepStrictEqual([warning.severity, warning.range.start.line], [vscode.DiagnosticSeverity.Warning, 12]);
     });
 }
 
