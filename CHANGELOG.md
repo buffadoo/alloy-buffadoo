@@ -3,6 +3,7 @@
 ## 0.3.2
 
 - A model can have value sigs, such as `value sig Group { members: set Node }`. Two groups with the same members are the same group, and `Group[x]` is the group whose members are `x`. A warning tells when the scope has too few atoms for all values. Java Alloy cannot open a model with a value sig.
+- Check Refinement also compares predicates with fairness and liveness, such as `always eventually press`. A counterexample then says from which state the trace repeats.
 
 ## 0.3.1
 

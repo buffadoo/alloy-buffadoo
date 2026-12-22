@@ -14,7 +14,7 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 - *Check Reachability* answers whether a predicate can still become true from every state of every trace.
 - *Check Machine Closure* answers whether every start of a trace can still go on to a trace that satisfies a fairness predicate, such as `always eventually idle`. A fairness predicate for which this does not hold forbids steps that the model allows.
 
-The card shows the answer, and the states of a counterexample when there is one. The answer is for the scope that you give, and the facts of the model always apply. Facts and predicates that need liveness, such as `eventually`, give no verdict, except for the fairness predicate of *Check Machine Closure*. The predicate to reach is about one state, so it has no primes.
+The card shows the answer, and the states of a counterexample when there is one. The answer is for the scope that you give, and the facts of the model always apply. *Check Refinement* also compares predicates with fairness and liveness, such as `always eventually idle`; a counterexample then says from which state the trace repeats. For *Check Reachability* and *Check Machine Closure*, facts and predicates that need liveness give no verdict, except for the fairness predicate itself. The predicate to reach is about one state, so it has no primes.
 
 **Use values in a model.** A sig that you declare with `value` has one atom for each value of its fields:
 
