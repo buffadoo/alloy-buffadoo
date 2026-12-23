@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.15
+
+- The start page explains what Alloy is, and what this extension adds to it. It has two animations: running a model, and Check Refinement.
+- The result of Check Refinement, Check Reachability and Check Machine Closure is now "No counterexample" or "Counterexample found".
+- The lists of predicates for these checks no longer have the internal names of commands, such as run$1.
+
 ## 0.3.14
 
 - Check Refinement can hide variables of the files that a model opens. A counterexample also shows the variables of those files.
