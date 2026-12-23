@@ -4,7 +4,7 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 ## Check Refinement
 
-With *Check Refinement* you check that every trace of a detailed model is an instance of a trace of a coarse model.
+With refinement it is possible to check that every trace of a detailed model is an instance of a trace of a coarse model.
 
 In the coarse model of a hotel, a room is assigned to a guest, and nobody else can then enter it.
 
@@ -20,7 +20,7 @@ The model is [roomKeys.als](../examples/roomKeys.als). [details.md](details.md#c
 
 ## Check Reachability
 
-*Check Reachability* checks that a state can be reached from every other state.
+With reachability it is possible to check that a state can be reached from every other state.
 
 In [room.als](../examples/room.als), a room is free, occupied or broken, and no step repairs a broken room. The check of `RoomIsFree` gives this counterexample:
 
@@ -30,7 +30,7 @@ In regular Alloy, `check { always eventually Room.state = Free }` gives a differ
 
 ## Check Machine Closure
 
-*Check Machine Closure* checks that a fairness assumption does not make a start of a trace impossible.
+With machine closure it is possible to check that a fairness assumption does not make a start of a trace impossible.
 
 In [room.als](../examples/room.als), two predicates exclude a guest who never leaves:
 
