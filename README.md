@@ -54,42 +54,25 @@ Alloy tries all possibilities with a small number of guests and rooms, by defaul
 
 ## What this extension adds to Alloy
 
-A trace is a series of states, such as the hotel after each check-in and check-out. The extension has three checks that examine traces of any length. In general, you cannot write them as a `check` command.
+**Check all traces.** Three commands examine traces of any length:
 
-### Check Refinement
-
-You can develop a model in steps. You start with a coarse model and add details when you know more. *Check Refinement* checks that every trace of the detailed model is still an instance of a trace of the coarse model.
-
-In a coarse model of the hotel, guests can only enter their own room. Later you add the key cards and the locks. If a guest can still enter with an old card after check-out, you see the trace in which this happens.
-
-If you leave out the card, you see the coarse model again:
-
-| Detailed model | Coarse model |
+| Command | What it checks |
 |---|---|
-| Check in and receive a key card | Check in |
-| Open the door with the card and enter the room | Enter the room |
-| Leave the room | Leave the room |
-| Check out, after which the card no longer works | Check out |
+| *Check Refinement* | Every trace of a detailed model is an instance of a trace of a coarse model. |
+| *Check Reachability* | Something can always happen again, such as a room that becomes free. |
+| *Check Machine Closure* | An assumption does not leave out more traces than you want. |
 
 ![Check Refinement for two detailed models: the first has no counterexample, and in the trace of the second a guest enters the room after check-out](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/refinement.gif)
 
-### Check Reachability
-
-*Check Reachability* checks that something can always happen again. For example, a room can always become free again, whatever happened before.
-
-### Check Machine Closure
-
-You often add an assumption to a model, such as "no guest stays forever". *Check Machine Closure* checks that the assumption does not leave out more traces than you want.
-
-### Value sigs
-
-With a value sig you can use a set or a tuple as an atom. A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[alice + bob]` is the group of the guests Alice and Bob:
+**Use a set or a tuple as an atom.** A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[alice + bob]` is the group of the guests Alice and Bob:
 
 ```alloy
 value sig Group { guests: some Guest }
 ```
 
-[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md). Java Alloy does not have these checks, and cannot open a model with a value sig.
+Java Alloy cannot open a model with a value sig.
+
+[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md).
 
 ## Run a model and look at its instances
 
