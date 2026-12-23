@@ -20,8 +20,8 @@ Without the cards, keys and locks, each step of `LocksWithConnection` is a step 
 | Step of `LocksWithConnection` | Step of `RoomAccess` |
 |---|---|
 | The desk puts a new key on the card of the guest, and sends it to the lock. | The room is assigned to the guest. |
-| The guest opens the lock with the card, and enters. | The guest who has the room enters. |
-| The guest leaves. | The guest leaves. |
+| A guest opens the lock with the card, and enters. | A guest enters, and the room is not assigned to another guest. |
+| A guest leaves. | A guest leaves. |
 | The guest checks out, and keeps the card. | The room is no longer assigned. |
 
 This is not so for `LocksWithoutConnection`. In its counterexample, a guest checks in and checks out without entering the room. The lock therefore does not have the key of this guest yet, and accepts it as the next key. When the room is assigned to another guest, the first guest can still enter it. The picture shows the counterexample of the regular `check` in the visualizer:
