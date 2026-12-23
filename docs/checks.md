@@ -18,7 +18,7 @@ The check finds a problem with this. A guest checks in, never opens the door, an
 
 In `LocksWithConnection`, the desk sends the new key to the lock when the guest checks in. Old cards then no longer open the door, and the check finds no counterexample.
 
-When you start the check, it asks which variables to hide. Choose `Guest.card`, `Lock.key` and `Desk.issued`, which are only in the detailed models.
+Only the detailed models use `Guest.card`, `Lock.key` and `Desk.issued`. Select them as hidden variables, so that the check compares only who has the room and who is inside.
 
 For this example, `check { LocksWithoutConnection implies RoomOccupancy }` in regular Alloy finds the same problem. You need *Check Refinement* when the coarse model has a variable that the detailed model does not have. [details.md](details.md) has an example.
 
