@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.11
+
+- A new page explains Check Refinement, Check Reachability, Check Machine Closure and value sigs, with models that you can open: [docs/checks.md](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md).
+
 ## 0.3.10
 
 - Copy also puts a picture of the graphs on the clipboard, for programs that do not take the images inside the formatted text.
