@@ -14,9 +14,9 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 |---|---|---|
 | *Check Reachability* | Can this still happen? | Can the room always become free again? No, not after it breaks. |
 | *Check Machine Closure* | Does my assumption hide a problem? | "Guests always leave" hides that a room can break. |
-| *Check Refinement* | Do two designs look the same from the outside? | The guest cannot see whether the hotel selects the room at booking or at arrival. |
+| *Check Refinement* | Does my design do only what the specification allows? | The specification reserves a room at booking. A design that selects the room at arrival is also correct, because the guest sees no difference. |
 
-Regular Alloy cannot ask the first two questions, and cannot leave out internal variables for the third one.
+Regular Alloy cannot ask the first two questions. For the third one, it cannot leave out the internal variables of the specification.
 
 **[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs. It has one small model for each, and shows what regular Alloy answers.
 

@@ -13,12 +13,12 @@ This page has the rules and larger examples. Read [checks.md](checks.md) first: 
 
 | Feature | Regular Alloy | With this extension |
 |---|---|---|
-| Check Refinement | A `check` examines traces of at most 10 states, or of the number that you give. You must replace a hidden variable by hand. | All traces of any length are examined. You select the variables to hide. |
+| Check Refinement | An implication compares all variables. You must replace a hidden variable by hand. | You select the variables to hide, and the design is compared with the specification in the other ones. |
 | Check Reachability | There is no formula for "it can still become true". You can check a condition that you write by hand. | You select the predicate, and get the states after which it is impossible. |
 | Check Machine Closure | A `run` for each step shows whether the fairness predicate excludes that step completely. | One check examines every start of every trace. |
 | Value sigs | A relation is enough when each field has one atom. A field with a set needs facts and the right scope. | One word, `value`, gives all values, and a warning when the scope is too small. |
 
-You do not need these features for each model. When the traces are short and no variable is hidden, a regular `check` gives the same answer, often faster. Each section below ends with the solution in regular Alloy, so that you can compare them. Java Alloy gives the same results for these solutions.
+You do not need these features for each model. When no variable is hidden, a regular `check { Design implies Specification }` answers the same question, often faster. Each section below ends with the solution in regular Alloy, so that you can compare them. Java Alloy gives the same results for these solutions.
 
 ## How the three checks work
 
@@ -114,13 +114,13 @@ This is necessary when the abstract predicate restricts a variable that the deta
 var lone sig assignedRoom in Room {}  // the room that is assigned at arrival
 var lone sig reservedRoom in Room {}  // the room that is reserved at booking
 
-pred RoomSelectedAtArrival {
-  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
-}
 pred RoomSelectedAtBooking {
   no assignedRoom and one reservedRoom
   always (reservedRoom' = reservedRoom
     and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
+}
+pred RoomSelectedAtArrival {
+  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
 }
 ```
 
@@ -181,24 +181,9 @@ check QueueWithPreemptionRefinesLock { QueueWithPreemption implies Lock } for 2
 check FairQueueRefinesLockWithLiveness { FairQueue implies LockWithLiveness } for 2
 ```
 
-They give the same answers as the checks above. There are two differences.
+They give the same answers as the checks above, because `Lock` has no variables of its own.
 
-**The length of the traces.** In [nights.als](../examples/nights.als) a season has 12 nights, and the predicate `LastNightIsNotReached` is false in the last one:
-
-```alloy
-pred NightsInOrder { tonight = first and always (tonight' = tonight or tonight' = tonight.next) }
-pred LastNightIsNotReached { always tonight != last }
-```
-
-| Command | Result |
-|---|---|
-| `check { NightsInOrder implies LastNightIsNotReached } for exactly 12 Night` | No counterexample, because it needs 12 states |
-| The same check with `for exactly 12 Night, 12 steps` | A counterexample |
-| *Check Refinement* of `NightsInOrder` against `LastNightIsNotReached`, for `exactly 12 Night` | A counterexample, with 12 states |
-
-In regular Alloy you must know how long the traces have to be. Alloy 6 can also examine traces of any length with `1.. steps`, but only with the separate program NuSMV or nuXmv.
-
-**Hidden variables.** A `check` cannot hide a variable. This one gives a counterexample, although the guest gets the same rooms:
+A `check` cannot hide a variable that the specification has and the design does not have. This one gives a counterexample, although the guest gets the same rooms:
 
 ```alloy
 check ArrivalRefinesBooking { RoomSelectedAtArrival implies RoomSelectedAtBooking } for exactly 2 Room

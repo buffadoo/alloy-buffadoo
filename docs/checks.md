@@ -6,7 +6,7 @@ Each part has a small model of a hotel. It shows the question, what regular Allo
 |---|---|
 | Can this still happen? | [Check Reachability](#check-reachability) |
 | Does my assumption hide a problem? | [Check Machine Closure](#check-machine-closure) |
-| Do two designs look the same from the outside? | [Check Refinement](#check-refinement) |
+| Does my design do only what the specification allows? | [Check Refinement](#check-refinement) |
 | Are two things with the same values the same thing? | [Value sigs](#value-sigs) |
 
 The first two parts use the same model, [room.als](../examples/room.als). A room is free, occupied or broken:
@@ -82,18 +82,25 @@ This says: your assumption is impossible after these states, so it removes them 
 
 ## Check Refinement
 
-**Question:** a hotel can select the room when the guest books, or when the guest arrives. Does the guest see a difference?
+**Question:** does my design do only what the specification allows, although it works in another way?
 
-The model is [hotel.als](../examples/hotel.als). The guest sees only `assignedRoom`. The variable `reservedRoom` is internal to the hotel:
+The model is [hotel.als](../examples/hotel.als). The guest sees only `assignedRoom`.
+
+**The specification** says: a room is reserved at booking, and the guest gets that room at arrival. It uses the variable `reservedRoom` to say this:
 
 ```alloy
-pred RoomSelectedAtArrival {
-  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
-}
 pred RoomSelectedAtBooking {
   no assignedRoom and one reservedRoom
   always (reservedRoom' = reservedRoom
     and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
+}
+```
+
+**My design** has no reserved room. It selects a room at arrival:
+
+```alloy
+pred RoomSelectedAtArrival {
+  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
 }
 ```
 
@@ -103,17 +110,25 @@ pred RoomSelectedAtBooking {
 check { RoomSelectedAtArrival implies RoomSelectedAtBooking }
 ```
 
-Alloy finds a counterexample, but only because `reservedRoom` is empty in it. The guest does not see that variable, so this does not answer the question.
+Alloy finds a counterexample, but only because `reservedRoom` is empty in it. My design does not use that variable, and the guest does not see it. So this does not answer the question.
 
-**Check Refinement** of `RoomSelectedAtArrival` against `RoomSelectedAtBooking`, with `reservedRoom` hidden:
+**Check Refinement** of `RoomSelectedAtArrival` against `RoomSelectedAtBooking`, with `reservedRoom` hidden, finds no counterexample. Everything that the guest sees in my design is allowed by the specification.
 
-```text
-RoomSelectedAtBooking follows from RoomSelectedAtArrival in this scope, for traces of any length.
+**A wrong design** lets the guest get another room later:
+
+```alloy
+pred RoomCanChange { no assignedRoom and always (assignedRoom' = assignedRoom or some assignedRoom') }
 ```
 
-The check in the other direction gives the same answer. The guest sees no difference.
+*Check Refinement* finds this counterexample:
 
-**What you gain:** you can leave out internal variables. The check also has no limit on the length of a trace, while a regular `check` stops at 10 states unless you give another number.
+| Counterexample | `assignedRoom` |
+|---|---|
+| State 0 | none |
+| State 1 | `Room$1` |
+| State 2 | `Room$0` |
+
+**What you gain:** you compare only what the outside sees. The specification can have variables that the design does not have, and the design can have variables that the specification does not have.
 
 ## Value sigs
 
@@ -147,7 +162,7 @@ The same guest has the same room twice. In regular Alloy these are two different
 ## When regular Alloy is enough
 
 - You want to know whether something always happens, or whether it can happen once: use `check` and `run`.
-- The traces are short and all variables are visible: use `check { A implies B }`.
+- The specification has no variables of its own: use `check { Design implies Specification }`.
 - You only need to know which guest has which room: use a relation, `booked: Guest -> Room`.
 
 [More examples and all rules](details.md)
