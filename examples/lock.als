@@ -39,14 +39,14 @@ pred step { noChange or some p: Process | requestLock[p] or assignLock[p] or rel
 
 pred Queue { start and always step }
 
-// A design with a mistake: the lock is assigned without the condition that no process has it.
-pred assignLockWithoutCondition [p: Process] {
+// The lock is assigned without the check that no process has it, so this design does not refine Lock.
+pred assignLockWithoutCheck [p: Process] {
   p in processesWithRequest
   processWithLock' = p and processesWithRequest' = processesWithRequest - p
   stoppedProcess' = stoppedProcess
 }
-pred QueueWithMistake {
-  start and always (step or some p: Process | assignLockWithoutCondition[p])
+pred QueueWithoutLockCheck {
+  start and always (step or some p: Process | assignLockWithoutCheck[p])
 }
 
 // The process with the lock can stop, and has no steps after that.

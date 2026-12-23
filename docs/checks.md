@@ -68,12 +68,12 @@ Lock follows from Queue in this scope, for traces of any length.
 
 The step `requestLock` does not change `processWithLock`. `Lock` must allow such a step, and it does with `processWithLock' = processWithLock`. A specification needs a step that changes nothing, because the two traces are compared state by state.
 
-### A design with a mistake
+### A design that does not refine its specification
 
-In `QueueWithMistake`, the lock can also be assigned without the condition that no process has it. The check against `Lock` gives a counterexample:
+In `QueueWithoutLockCheck`, the lock can also be assigned without the check that no process has it. The check against `Lock` gives a counterexample:
 
 ```text
-Lock does not follow from QueueWithMistake. No trace of Lock starts with these states of a trace of QueueWithMistake:
+Lock does not follow from QueueWithoutLockCheck. No trace of Lock starts with these states of a trace of QueueWithoutLockCheck:
 Static
   Process = {Process$0, Process$1}
 State 0
