@@ -7,6 +7,7 @@ import { LanguageServer } from '../server/languageServer';
 import { Settings } from '../settings';
 import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
+import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
 import { ServerLayout } from './serverLayout';
 import { ThemeMenu } from './themeMenu';
@@ -37,6 +38,7 @@ export class VisualizerPanel {
     private idWithMode: number | undefined;
     private takesFocus = false;
     private readonly instanceQueue: InstanceQueue;
+    private readonly instanceContent: InstanceContent;
     private readonly serverLayout = new ServerLayout(on => this.doIfShown({ action: 'layout', on }));
 
     constructor(
@@ -53,6 +55,7 @@ export class VisualizerPanel {
             void server.openInstance(this.defaults.requestedInstance(link, Settings.modernTheme));
         });
         this.requests = new VisualizerRequests(client);
+        this.instanceContent = new InstanceContent(this.requests);
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
         const imageExport = new ImageExport(this.requests, (method, data) => this.post({ method, data }));
@@ -68,7 +71,9 @@ export class VisualizerPanel {
             exportDialog: data => this.serverLayout.doWithDrawing(() => imageExport.openDialog(data)),
             exportImage: data => imageExport.exportImage(data),
             pngPixels: data => imageExport.writePng(data),
-            modernTheme: data => Settings.setModernTheme(data.on)
+            modernTheme: data => Settings.setModernTheme(data.on),
+            copyInstance: () => this.sendInstanceToCopy(),
+            copyFailed: data => this.copyText(data)
         };
         client.onNotification('alloy/measureTexts', data => this.measureTexts(data));
         client.onNotification('alloy/showViz', data => this.showView(data));
@@ -134,6 +139,8 @@ export class VisualizerPanel {
     }
 
     private showView(view: VisualizerView): void {
+        if (this.instanceContent.take(view))
+            return;
         const panel = this.openPanel();
         this.shownId = view.id;
         const action = this.defaults.actionBefore(view);
@@ -156,6 +163,25 @@ export class VisualizerPanel {
         this.keepAndPost({ method: 'showViz', data: view });
         if (this.instanceQueue.complete())
             this.results.markFile(view.file);
+    }
+
+    private async sendInstanceToCopy(): Promise<void> {
+        const view: VisualizerView | undefined = this.viewMessages.find(({ method }) => method === 'showViz')?.data;
+        if (!view)
+            return;
+        try {
+            this.post({ method: 'instanceToCopy', data: await this.instanceContent.read(view) });
+        } catch (error) {
+            this.post({ method: 'instanceToCopy', data: { error: String(error) } });
+        }
+    }
+
+    /** Copies at least the text when the page could not write the clipboard. */
+    private async copyText({ text, reason }: { text?: string, reason: string }): Promise<void> {
+        if (text !== undefined)
+            await vscode.env.clipboard.writeText(text);
+        void vscode.window.showWarningMessage(
+            (text === undefined ? 'The instance was not copied. ' : 'The instance was copied without the images of its graphs. ') + reason);
     }
 
     private showGraph(data: { pane: number }): void {

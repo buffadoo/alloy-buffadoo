@@ -1,4 +1,5 @@
 import { elementById, targetOf, textSpan } from "./Elements";
+import { isModern } from "./Look";
 import { hideMenus } from "./Menus";
 import type { ShownInstance } from "./ShownInstance";
 import type { ActionItem } from "./View";
@@ -6,7 +7,7 @@ import type { ActionItem } from "./View";
 /**
  * The Instance menu of VizGUI, with the items that the server shows,
  * and their keys: Ctrl (Cmd on macOS) with N, C, T, I, F, Left and
- * Right.
+ * Right. In the modern look C copies the instance.
  */
 export class InstanceMenu {
     private static readonly keys: { [name: string]: string } =
@@ -31,12 +32,17 @@ export class InstanceMenu {
     }
 
     private itemOfKey(key: string): ActionItem | undefined {
-        return this.items.find(item => item.enabled && InstanceMenu.keys[item.name] === key);
+        return this.items.find(item => item.enabled && this.keyOf(item) === key);
+    }
+
+    private keyOf({ name }: ActionItem): string | undefined {
+        return name === "config" && isModern() ? undefined : InstanceMenu.keys[name];
     }
 
     private rowOf(item: ActionItem): HTMLElement {
         const row = document.createElement("div");
-        row.append(item.text, textSpan(this.keyText(InstanceMenu.keys[item.name]), "key"));
+        const key = this.keyOf(item);
+        row.append(item.text, ...(key ? [textSpan(this.keyText(key), "key")] : []));
         if (item.enabled)
             row.addEventListener("click", () => this.choose(item));
         else

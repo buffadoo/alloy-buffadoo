@@ -1,4 +1,6 @@
+import { panesWithChangedRows } from "./ChangedRows";
 import { elementById, textSpan } from "./Elements";
+import { isModern } from "./Look";
 import type { ShownInstance } from "./ShownInstance";
 import { labelNodes } from "./SwingLabel";
 import type { TextPane, TreeRow, View } from "./View";
@@ -48,7 +50,9 @@ export class TextViews {
         }
     }
 
-    private viewsOf({ mode, textPanes, tree }: View): HTMLElement[] {
+    private viewsOf({ mode, textPanes, tree, projection }: View): HTMLElement[] {
+        if (mode === "table" && isModern() && projection.changesOnly)
+            return panesWithChangedRows(textPanes).map(textArea);
         if (mode === "txt" || mode === "table")
             return textPanes.map(textArea);
         return mode === "tree" && tree ? [this.treeOf(tree)] : [];

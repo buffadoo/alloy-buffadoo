@@ -25,7 +25,7 @@ export class ModernToolbar {
     private readonly moreMenu: MoreMenu;
 
     constructor(private readonly instance: ShownInstance, private readonly javaToolbar: Toolbar,
-                private readonly projectionMenus: ProjectionMenus) {
+                private readonly projectionMenus: ProjectionMenus, private readonly copyInstance: () => void) {
         this.moreMenu = new MoreMenu(instance);
     }
 
@@ -42,6 +42,7 @@ export class ModernToolbar {
         this.toolbar.replaceChildren(
             ...(views.length > 0 ? [element("div", "views", ...views)] : []),
             ...(trace ? this.stepButtons(trace) : []), textSpan("", "space"),
+            ...(mode === "table" ? this.changesButton(view) : []), this.copyButton(),
             ...others.flatMap(b => b.name === "projection" ? this.projectionButtons(b, view) :
                 [this.buttonOf(b, otherNames[b.name] ?? sentenceCase(b.text))]),
             element("div", "last", ...this.newButtons(named(newNames)), textButton("\u22ef", "More", button => this.moreMenu.openBelow(button))));
@@ -79,11 +80,20 @@ export class ModernToolbar {
         return [element("div", "new", ...parts)];
     }
 
-    private projectionButtons(b: ActionItem, { projection: { changesOnly, inside } }: View): HTMLElement[] {
-        const buttons: HTMLElement[] = [];
-        if (typeof changesOnly === "boolean")
-            buttons.push(textButton("Only what changed", "Hide what is the same before and after the step",
-                () => this.instance.sendAction({ action: "changesOnly", on: !changesOnly }), changesOnly ? "chip on" : "chip"));
+    private copyButton(): HTMLElement {
+        const button = textButton("Copy", "Copy the command, all states and the graphs of this instance", () => this.copyInstance());
+        button.id = "copyInstance";
+        return button;
+    }
+
+    // An instance without a trace has no changes.
+    private changesButton({ projection: { changesOnly } }: View): HTMLElement[] {
+        return typeof changesOnly !== "boolean" ? [] : [textButton("Only what changed", "Hide what is the same before and after the step",
+            () => this.instance.sendAction({ action: "changesOnly", on: !changesOnly }), changesOnly ? "chip on" : "chip")];
+    }
+
+    private projectionButtons(b: ActionItem, view: View): HTMLElement[] {
+        const buttons = this.changesButton(view), { inside } = view.projection;
         if (inside && inside.length > 0) {
             const button = this.projectionMenus.insideButton(inside, "Inside");
             button.className = inside.some(item => item.on) ? "chip on" : "chip";

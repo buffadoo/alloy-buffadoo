@@ -5,6 +5,7 @@ import type { Extension } from "./Extension";
 import { GraphFilters } from "./GraphFilters";
 import { GraphLinks } from "./GraphLinks";
 import { GraphMenu } from "./GraphMenu";
+import { type InstanceContent, InstanceCopy } from "./InstanceCopy";
 import { InstanceMenu } from "./InstanceMenu";
 import { JavaPanes } from "./JavaPanes";
 import { JavaStates } from "./JavaStates";
@@ -45,6 +46,7 @@ interface PageMessages {
     exportDone: { dpi: number };
     modernTheme: { on: boolean };
     renderPng: ImageToDraw;
+    instanceToCopy: InstanceContent;
 }
 
 /**
@@ -83,6 +85,7 @@ export class Visualizer {
     private readonly themePanel: ThemePanel;
     private readonly evaluatorPanel: EvaluatorPanel;
     private readonly exportDialog: ExportDialog;
+    private readonly instanceCopy: InstanceCopy;
 
     private readonly messageActions: { [Method in keyof PageMessages]: (data: PageMessages[Method]) => void } = {
         measureTexts: texts => this.extension.post("measuredTexts", measure(texts)),
@@ -96,7 +99,8 @@ export class Visualizer {
         exportDialogDone: ({ close }) => { if (close) this.exportDialog.close(); },
         exportDone: ({ dpi }) => this.exportDialog.keepResolution(dpi),
         modernTheme: ({ on }) => { if (on !== isModern()) this.setModern(on); },
-        renderPng: image => this.extension.post("pngPixels", pngPixels(image))
+        renderPng: image => this.extension.post("pngPixels", pngPixels(image)),
+        instanceToCopy: content => this.instanceCopy.take(content)
     };
 
     constructor(private readonly extension: Extension) {
@@ -108,7 +112,7 @@ export class Visualizer {
         this.overview = new TraceOverview(instance);
         this.typePanels = new TypePanels(instance);
         this.toolbar = new Toolbar(instance, projectionMenus);
-        this.modernToolbar = new ModernToolbar(instance, this.toolbar, projectionMenus);
+        this.modernToolbar = new ModernToolbar(instance, this.toolbar, projectionMenus, () => void this.instanceCopy.copy());
         this.instanceMenu = new InstanceMenu(instance);
         this.windowMenu = new WindowMenu(instance);
         this.stepChanges = new StepChanges(instance, openedParts);
@@ -121,6 +125,11 @@ export class Visualizer {
         this.themePanel = new ThemePanel(instance);
         this.evaluatorPanel = new EvaluatorPanel(instance);
         this.exportDialog = new ExportDialog(extension);
+        this.instanceCopy = new InstanceCopy(instance, this.results, {
+            cards: this.cards,
+            graphsOf: view => this.filters.apply(this.stateGraphs.of(view)),
+            changesOf: view => this.stepChanges.forGraphs(view.variables)
+        });
         new GraphMenu(instance, this.panes, this.cards, this.filters);
         new MenuBar(instance);
         new VisualizerKeys(instance, this.results);

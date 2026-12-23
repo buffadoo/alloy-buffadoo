@@ -69,6 +69,15 @@ export class RunResults {
             this.open(link);
     }
 
+    /** The title of the command of the shown instance, its result and the details of the solver. */
+    textOfShownCommand(): string[] {
+        const command = this.runs.flatMap(run => run.commands).find(candidate => this.shownLink !== undefined && instanceLinkOf(candidate) === this.shownLink);
+        if (!command)
+            return ["Alloy instance"];
+        const { title, fullTitle, result, details } = command;
+        return [fullTitle || title, ...[result.map(part => part.text).join("").trim(), ...details].filter(text => text)];
+    }
+
     private open(link: string): void {
         this.mark(link);
         this.post("openResult", { link });
