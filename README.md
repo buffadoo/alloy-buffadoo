@@ -2,7 +2,7 @@
 
 Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. The extension includes the analyzer, a C++ version of Alloy, so you do not need Java.
 
-![A model with the results of its commands and a trace in the visualizer](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/overview.png)
+![A model, and beside it the results of its commands and a trace in the visualizer](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/overview.png)
 
 ## What you can do
 
@@ -32,7 +32,18 @@ Every value must exist when there is room for all of them, so a fact that forbid
 
 Give the sigs in the fields an exact scope, as in `for exactly 6 Node`, when you want many values: that is much faster. Java Alloy cannot open a model with a value sig.
 
-**Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
+**Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. The views *Table* and *Text* show what a step changed in yellow. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
+
+**Filter the graph.** Right-click a box or an arrow to hide what you do not need:
+
+| Right-click | Choices |
+|---|---|
+| A box | Show only this atom and the atoms that arrows connect to it, hide the atom, or hide all atoms of its sig. |
+| An arrow | Hide the arrows of its relation, or show only those arrows. |
+
+![A graph with filters, and the menu of a box](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/filters.png)
+
+A line above the graph names the filters. Click one to remove it, or choose *Show everything*. The filters stay when you go to another step or another instance. They are for the graph of the modern theme: the table, the tree, the text and the exported files always have the whole instance. Two sigs with a field of the same name share the filter for its arrows.
 
 **Edit models.** You get errors while you type, colours for the Alloy 6 keywords, definitions, references, renaming over files, and an outline. A Markdown file works too when its first line is `---`, the start of a header that ends with a second line `---`. Alloy then reads the code blocks that start with ```` ```alloy ````.
 

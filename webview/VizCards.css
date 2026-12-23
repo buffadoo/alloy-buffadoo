@@ -6,6 +6,10 @@ body.modern { --new: var(--vscode-gitDecoration-addedResourceForeground, #1b7a34
 .gone { --kind: var(--gone); }
 .changed { --kind: var(--changed); }
 .mark { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10px; font-weight: 600; border: 1px solid; color: var(--kind); }
+#filters { display: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 14px; border-bottom: 1px solid var(--line); font: 12px var(--ui); color: var(--muted); }
+body.modern #filters.on { display: flex; }
+#filters .rule { padding: 3px 10px; border: none; border-radius: 12px; cursor: pointer; font: 12px var(--ui); background: var(--tint); color: var(--text); }
+#filters .rule:hover { background: var(--hover); }
 #cards { display: none; flex: 1 1 auto; min-height: 0; }
 body.modern #cards.on { display: flex; }
 body.modern #cards.on ~ #panes, body.modern #paneTitles:has(~ #cards.on) { display: none !important; }
@@ -51,6 +55,7 @@ body.modern #paneTitles > span + span { border-color: var(--line); }
 .parts { display: grid; gap: 8px; margin-top: 9px; }
 .parts.wide { grid-template-columns: 1fr 1fr; }
 .edge { fill: none; --line-color: color-mix(in srgb, var(--hue) 30%, var(--muted)); stroke: var(--line-color); stroke-width: 1.5; transition: opacity 0.12s; }
+.edge-target { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
 .edge.head { fill: var(--line-color); stroke: none; }
 .edge.added, .edge.removed { stroke-width: 2.25; }
 .edge.head.added, .edge.head.removed { stroke-width: 0; }

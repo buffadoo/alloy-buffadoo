@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4
+
+- A right click on a box of the graph can show only that atom and its neighbours, hide the atom, or hide all atoms of its sig. A right click on an arrow can hide the arrows of its relation or show only those.
+- A line above the graph names the filters, and a click on a filter removes it. The filters stay when you go to another step or another instance.
+
 ## 0.3.3
 
 - The results of the commands and the instance are in one window, with the cards at the left and the instance at the right. The view Alloy at the bottom is gone. The new command Show Results opens the window again.

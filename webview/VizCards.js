@@ -126,6 +126,16 @@ class VizCards {
         return tableNames(atom).map(name => this.stepChanges.get(name)).find(change => change) || noChange;
     }
 
+    // The atoms in the graphs.
+    get atoms() {
+        return new Set(this.panes.flatMap(pane => [...pane.cards.keys()]));
+    }
+
+    // The name of an atom as the table has it, or the title of a box that is not of an atom.
+    nameOf(atom) {
+        return sigOf(atom) ? tableNames(atom)[0] : this.panes.map(pane => pane.boxes.get(atom)).find(box => box).content.title;
+    }
+
     // The atom in the graphs with a name of the table, or undefined.
     atomNamed(name) {
         return this.panes.flatMap(pane => [...pane.cards.keys()]).find(atom => tableNames(atom).includes(name));
@@ -250,6 +260,7 @@ class VizCards {
                 label.classList.toggle("contradiction", this.isContradiction(edge));
                 label.style.setProperty("--hue", edge.color);
                 label.hidden = edge.label === "";
+                label.dataset.relation = edge.relation;
                 pane.world.append(label);
                 return [pane, label];
             }));
@@ -391,6 +402,14 @@ class VizCards {
         return path;
     }
 
+    // The line of an arrow, with a wide line that is not visible for the mouse.
+    addLine(pane, edge, d) {
+        const target = this.addPath(pane, edge, d).cloneNode();
+        target.setAttribute("class", "edge-target");
+        target.dataset.relation = edge.relation;
+        pane.svg.append(target);
+    }
+
     addPath(pane, edge, d) {
         const path = document.createElementNS(svgTag, "path");
         path.setAttribute("d", d);
@@ -410,7 +429,7 @@ class VizCards {
     }
 
     drawLine(pane, { edge, route, start, end }) {
-        this.addPath(pane, edge, this.pathOf(start, route.points, end));
+        this.addLine(pane, edge, this.pathOf(start, route.points, end));
         this.addHead(pane, edge, end);
         if (edge.isBoth)
             this.addHead(pane, edge, start);
@@ -423,7 +442,7 @@ class VizCards {
     drawLoop(pane, edge) {
         const from = this.areaOf(pane, edge.from);
         const x = from.root.x + from.root.w, y = from.y + 16;
-        this.addPath(pane, edge, `M${x} ${y}C${x + 26} ${y} ${x + 26} ${y + 22} ${x} ${y + 22}`);
+        this.addLine(pane, edge, `M${x} ${y}C${x + 26} ${y} ${x + 26} ${y + 22} ${x} ${y + 22}`);
         this.addHead(pane, edge, { side: "right", point: { x: x, y: y + 22 } });
         this.placeLabel(edge.labels.get(pane), { x: x + 24, y: y + 11 }, "0");
     }

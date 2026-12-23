@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="VizCards.css">
     <link rel="stylesheet" href="RunResults.css">
     <script src="VizLayout.js"></script>
+    <script src="GraphFilter.js"></script>
     <script src="VizCards.js"></script>
     <script src="LastingValues.js"></script>
     <script src="RunResults.js"></script>
@@ -32,6 +33,7 @@
         #toolbar button:disabled img { opacity: 0.4; filter: grayscale(1); }
         #toolbar .divider { width: 1px; height: 40px; margin: 0 5px; background: #c0c0c0; }
         body:not(.modern) #toolbar #projection, body:not(.modern) #toolbar #inside { font-size: 13px; background: #ffffff; border: 1px solid #b0b0b0; margin-left: 6px; }
+        #popup .last-filter:not(:last-child) { border-bottom: 1px solid var(--line); border-radius: 5px 5px 0 0; padding-bottom: 7px; margin-bottom: 4px; }
         #projectionMenu .first:not(:first-child) { border-top: 1px solid #c0c0c0; }
         #trace { flex: none; width: 100%; height: 50px; background: #eeeeee; border-bottom: 1px solid #c0c0c0; }
         #panes { display: flex; flex: 1 1 auto; min-height: 0; }
@@ -272,6 +274,7 @@
     <canvas id="trace" height="50"></canvas>
     <div id="stepPredicates"></div>
     <div id="paneTitles"></div>
+    <div id="filters"></div>
     <div id="cards"></div>
     <div id="panes"></div>
     <div id="views"></div>
@@ -478,6 +481,7 @@
         const results = new RunResults(document.getElementById("results"), (method, data) => {
             if (vscode) vscode.postMessage({ method: method, data: data });
         });
+        const filter = new GraphFilter(vscode?.getState()?.filterRules);
         const windowDiv = document.getElementById("window");
 
         function sendAction(action) {
@@ -630,7 +634,8 @@
             if (!isModern())
                 v.panes.forEach((graph, i) => showPane(i, graph));
             else if (viz)
-                cards.show(cardGraphs(v), changesForGraphs(v.variables));
+                cards.show(filter.apply(cardGraphs(v)), changesForGraphs(v.variables));
+            showFilterRules(isModern() && viz ? v : null);
             makeStates(v.variables);
             makeTypePanels(viz ? v.typePanels : []);
             makeViews(v);
@@ -1992,6 +1997,7 @@
                 const [x, y] = canvasPoint(pane, ev);
                 if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey)) {
                     popupPane = pane;
+                    putFilterItems([]);
                     sendEvent(pane, "popup", x, y);
                     popup.style.left = ev.pageX + "px";
                     popup.style.top = ev.pageY + "px";
@@ -2016,8 +2022,56 @@
             hideMenus();
             const pane = ev.target.closest(".card-pane");
             popupPane = panes[[...pane.parentElement.children].indexOf(pane)];
+            putFilterItems(filterItemsAt(ev.target));
             showMenu(popup, ev.clientX, ev.clientY);
         });
+        // What a right click on a card or an arrow can hide in the graphs.
+        function filterItemsAt(target) {
+            const atom = target.closest(".card")?.dataset.atom, relation = target.closest("[data-relation]")?.dataset.relation;
+            const item = (text, kind, value, name) => menuItem(text, () => changeFilter(() => filter.add({ kind, value, name })));
+            const items = [];
+            if (atom !== undefined) {
+                const name = cards.nameOf(atom), sig = sigOf(atom);
+                items.push(item("Show Only " + name + " and Its Neighbours", "around", atom, name), item("Hide " + name, "atom", atom, name));
+                if (sig && [...cards.atoms].filter(other => sigOf(other) === sig).length > 1)
+                    items.push(item("Hide All " + withoutModulePaths(sig), "sig", sig, withoutModulePaths(sig)));
+            } else if (relation !== undefined) {
+                const name = withoutModulePaths(relation);
+                items.push(item("Hide the Arrows " + name, "relation", relation, name),
+                    item("Show Only the Arrows " + name, "onlyRelation", relation, name));
+            }
+            if (filter.rules.length > 0)
+                items.push(menuItem("Show Everything", () => changeFilter(() => filter.clear())));
+            return items;
+        }
+        function putFilterItems(items) {
+            popup.querySelectorAll(".filter").forEach(item => item.remove());
+            items.forEach(item => item.classList.add("filter"));
+            items.at(-1)?.classList.add("last-filter");
+            popup.prepend(...items);
+        }
+        function changeFilter(change) {
+            change();
+            if (vscode)
+                vscode.setState({ ...vscode.getState(), filterRules: filter.rules });
+            cards.isFitted = true;
+            show(view);
+        }
+        // The line above the graphs that says what is hidden. A click on a rule removes it.
+        function showFilterRules(v) {
+            const div = document.getElementById("filters"), rules = v ? filter.rules : [];
+            div.classList.toggle("on", rules.length > 0);
+            const texts = { around: name => "Only " + name + " and its neighbours", atom: name => "Without " + name,
+                            sig: name => "Without all " + name, relation: name => "Without the arrows " + name,
+                            onlyRelation: name => "Only the arrows " + name };
+            const chips = rules.map(rule => {
+                const missing = filter.isShown(rule, v.panes.flatMap(({ graph }) => graph ? [graph] : [])) ? "" : " (not in this graph)";
+                return modernButton(texts[rule.kind](rule.name) + missing + " \u00d7", "Remove this filter",
+                    () => changeFilter(() => filter.remove(rule)), "rule");
+            });
+            div.replaceChildren(...(rules.length > 0 ? ["Filters:", ...chips,
+                modernButton("Show everything", "", () => changeFilter(() => filter.clear()), "fold")] : []));
+        }
         window.addEventListener("mousemove", ev => {
             if (pressedPane !== null && ev.target !== pressedPane.canvas)
                 sendMove(pressedPane, "drag", ev);
@@ -2038,13 +2092,14 @@
             for (const item of document.querySelectorAll("#menubar .open, .menu .open, .menu .current"))
                 item.classList.remove("open", "current");
         }
-        // Shows a menu at a point of the window, moved to the left when it does
-        // not fit.
+        // Shows a menu at a point of the window, moved to the left and up when it
+        // does not fit.
         function showMenu(menu, left, top) {
             menu.style.display = "block";
             const right = document.documentElement.clientWidth - menu.offsetWidth;
             menu.style.left = (Math.max(0, Math.min(left, right)) + window.scrollX) + "px";
-            menu.style.top = (top + window.scrollY) + "px";
+            const bottom = document.documentElement.clientHeight - menu.offsetHeight;
+            menu.style.top = (Math.max(0, Math.min(top, bottom)) + window.scrollY) + "px";
         }
         // The modern look, which replaces the menu bar, the buttons with
         // images and the overview of the trace of Java's Alloy. The extension

@@ -9,7 +9,7 @@ export class VisualizerPage {
         const read = (name: string) => readFileSync(path.join(folder, name), 'utf8');
         this.html = read('VizPanel.html')
             .replace(/<link rel="stylesheet" href="(VizCards|RunResults)\.css">/g, (_, name) => `<style>${read(name + '.css')}</style>`)
-            .replace(/<script src="(VizLayout|VizCards|LastingValues|RunResults)\.js"><\/script>/g, (_, name) => `<script>${read(name + '.js')}</script>`);
+            .replace(/<script src="(VizLayout|VizCards|LastingValues|RunResults|GraphFilter)\.js"><\/script>/g, (_, name) => `<script>${read(name + '.js')}</script>`);
     }
 
     withTheme(modern: boolean): string {

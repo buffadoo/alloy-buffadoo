@@ -18,12 +18,22 @@ const environment = { ...process.env, ALLOY_TEST_MODELS: path.join(folder, "mode
 for (const name of Object.keys(environment))
     if (name.startsWith("VSCODE_") || name === "ELECTRON_RUN_AS_NODE")
         delete environment[name];
-spawn(program, [`--user-data-dir=${folder}/user`, `--extensions-dir=${folder}/extensions`,
+const window = spawn(program, [`--user-data-dir=${folder}/user`, `--extensions-dir=${folder}/extensions`,
     `--extensionDevelopmentPath=${extension}`, `--extensionTestsPath=${path.join(__dirname, "scenario.js")}`,
     "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes", "--disable-gpu", "--disable-updates",
     "--disable-renderer-backgrounding", "--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows",
     ...(process.argv[2] ? [`--remote-debugging-port=${process.argv[2]}`] : []), path.join(folder, "models")],
-    { env: environment, stdio: "ignore" }).on("exit", () => {
+    { env: environment, stdio: "ignore" });
+// On a busy machine VS Code can stay open after the scenario, so it gets ten seconds to close.
+const hasEnded = () => fs.existsSync(report) && /^(passed|failed)/m.test(fs.readFileSync(report, "utf8"));
+const waiting = setInterval(() => {
+    if (!hasEnded())
+        return;
+    clearInterval(waiting);
+    setTimeout(() => window.kill("SIGKILL"), 10000).unref();
+}, 500);
+window.on("exit", () => {
+    clearInterval(waiting);
     const text = fs.existsSync(report) ? fs.readFileSync(report, "utf8") : "The scenario did not start.\n";
     process.stdout.write(text);
     process.exit(/^passed /m.test(text) ? 0 : 1);
