@@ -23,18 +23,18 @@ The card shows the answer, and the states of a counterexample when there is one.
 **Use values in a model.** A sig that you declare with `value` has one atom for each value of its fields:
 
 ```alloy
-value sig Snapshot { files: set File }
-var sig savedSnapshots in Snapshot {}
-pred saveSnapshot { savedSnapshots' = savedSnapshots + Snapshot[currentFiles] and currentFiles' = currentFiles }
+value sig Reservation { guest: one Guest, room: one Room, night: one Night }
+var sig booked in Reservation {}
+pred book [g: Guest, r: Room, n: Night] { booked' = booked + Reservation[g, r, n] }
 ```
 
-Two snapshots with the same files are the same atom, and `Snapshot[currentFiles]` is the snapshot whose files are `currentFiles`. With more fields, give one argument for each field, in their order. The fields can have sets, relations and other value sigs, but not a sig that changes.
+There is one reservation for each guest, room and night, and `Reservation[g, r, n]` is the reservation of guest `g` for room `r` in night `n`. Give one argument for each field, in their order. The fields can have sets, relations and other value sigs, but not a sig that changes.
 
 Without a scope of its own, a value sig gets an atom for each value when that takes at most 64 atoms. With fewer atoms than values you get a warning, and a formula that uses a missing value is false, so steps and counterexamples can be missing.
 
 Every value must exist when there is room for all of them, so a fact that forbids some values leaves no instances.
 
-Give the sigs in the fields an exact scope, as in `for exactly 6 File`, when you want many values: that is much faster. Java Alloy cannot open a model with a value sig. The [explanation](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md#value-sigs) has a complete example.
+Give the sigs in the fields an exact scope, as in `for exactly 6 Guest`, when you want many values: that is much faster. Java Alloy cannot open a model with a value sig. The [explanation](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md#value-sigs) has a complete example.
 
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. The views *Table* and *Text* show what a step changed in yellow. The table has only the rows that the step changes, with the old values before it and the new ones after it; the button *Only what changed* shows all rows again. *Copy*, or Ctrl+C (Cmd+C on macOS) when no text is selected, copies the command and its result, all states of the instance and the graphs of the shown step. The graphs are images, text in the language of Mermaid, and image files of which the copy has the names. Use *Copy image* for a program that does not take images together with text. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
 

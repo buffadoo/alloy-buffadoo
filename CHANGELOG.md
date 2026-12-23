@@ -2,7 +2,7 @@
 
 ## 0.3.12
 
-- The page about the checks and the README have new examples: a lock with a queue, a hotel room and snapshots of files.
+- The page about the checks and the README have new examples: a lock with a queue, and the rooms and reservations of a hotel.
 
 ## 0.3.11
 

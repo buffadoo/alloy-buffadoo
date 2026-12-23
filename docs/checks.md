@@ -7,7 +7,7 @@ This page explains four features that Java Alloy does not have. The models are i
 | Is every trace of the design a trace of the specification? | [Check Refinement](#check-refinement) |
 | Can a predicate still become true from every state? | [Check Reachability](#check-reachability) |
 | Can every start of a trace go on to a trace that satisfies a fairness predicate? | [Check Machine Closure](#check-machine-closure) |
-| How do I use a set, or a combination of values, as one atom? | [Value sigs](#value-sigs) |
+| How do I use a combination of values, or a set, as one atom? | [Value sigs](#value-sigs) |
 
 ## How the three checks work
 
@@ -265,59 +265,76 @@ Do this check for each fairness predicate that you use in a refinement.
 
 *A sig with exactly one atom for each value of its fields.*
 
-In Alloy, two atoms of a normal sig can have the same fields, and an atom with the fields that you need may not exist. This matters when an atom stands for a set, a message or a pair:
-
-- Two atoms with the same fields are different atoms.
-- A step that needs an atom with certain fields is impossible in an instance without that atom.
-
-With a value sig there is exactly one atom for each value. In the model [snapshots.als](../examples/snapshots.als), files are added and snapshots of the current files are saved:
+In the model [reservations.als](../examples/reservations.als), guests book rooms of a hotel. A reservation is a guest, a room and a night:
 
 ```alloy
-sig File {}
-value sig Snapshot { files: set File }
+sig Guest, Room, Night {}
+value sig Reservation { guest: one Guest, room: one Room, night: one Night }
 
-var sig currentFiles in File {}
-var sig savedSnapshots in Snapshot {}
+var sig booked in Reservation {}
+```
 
-pred saveSnapshot {
-  savedSnapshots' = savedSnapshots + Snapshot[currentFiles]
-  currentFiles' = currentFiles
+With 2 guests, 2 rooms and 2 nights there are 8 reservations. These are four of them:
+
+| Atom | `guest` | `room` | `night` |
+|---|---|---|---|
+| `Reservation$0` | `Guest$0` | `Room$0` | `Night$0` |
+| `Reservation$1` | `Guest$1` | `Room$0` | `Night$0` |
+| `Reservation$2` | `Guest$0` | `Room$1` | `Night$0` |
+| `Reservation$3` | `Guest$1` | `Room$1` | `Night$0` |
+
+`Reservation[g, r, n]` is the reservation of guest `g` for room `r` in night `n`. Give one argument for each field, in their order. A step can use it directly:
+
+```alloy
+pred book [g: Guest, r: Room, n: Night] {
+  roomIsFree[r, n]
+  booked' = booked + Reservation[g, r, n]
+}
+pred cancel [g: Guest, r: Room, n: Night] {
+  Reservation[g, r, n] in booked
+  booked' = booked - Reservation[g, r, n]
 }
 ```
 
-`Snapshot[currentFiles]` is the snapshot whose files are `currentFiles`. With a normal sig you would write `some s: Snapshot | s.files = currentFiles and savedSnapshots' = savedSnapshots + s`, and a fact that says that all snapshots exist.
+With a normal sig, two things can go wrong:
 
-| Command, for `exactly 3 File` | Result |
+- Two different atoms can have the same guest, room and night. When you cancel one of them, the other is still booked.
+- The reservation that a step needs may not exist in the instance. The step is then impossible.
+
+A value sig has exactly one atom for each guest, room and night, so neither can happen.
+
+| Command, for exactly 2 guests, rooms and nights | Result |
 |---|---|
-| `run { eventually allFilesAreSaved }` | An instance |
-| `check { all disj a, b: Snapshot \| a.files != b.files }` | No counterexample |
-| `check { always savedSnapshots.files in currentFiles }` | No counterexample |
-| `check { always lone savedSnapshots }` | A counterexample, with two saved snapshots |
+| `run HotelIsFull` | An instance, in which every room is booked in every night |
+| `check RoomHasOneGuestPerNight` | No counterexample |
+| `check GuestHasOneRoomPerNight` | A counterexample: a guest books two rooms for the same night |
 
-### More than one field
+### A field with a set
 
-Give one argument for each field, in their order:
+A field can also have a set:
 
 ```alloy
-value sig Link { source: one File, target: lone File }
+value sig Party { guests: some Guest }
 ```
 
-`Link[a, b]` is the link from `a` to `b`, and `Link[a, none]` is a link without a target. With 2 files there are 2 × 3 = 6 links.
+`Party[a + b]` is the party of the guests `a` and `b`. With 2 guests there are 3 parties: `a` alone, `b` alone, and both.
 
 ### The scope
 
-Three files have 2 × 2 × 2 = 8 snapshots. Without a scope for `Snapshot`, there are 8 atoms. This happens when it takes at most 64 atoms, which is up to 6 files here.
+Without a scope for `Reservation`, the scope is the number of values, which is 2 × 2 × 2 = 8 here. This happens when there are at most 64 values.
 
 A smaller scope leaves out values. A formula that uses a missing value is false, so a step can be impossible and a counterexample can be missing. The last command of the model shows this:
 
 ```alloy
-check AtMostOneSnapshotInSmallScope { always lone savedSnapshots } for exactly 3 File, 1 Snapshot
+check GuestHasOneRoomInSmallScope {
+  always all g: Guest, n: Night | lone b: booked | b.guest = g and b.night = n
+} for exactly 2 Guest, exactly 2 Room, exactly 2 Night, 1 Reservation
 ```
 
-Alloy finds no counterexample, although it finds one for the same check with all snapshots. It gives this warning:
+Alloy finds no counterexample, although it finds one for the same check with all reservations. It gives this warning:
 
 ```text
-Snapshot can have 8 values in this scope, but its scope is 1.
+Reservation can have 8 values in this scope, but its scope is 1.
 A formula that uses a value that is not there is false, so that steps and counterexamples can be missing.
 ```
 
@@ -325,8 +342,8 @@ A formula that uses a value that is not there is false, so that steps and counte
 
 - The fields can have sets, relations and other value sigs, but not a sig that changes.
 - A value sig cannot be `var`, `one` or `abstract`, cannot extend another sig, and cannot have a fact of its own.
-- A fact that forbids some values leaves no instances when there is room for all of them. Use `some File` as the type of a field when a set must not be empty.
-- Use an exact scope for the sigs in the fields, such as `for exactly 6 File`. That is much faster with many values.
+- A fact that forbids some values leaves no instances when there is room for all of them. Use `some Guest` as the type of a field when a set must not be empty.
+- Use an exact scope for the sigs in the fields, such as `for exactly 6 Guest`. That is much faster with many values.
 - Java Alloy cannot open a model with a value sig.
 
 You can use value sigs in the three checks of this page too.
