@@ -1,4 +1,4 @@
-// A room is assigned to a guest. docs/checks.md explains the checks of this model.
+// A room is assigned to a guest. docs/details.md explains the checks of this model.
 
 sig Room {}
 var lone sig assignedRoom in Room {}  // the room that is assigned at arrival

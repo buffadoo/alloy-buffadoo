@@ -1,4 +1,4 @@
-# Four questions that regular Alloy does not answer well
+# Refinement, reachability, machine closure and value sigs
 
 Each part has a small model of a hotel. It shows the question, what regular Alloy answers, and what the extension answers. The page [details.md](details.md) has the rules and larger examples.
 
@@ -6,7 +6,7 @@ Each part has a small model of a hotel. It shows the question, what regular Allo
 |---|---|
 | Can this still happen? | [Check Reachability](#check-reachability) |
 | Does my assumption hide a problem? | [Check Machine Closure](#check-machine-closure) |
-| Does my design do only what the specification allows? | [Check Refinement](#check-refinement) |
+| Is every detailed trace an instance of a coarse trace? | [Check Refinement](#check-refinement) |
 | Are two things with the same values the same thing? | [Value sigs](#value-sigs) |
 
 The first two parts use the same model, [room.als](../examples/room.als). A room is free, occupied or broken:
@@ -82,53 +82,45 @@ This says: your assumption is impossible after these states, so it removes them 
 
 ## Check Refinement
 
-**Question:** does my design do only what the specification allows, although it works in another way?
+**Question:** is every trace of my detailed model an instance of a trace of my coarse model?
 
-The model is [hotel.als](../examples/hotel.als). The guest sees only `assignedRoom`.
-
-**The specification** says: a room is reserved at booking, and the guest gets that room at arrival. It uses the variable `reservedRoom` to say this:
+The model is [checkIn.als](../examples/checkIn.als). **The coarse model** knows only who is in the room. A guest enters an empty room, or leaves the room:
 
 ```alloy
-pred RoomSelectedAtBooking {
-  no assignedRoom and one reservedRoom
-  always (reservedRoom' = reservedRoom
-    and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
+pred RoomUse {
+  no guestInRoom
+  always (guestInRoom' = guestInRoom or no guestInRoom or no guestInRoom')
 }
 ```
 
-**My design** has no reserved room. It selects a room at arrival:
+**The detailed model** `CheckIn` also knows who is at the desk and who paid. This is one of its traces. The last column is the same trace without the details:
+
+| State | Detailed step | `guestAtDesk` | `guestWhoPaid` | `guestInRoom` | Coarse step |
+|---|---|---|---|---|---|
+| 0 | | | | | |
+| 1 | `comeToDesk` | Guest 1 | | | nothing changes |
+| 2 | `pay` | Guest 1 | Guest 1 | | nothing changes |
+| 3 | `enterRoom` | | | Guest 1 | a guest enters the empty room |
+| 4 | `leaveRoom` | | | | the guest leaves the room |
+
+Without the details, this is a trace of `RoomUse`. **Check Refinement** of `CheckIn` against `RoomUse`, with `guestAtDesk` and `guestWhoPaid` hidden, answers that this is so for every trace of `CheckIn`.
+
+**A detailed model that is wrong:** in `CheckInToOccupiedRoom`, a guest can also enter the room when another guest is in it. *Check Refinement* finds a trace that ends with this step:
+
+| | `guestInRoom` | Coarse step |
+|---|---|---|
+| Before | Guest 1 | |
+| After | Guest 0 | not possible in `RoomUse` |
+
+**Regular Alloy** answers this question just as well:
 
 ```alloy
-pred RoomSelectedAtArrival {
-  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
-}
+check { CheckIn implies RoomUse }
 ```
 
-**Regular Alloy:**
+This works because the detailed model has all variables of the coarse model. It does not work when the coarse model has a variable of its own. The [details](details.md#which-variables-to-hide) have an example.
 
-```alloy
-check { RoomSelectedAtArrival implies RoomSelectedAtBooking }
-```
-
-Alloy finds a counterexample, but only because `reservedRoom` is empty in it. My design does not use that variable, and the guest does not see it. So this does not answer the question.
-
-**Check Refinement** of `RoomSelectedAtArrival` against `RoomSelectedAtBooking`, with `reservedRoom` hidden, finds no counterexample. Everything that the guest sees in my design is allowed by the specification.
-
-**A wrong design** lets the guest get another room later:
-
-```alloy
-pred RoomCanChange { no assignedRoom and always (assignedRoom' = assignedRoom or some assignedRoom') }
-```
-
-*Check Refinement* finds this counterexample:
-
-| Counterexample | `assignedRoom` |
-|---|---|
-| State 0 | none |
-| State 1 | `Room$1` |
-| State 2 | `Room$0` |
-
-**What you gain:** you compare only what the outside sees. The specification can have variables that the design does not have, and the design can have variables that the specification does not have.
+**What you gain:** the coarse model can have variables that the detailed model does not have. The counterexample shows only the coarse variables.
 
 ## Value sigs
 
@@ -162,7 +154,7 @@ The same guest has the same room twice. In regular Alloy these are two different
 ## When regular Alloy is enough
 
 - You want to know whether something always happens, or whether it can happen once: use `check` and `run`.
-- The specification has no variables of its own: use `check { Design implies Specification }`.
+- The detailed model has all variables of the coarse model: use `check { Detailed implies Coarse }`.
 - You only need to know which guest has which room: use a relation, `booked: Guest -> Room`.
 
 [More examples and all rules](details.md)

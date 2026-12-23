@@ -36,7 +36,7 @@ Start a check with the Command Palette, for example *Alloy: Check Refinement*, a
 
 *Is every trace of the detailed predicate also a trace of the abstract predicate?*
 
-Use it to compare a design with its specification. The specification has only the variables that matter to the users of the system. The design has more variables.
+Use it to compare a design with its specification. The specification is coarse, and has only the variables that matter to the users of the system. The design is detailed, and has more variables. The design refines the specification when each of its traces is a trace of the specification after you leave out the details.
 
 The model [lock.als](../examples/lock.als) has a lock that at most one process has. This is the specification:
 
