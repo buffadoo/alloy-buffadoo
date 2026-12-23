@@ -1,0 +1,92 @@
+import { ChangesTable } from "./ChangesTable";
+import { elementById, textDiv, textSpan } from "./Elements";
+import type { GraphLinks } from "./GraphLinks";
+import type { JavaStates } from "./JavaStates";
+import { LastingValuesTable } from "./LastingValuesTable";
+import { isModern } from "./Look";
+import type { ShownInstance } from "./ShownInstance";
+import type { StepChanges } from "./StepChanges";
+import { stepNames } from "./StepPredicates";
+import { endText, isEndOfTrace, lastStateOf, stepCount, stepNumber, stepTextsOf } from "./TraceSteps";
+import type { OpenedParts } from "./VariableTree";
+import type { Trace } from "./View";
+import type { VizCards } from "./VizCards";
+
+/**
+ * The trace at the left. In the modern look the entries of the column are the
+ * steps, each with its number and its names, the selected one with what it
+ * changes, and what the trace does after the last step. The graphs at the right
+ * show the states before and after the step.
+ */
+export class StepsColumn {
+    private readonly column = elementById("states");
+    private readonly window = elementById("window");
+    private readonly changes: ChangesTable;
+    private readonly lastingValues: LastingValuesTable;
+    /** The width that the page gave the column. The user can set another one. */
+    private widthOfPage = "";
+
+    constructor(private readonly instance: ShownInstance, cards: VizCards, links: GraphLinks, stepChanges: StepChanges,
+                openedParts: OpenedParts, private readonly javaStates: JavaStates) {
+        const onFold = () => this.widen();
+        this.changes = new ChangesTable(instance, cards, links, stepChanges, openedParts, onFold);
+        this.lastingValues = new LastingValuesTable(instance, links, openedParts, onFold);
+    }
+
+    show(trace: Trace | null): void {
+        this.column.style.display = trace ? "block" : "none";
+        const scroll = this.column.scrollTop;
+        this.column.textContent = "";
+        if (!trace)
+            return;
+        this.column.append(...(isModern() ? this.entriesOf(trace) : this.javaStates.of(trace)));
+        this.widen();
+        this.column.scrollTop = scroll;
+        for (const shown of [...this.column.querySelectorAll(".shown")].reverse())
+            shown.scrollIntoView({ block: "nearest" });
+    }
+
+    // Makes the column wide enough for the names in the table, up to half of
+    // the space for the instance and unless the user has set its width.
+    private widen(): void {
+        const table = this.column.querySelector(".changes");
+        const missing = table ? table.scrollWidth - table.parentElement!.clientWidth + 20 : 0;
+        if (missing <= 0 || this.column.style.width !== this.widthOfPage)
+            return;
+        const width = Math.min(this.column.offsetWidth + missing, Math.floor(this.window.clientWidth / 2));
+        this.widthOfPage = this.column.style.width = width + "px";
+    }
+
+    private entriesOf(trace: Trace): HTMLElement[] {
+        const steps = Array.from({ length: stepCount(trace) }, (_, before) => this.stepEntry(trace, before));
+        const [startText] = stepTextsOf(trace);
+        const start = startText === undefined ? [] : [this.entry("1", "numbered start", [textDiv(startText)])];
+        return [...start, ...steps, this.endEntry(trace)];
+    }
+
+    private stepEntry(trace: Trace, before: number): HTMLElement {
+        const isShown = trace.before === before, isLast = before === lastStateOf(trace);
+        const changes = isShown && !isLast ? this.changes.ofStep(trace, before + 1) : [];
+        const entry = this.entry(String(stepNumber(trace, before)), "numbered", [...stepNames(trace, before), ...changes]);
+        entry.classList.toggle("shown", isShown);
+        entry.addEventListener("click", () => this.instance.showStep(before));
+        return entry;
+    }
+
+    private endEntry(trace: Trace): HTMLElement {
+        const last = lastStateOf(trace), entry = this.entry("End", "end", [textSpan(endText(trace), "unnamed")]);
+        if (isEndOfTrace(trace, last)) {
+            entry.classList.toggle("shown", trace.before === last);
+            entry.append(...this.lastingValues.of(trace));
+            entry.addEventListener("click", () => this.instance.showStep(last));
+        }
+        return entry;
+    }
+
+    private entry(label: string, className: string, rows: HTMLElement[]): HTMLElement {
+        const div = document.createElement("div");
+        div.className = "step " + className;
+        div.append(textSpan(label, "label"), ...rows);
+        return div;
+    }
+}

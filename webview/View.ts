@@ -1,0 +1,164 @@
+// What the server sends about the instance that the page shows, as
+// InstanceView::view of alloy-cpp describes it.
+import type { Graph } from "./Graph";
+import type { DrawCommand } from "./JavaDrawing";
+import type { TraceVariable } from "./LastingValues";
+
+/** A button of the toolbar or an item of the Instance menu. */
+export interface ActionItem {
+    name: string;
+    text: string;
+    visible: boolean;
+    enabled: boolean;
+}
+
+export interface WindowItem {
+    file: string;
+    text: string;
+    on: boolean;
+}
+
+/** The atom choices of a projected type. */
+export interface TypePanel {
+    type: string;
+    items: string[];
+    selected: number;
+    /** Whether there is an atom before and after the selected one. */
+    left: boolean;
+    right: boolean;
+}
+
+export interface InsideItem {
+    name: string;
+    title: string;
+    on: boolean;
+}
+
+/** The choices of the projection menu. A choice that the instance does not have is null. */
+export interface Projection {
+    text: string;
+    items: { name: string, on: boolean }[];
+    /** The relations whose atoms are drawn inside each other or can be. */
+    inside?: InsideItem[];
+    changesOnly: boolean | null;
+    predicateChangesOnly: boolean | null;
+    showsSigs: boolean | null;
+    lightColors: boolean;
+}
+
+export interface Drawing {
+    width: number;
+    height: number;
+    commands: DrawCommand[];
+    graph?: Graph;
+    error?: undefined;
+}
+
+/** The graph of a pane, or the error that Java shows instead. */
+export type PaneDrawing = Drawing | { error: string, graph?: undefined };
+
+export interface StateVariable extends TraceVariable {
+    /** The sig of the atom. */
+    sig: string;
+    /** Whether the predicates of the step are about the variable. */
+    isInFocus: boolean;
+}
+
+export interface Trace {
+    states: StateVariable[][];
+    /** The predicates that hold for the step from each state, and those of them that tell least about it. */
+    predicates: string[][];
+    usualPredicates?: string[][];
+    /** The texts that the comments of the model give the steps. */
+    stepTexts?: string[];
+    /** The state to which the trace goes back after the last one. */
+    loop: number;
+    /** The states before and after the shown step. */
+    before: number;
+    after: number;
+}
+
+export interface TextPane {
+    text: string;
+    wrap: boolean;
+    /** The ranges to highlight, in UTF-16 offsets as JavaScript strings count them. */
+    highlights: [number, number][];
+}
+
+export interface TreeRow {
+    node: number;
+    depth: number;
+    leaf: boolean;
+    expanded: boolean;
+    text: string;
+}
+
+interface ThemeText {
+    kind: "label" | "text";
+    text: string;
+    enabled: boolean;
+}
+
+export interface ThemeCombo {
+    kind: "combo";
+    enabled: boolean;
+    items: string[];
+    /** The place of the selected item, or -1 for Java's null item. */
+    selected: number;
+    icon: string;
+    iconColor: string;
+}
+
+export interface ThemeCheckbox {
+    kind: "checkbox";
+    text: string;
+    enabled: boolean;
+    /**
+     * The state of OurCheckbox: ON and OFF, ALL_ON and ALL_OFF when the element
+     * has its own value, INH_ON and INH_OFF when it inherits it.
+     */
+    state: string;
+}
+
+export interface ThemeSpinner {
+    kind: "spinner";
+    enabled: boolean;
+    value: number;
+}
+
+export type ThemeControl = ThemeText | ThemeCombo | ThemeCheckbox | ThemeSpinner;
+
+export interface ThemePanelContent {
+    rows: { depth: number, text: string }[];
+    selected: number;
+    options: ThemeControl[][];
+}
+
+export interface EvaluatorContent {
+    paragraphs: { indent: number, runs: { style: string, text: string }[] }[];
+    input: string;
+    inputChanges: number;
+}
+
+export type ViewMode = "viz" | "txt" | "table" | "tree";
+
+export interface View {
+    id: number;
+    mode: ViewMode;
+    toolbar: ActionItem[];
+    instanceMenu: ActionItem[];
+    windowMenu: WindowItem[];
+    projection: Projection;
+    typePanels: TypePanel[];
+    panes: PaneDrawing[];
+    textPanes: TextPane[];
+    tree: TreeRow[] | null;
+    /** Which panel is open: 1 for the theme and 2 for the evaluator. */
+    settingsOpen: number;
+    evaluator: EvaluatorContent | null;
+    themeFile: string;
+    themeChangedStates: number;
+    themePanel: ThemePanelContent | null;
+    trace: { height: number, commands: DrawCommand[] } | null;
+    variables: Trace | null;
+}

@@ -296,7 +296,7 @@
   "scripts": {
     "check": "tsc --noEmit && tsc --noEmit -p webview",
     "build": "npm run build:page && npm run build:extension",
-    "build:page": "esbuild webview/VisualizerParts.ts --bundle --platform=browser --format=iife --global-name=visualizerParts --target=es2022 --outfile=out/visualizerParts.js",
+    "build:page": "esbuild webview/main.ts --bundle --platform=browser --format=iife --target=es2022 --outfile=out/visualizer.js",
     "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js",
     "vscode:prepublish": "npm run check && npm run build:page -- --minify && npm run build:extension -- --minify",
     "package-extension": "node scripts/package.js",

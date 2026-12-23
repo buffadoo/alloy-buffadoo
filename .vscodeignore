@@ -9,5 +9,5 @@
 !webview/*.css
 !images/**
 !out/extension.js
-!out/visualizerParts.js
+!out/visualizer.js
 !bin/**
