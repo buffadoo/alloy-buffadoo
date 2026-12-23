@@ -8,7 +8,7 @@ sig Room {
   var assignedTo: lone Guest,
   var inside: lone Guest
 }
-sig Lock { room: disj one Room, var key: one Key }
+sig Lock { room: disj one Room, var key: lone Key }
 one sig Desk { var issued: Room -> one Key }  // the newest key for each room
 
 // A value. The keys are issued in their order. After the last key, the first one is issued again.
@@ -19,11 +19,11 @@ fact { Lock.room = Room }
 
 // ---- Coarse: guests and rooms ----
 
-// When a room is assigned to a guest, no other guest enters it.
+// A guest gets a room, enters it, leaves it and checks out. Only the guest who has the room enters it.
 pred RoomOccupancy {
   no assignedTo and no inside
   always (nothing or some r: Room | checkOut[r] or some g: Guest |
-    assign[g, r] or leave[g, r] or (enter[g, r] and r.assignedTo in g))
+    assign[g, r] or leave[g, r] or (enter[g, r] and r.assignedTo = g))
 }
 pred assign [g: Guest, r: Room] {
   no r.assignedTo + r.inside
@@ -60,7 +60,7 @@ pred checkIn [g: Guest, r: Room] {
 }
 pred sameKeys { card' = card and issued' = issued }
 pred sameLocks { key' = key }
-pred otherSteps { sameKeys and sameLocks and (nothing or some r: Room | checkOut[r] or some g: Guest | leave[g, r]) }
+pred otherSteps { sameKeys and sameLocks and (nothing or some g: Guest, r: Room | leave[g, r]) }
 
 // Design 1: the locks have no connection to the desk. A lock opens with its key and with the next key.
 // When it is opened with the next key, that key becomes the key of the lock.
@@ -73,16 +73,20 @@ pred enterWithCard [g: Guest, l: Lock] {
 }
 pred LocksWithoutConnection {
   initialState
-  always (otherSteps or some g: Guest |
-    (some r: Room | checkIn[g, r] and sameLocks) or (some l: Lock | enterWithCard[g, l]))
+  always (otherSteps
+    or (some r: Room | checkOut[r] and sameKeys and sameLocks)
+    or some g: Guest | (some r: Room | checkIn[g, r] and sameLocks) or (some l: Lock | enterWithCard[g, l]))
 }
 
-// Design 2: the locks are connected to the desk. The key of the lock is replaced at check-in.
+// Design 2: the locks are connected to the desk. The lock has the new key from
+// check-in until check-out.
 pred LocksWithConnection {
   initialState
-  always (otherSteps or some g: Guest, l: Lock |
-    (checkIn[g, l.room] and key' = key ++ l -> Desk.issued'[l.room])
-    or (enter[g, l.room] and g.card[l.room] = l.key and sameKeys and sameLocks))
+  always (otherSteps
+    or (some l: Lock | checkOut[l.room] and sameKeys and key' = key - l -> Key)
+    or some g: Guest, l: Lock |
+      (checkIn[g, l.room] and key' = key ++ l -> Desk.issued'[l.room])
+      or (enter[g, l.room] and some g.card[l.room] & l.key and sameKeys and sameLocks))
 }
 
 // The same questions in regular Alloy, for traces of at most 10 states.
