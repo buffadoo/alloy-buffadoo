@@ -1,8 +1,8 @@
 # Alloy (Buffadoo)
 
-Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. The extension includes the analyzer, a C++ version of Alloy, so you do not need Java. It also adds three checks and value sigs to Alloy.
+Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. The extension includes the analyzer, a C++ version of Alloy, so you do not need Java. It is **much** faster than the Java version. In addition to the standard Alloy 6 language, this plugin adds refinement, machine closure and value signatures.
 
-Alloy was designed by [Daniel Jackson](https://people.csail.mit.edu/dnj/) and his students at MIT, and is now developed by the Alloy community. To learn the language, start with the [official documentation of Alloy](https://alloytools.org/documentation.html) or with Jackson's book [Software Abstractions](https://alloytools.org/book.html).
+Alloy was designed by [Daniel Jackson](https://people.csail.mit.edu/dnj/) and his students at MIT, and is now maintained by the Alloy community. To learn the language, start with the [official documentation of Alloy](https://alloytools.org/documentation.html) or with Jackson's book [Software Abstractions](https://alloytools.org/book.html).
 
 ![Running a model: a guest checks in and checks out, and then a counterexample in which a guest checks in to two rooms](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/run.gif)
 
