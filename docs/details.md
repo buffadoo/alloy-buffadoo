@@ -56,7 +56,7 @@ In [room.als](../examples/room.als), the assumptions are `NoGuestStaysForever` a
 
 - The fields can have sets, relations and other value sigs, but not a sig that changes.
 - A value sig cannot be `var`, `one` or `abstract`, cannot extend another sig, and cannot have a fact of its own.
-- You give one argument for each field, in their order: `Reservation[g, r, n]` in [reservations.als](../examples/reservations.als).
+- You give one argument for each field, in their order: `Reservation[alice, room, night]` with the sig of [reservations.als](../examples/reservations.als).
 
 **Scope**
 
