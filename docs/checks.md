@@ -8,9 +8,22 @@ With refinement it is possible to include progressive insight in a model. You st
 
 Let's take a hotel room as an example. We start with a coarse model: a guest checks in, enters the room, leaves it and checks out. Guests can only enter their own room.
 
-Later we know how the guest opens the door, and include that in a detailed model. The guest receives a key card at check-in, and the card opens the door until check-out. This model refines the coarse model: without the card and the lock, it is still a guest who checks in, enters, leaves and checks out.
+Later we know how the guest opens the door, and include that in a detailed model. The guest receives a key card at check-in, and the card opens the door until check-out. This is a trace of the detailed model:
 
-When the new details do not fit the coarse model, there is a counterexample. Here, the card still opens the door after check-out, and a guest enters with the old card:
+![A trace of four steps: checkIn, enter, leave and checkOut. At check-in, the room is assigned to the guest, and the card of the guest has a key](images/roomKeysStay.png)
+
+It is an instance of a trace of the coarse model:
+
+| Detailed model | Coarse model |
+|---|---|
+| The guest checks in and receives a card with a key. | The guest checks in. |
+| The guest opens the door with the card and enters. | The guest enters. |
+| The guest leaves. | The guest leaves. |
+| The guest checks out, and the card no longer opens the door. | The guest checks out. |
+
+*Check Refinement* finds no counterexample, so this is so for every trace of the detailed model.
+
+In another detailed model, the card still opens the door after check-out. This model does not refine the coarse model. In the counterexample, a guest enters with the old card:
 
 ![The trace of three steps, after which a guest is inside a room that is assigned to nobody](images/roomKeys.png)
 

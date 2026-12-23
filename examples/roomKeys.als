@@ -89,6 +89,12 @@ pred LocksWithConnection {
       or (enter[g, l.room] and some g.card[l.room] & l.key and sameKeys and sameLocks))
 }
 
+// A guest checks in, enters the room, leaves it and checks out.
+run Stay {
+  LocksWithConnection
+  some g: Guest, r: Room | (checkIn[g, r]; enter[g, r]; leave[g, r]; checkOut[r]; always nothing)
+} for 3 but 1 Room
+
 // The same questions in regular Alloy, for traces of at most 10 states.
 run Enter { LocksWithoutConnection and eventually some inside } for 3 but 1 Room
 check WithoutConnectionImpliesRoomOccupancy { LocksWithoutConnection implies RoomOccupancy } for 3 but 1 Room
