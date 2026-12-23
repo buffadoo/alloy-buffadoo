@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6
+
+- The visualizer draws graphs with many arrows faster, about twice as fast for a graph with 64 boxes and hundreds of arrows. The places of the boxes and arrows are the same.
+
 ## 0.3.5
 
 - The Marketplace no longer lists the extension under the tag Java, which it does not need.

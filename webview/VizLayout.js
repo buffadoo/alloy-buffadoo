@@ -67,8 +67,9 @@ function withoutCycles(names, edges) {
 function layersOf(names, links) {
     const layer = new Map(names.map(name => [name, 0]));
     const isTooHigh = ({ up, down }) => layer.get(down) < layer.get(up) + 2;
-    for (let link = links.find(isTooHigh); link; link = links.find(isTooHigh))
-        layer.set(link.down, layer.get(link.up) + 2);
+    while (links.some(isTooHigh))
+        for (const link of links.filter(isTooHigh))
+            layer.set(link.down, Math.max(layer.get(link.down), layer.get(link.up) + 2));
     // A card without arrows to it is placed just above the first card below it.
     const hasUp = new Set(links.map(link => link.down)), below = Map.groupBy(links, link => link.up);
     for (const name of names.filter(n => !hasUp.has(n) && below.has(n)))
@@ -104,13 +105,21 @@ function makeRows(names, sizes, links) {
     return { rows: Array.from(rows, row => row ?? []), cards };
 }
 
+// The number of pairs of lines from a row to the row below it that cross. The
+// lines are counted from left to right, in a Fenwick tree of their lower ends,
+// so that a graph with many arrows does not compare each line with all others.
 function crossings(upper) {
-    const ends = upper.flatMap((item, i) => item.down.map(other => [i, other.at])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const ends = upper.flatMap(item => item.down.map(other => other.at).sort((a, b) => a - b));
+    const tree = new Int32Array(Math.max(0, ...ends.map(end => end + 1)) + 1);
     let count = 0;
-    for (let i = 0; i < ends.length; i++)
-        for (let j = i + 1; j < ends.length; j++)
-            if (ends[i][0] < ends[j][0] && ends[i][1] > ends[j][1])
-                count++;
+    ends.forEach((end, seen) => {
+        let notToTheRight = 0;
+        for (let i = end + 1; i > 0; i -= i & -i)
+            notToTheRight += tree[i];
+        count += seen - notToTheRight;
+        for (let i = end + 1; i < tree.length; i += i & -i)
+            tree[i]++;
+    });
     return count;
 }
 
@@ -124,9 +133,9 @@ function orderRows(rows) {
     for (let round = 0; round < 12 && fewest > 0; round++) {
         const side = round % 2 === 0 ? "up" : "down";
         for (const row of side === "up" ? rows : [...rows].reverse()) {
-            const average = new Map(row.map(item => [item, item[side].length === 0 ? item.at :
-                item[side].reduce((sum, other) => sum + other.at, 0) / item[side].length]));
-            row.sort((a, b) => average.get(a) - average.get(b));
+            for (const item of row)
+                item.averageAt = item[side].length === 0 ? item.at : item[side].reduce((sum, other) => sum + other.at, 0) / item[side].length;
+            row.sort((a, b) => a.averageAt - b.averageAt);
             number(row);
         }
         const count = total();
@@ -151,9 +160,9 @@ function closestOffsets(row) {
 }
 
 // The places closest to the wanted ones, in the least squares, at which the
-// items of a row keep their order and distance.
-function spreadRow(row, wanted) {
-    const offsets = closestOffsets(row), blocks = [], average = block => block.sum / block.weight;
+// items of a row keep their order and distance, given by the closest offsets.
+function spreadRow(row, offsets, wanted) {
+    const blocks = [], average = block => block.sum / block.weight;
     row.forEach((item, i) => {
         // Straight long arrows matter more than cards in the middle.
         const weight = item.name ? 1 : 3;
@@ -173,14 +182,15 @@ function averageX(items, otherwise) {
 }
 
 function placeRows(rows) {
+    const offsets = new Map(rows.map(row => [row, closestOffsets(row)]));
     for (const row of rows)
-        spreadRow(row, row.map(() => 0));
+        spreadRow(row, offsets.get(row), row.map(() => 0));
     const fromTop = [...rows], fromBottom = [...rows].reverse(), rounds = 16, lastRounds = 4;
     for (let round = 0; round < rounds; round++) {
         const isDown = round % 2 === 0, usesBoth = round >= rounds - lastRounds;
         const connected = item => usesBoth ? [...item.up, ...item.down] : isDown ? item.up : item.down;
         for (const row of isDown ? fromTop : fromBottom)
-            spreadRow(row, row.map(item => averageX(connected(item), item.x)));
+            spreadRow(row, offsets.get(row), row.map(item => averageX(connected(item), item.x)));
     }
     placeDown(rows);
 }

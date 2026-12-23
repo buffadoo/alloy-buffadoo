@@ -264,6 +264,9 @@ class VizCards {
                 pane.world.append(label);
                 return [pane, label];
             }));
+        }
+        // The sizes are read after all labels are made, so that the browser lays them out once.
+        for (const edge of this.edges.values()) {
             const label = [...edge.labels.values()][0];
             edge.labelSize = { w: label.offsetWidth, h: label.offsetHeight };
         }
@@ -286,44 +289,56 @@ class VizCards {
             return;
         const edges = [...this.edges.values()].filter(e => e.ends.from !== e.ends.to)
             .map(e => ({ key: e.key, from: e.ends.from, to: e.ends.to, labelSize: e.labelSize }));
-        const pane = this.panes[0].div;
-        this.places = layoutCards(sizes, edges, pane.clientWidth / Math.max(1, pane.clientHeight));
+        const { clientWidth, clientHeight } = this.panes[0].div;
+        this.places = layoutCards(sizes, edges, clientWidth / Math.max(1, clientHeight));
         for (const [atom, { x, y }] of this.moved)
             if (this.places.places.has(atom))
                 Object.assign(this.places.places.get(atom), { x, y });
         this.placeCards();
         if (this.isFitted)
-            this.fit();
+            this.fit({ clientWidth, clientHeight });
         else
             this.applyView();
     }
 
+    // The cards of all panes are placed and measured before the first arrow is
+    // drawn, so that the browser does not lay out the page again for each pane.
     placeCards() {
-        for (const pane of this.panes) {
+        for (const pane of this.panes)
             for (const [atom, card] of pane.roots) {
                 const place = this.places.places.get(atom);
                 Object.assign(card.style, { left: place.x + "px", top: place.y + "px", width: place.w + "px", minHeight: place.h + "px" });
             }
-            this.drawEdges(pane);
-        }
+        const areas = this.panes.map(pane => this.areasOf(pane));
+        this.panes.forEach((pane, i) => this.drawEdges(pane, areas[i]));
+    }
+
+    // The places of the cards that arrows of the pane reach. Each is measured once.
+    areasOf(pane) {
+        const drawn = [...this.edges.values()].filter(edge => edge.panes.has(pane));
+        const atoms = new Set(drawn.flatMap(edge => [edge.from, edge.to]));
+        return new Map([...atoms].map(atom => [atom, this.areaOf(pane, atom)]));
     }
 
     // The place of a card in its pane, without the zoom.
     areaOf(pane, atom) {
         const card = pane.cards.get(atom), root = card.closest(".root"), place = this.places.places.get(root.dataset.atom);
+        // The layout gave a card that is not inside another one its size.
+        if (card === root)
+            return { ...place, root: place, isPart: false };
         let x = place.x, y = place.y;
         for (let e = card; e !== root; e = e.offsetParent) {
             x += e.offsetLeft + e.offsetParent.clientLeft;
             y += e.offsetTop + e.offsetParent.clientTop;
         }
-        return { x, y, w: card.offsetWidth, h: card.offsetHeight, root: place, isPart: card !== root };
+        return { x, y, w: card.offsetWidth, h: card.offsetHeight, root: place, isPart: true };
     }
 
-    drawEdges(pane) {
+    drawEdges(pane, areas) {
         pane.svg.replaceChildren();
         const drawn = [...this.edges.values()].filter(edge => edge.panes.has(pane));
         const isLoop = edge => !this.places.routes.has(edge.key);
-        const lines = drawn.filter(edge => !isLoop(edge)).map(edge => this.lineOf(pane, edge));
+        const lines = drawn.filter(edge => !isLoop(edge)).map(edge => this.lineOf(edge, areas));
         const ends = lines.flatMap(line => [line.start, line.end]);
         // The ends at each side of a card are spread over that side.
         for (const group of Map.groupBy(ends, end => end.edge[end.which] + end.side).values())
@@ -335,11 +350,11 @@ class VizCards {
         for (const line of lines)
             this.drawLine(pane, line);
         for (const edge of drawn.filter(isLoop))
-            this.drawLoop(pane, edge);
+            this.drawLoop(pane, edge, areas.get(edge.from));
     }
 
-    lineOf(pane, edge) {
-        const route = this.places.routes.get(edge.key), from = this.areaOf(pane, edge.from), to = this.areaOf(pane, edge.to);
+    lineOf(edge, areas) {
+        const route = this.places.routes.get(edge.key), from = areas.get(edge.from), to = areas.get(edge.to);
         const endOf = (which, area, next) => ({ edge, which, area, next, side: this.sideOf(area, which, next) });
         return { edge, route, start: endOf("from", from, route.points[0]), end: endOf("to", to, route.points.at(-1)) };
     }
@@ -439,8 +454,7 @@ class VizCards {
     }
 
     // An arrow from a card to itself or to a card in the same card.
-    drawLoop(pane, edge) {
-        const from = this.areaOf(pane, edge.from);
+    drawLoop(pane, edge, from) {
         const x = from.root.x + from.root.w, y = from.y + 16;
         this.addLine(pane, edge, `M${x} ${y}C${x + 26} ${y} ${x + 26} ${y + 22} ${x} ${y + 22}`);
         this.addHead(pane, edge, { side: "right", point: { x: x, y: y + 22 } });
@@ -486,11 +500,11 @@ class VizCards {
         }
     }
 
-    fit() {
+    fit(pane = this.panes[0]?.div) {
         this.isFitted = true;
-        if (!this.places || this.panes.length === 0)
+        if (!this.places || !pane)
             return;
-        const { clientWidth, clientHeight } = this.panes[0].div, { width, height } = this.places;
+        const { clientWidth, clientHeight } = pane, { width, height } = this.places;
         const margin = 24, top = 52;
         const scale = Math.min(1.15, (clientWidth - 2 * margin) / width, (clientHeight - top - margin) / height);
         this.view = { scale: Math.max(0.1, scale), x: Math.max(margin, (clientWidth - width * scale) / 2), y: top };

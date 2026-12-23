@@ -51,3 +51,14 @@ test("a large graph is laid out within a second", () => {
     layoutCards(sizes, edges, 1.2);
     assert.ok(Date.now() - start < 1000, Date.now() - start + " ms");
 });
+
+test("a graph with many arrows for its cards is laid out within two seconds", () => {
+    const next = numbers(3), sizes = new Map(), edges = [];
+    for (let i = 0; i < 64; i++)
+        sizes.set("n" + i, { w: 130, h: 40 });
+    for (let i = 0; i < 700; i++)
+        edges.push({ key: "e" + i, from: "n" + Math.floor(next() * 32), to: "n" + (32 + Math.floor(next() * 32)), labelSize: { w: 50, h: 18 } });
+    const start = Date.now();
+    layoutCards(sizes, edges, 1.2);
+    assert.ok(Date.now() - start < 2000, Date.now() - start + " ms");
+});
