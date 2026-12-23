@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 0.3.8
 
 - The view Table shows only the rows that a step changes, with the old values before the step and the new ones in yellow after it. The button Only what changed shows all rows again. A step that changes nothing, and an instance without a trace, still have all tables.
 - The new button Copy copies the command and its result, all states of the instance and the graphs of the shown step. Ctrl+C (Cmd+C on macOS) does the same when no text is selected. In the modern theme this key no longer asks for a new configuration, which stays in the menus.
