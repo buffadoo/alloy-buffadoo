@@ -62,7 +62,10 @@ pred weakFairness {
 }
 pred FairQueue { QueueUse and weakFairness }
 
-run QueueUse for 2
+// Each process gets the lock, and at the end the lock is free.
+run EachProcessGetsLock {
+  QueueUse and (all p: Process | eventually Lock.process = p) and eventually always no Lock.process
+} for exactly 2 Process
 check FirstRequestGetsLockFirst { QueueUse implies always Lock.process' in Lock.process + Queue.firstRequest } for 3
 
 // The same questions in regular Alloy, for traces of at most 10 states.

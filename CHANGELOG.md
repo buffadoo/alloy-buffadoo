@@ -7,6 +7,7 @@
 - The left and right arrow keys choose the column with the cards or the column with the steps, which gets a blue border. The up and down arrow keys go to the previous and the next card or step in that column.
 - The graph of a step also shows an atom that gets or loses an argument of the step as its value, such as the queue in which a process is placed.
 - *Copy run* copies all commands of a run, with all steps of their instances, as text.
+- The examples of the hotel, the lock and the groups show what happens in each step: a guest reserves a room and gets it, each process gets the lock, and a guest comes back in another group.
 
 ## 0.3.15
 

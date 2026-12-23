@@ -19,10 +19,17 @@ run SameGroupComesBack {
     (checkIn[Group[alice + bob], room]; checkOut[room]; checkIn[Group[alice + bob], room]; always nothing)
 } for exactly 3 Guest, 2 Room
 
+// Alice comes with Bob, and later with Carol. These are two groups.
+run GuestComesBackInOtherGroup {
+  Hotel
+  some disj alice, bob, carol: Guest, room: Room |
+    (checkIn[Group[alice + bob], room]; checkOut[room]; checkIn[Group[alice + carol], room]; always nothing)
+} for exactly 3 Guest, 2 Room
+
 check NoGuestInTwoRooms {
   Hotel implies always all disj r, s: Room | no r.group.guests & s.group.guests
 } for exactly 3 Guest, 2 Room
 
-// There is one group for each set of guests.
-run AllGroups { #Group = 7 } for exactly 3 Guest, 1 Room, 5 Int
+// There is one group for each set of guests, which is seven groups for three guests.
+check ThreeGuestsHaveSevenGroups { #Group = 7 } for exactly 3 Guest, 1 Room, 5 Int
 check SameGuestsAreSameGroup { all g, h: Group | g.guests = h.guests implies g = h } for exactly 3 Guest, 1 Room
