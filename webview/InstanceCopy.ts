@@ -1,6 +1,6 @@
 import { element, elementById, targetOf } from "./Elements";
 import type { Graph, GraphState } from "./Graph";
-import { imageOfCards, imageOfDrawing } from "./GraphImage";
+import { imageBeside, imageOfCards, imageOfDrawing } from "./GraphImage";
 import { statesOfFile } from "./InstanceStates";
 import { mermaidOf, statesText } from "./InstanceText";
 import { isModern } from "./Look";
@@ -11,8 +11,8 @@ import { stateTitles, stepTitle } from "./TraceSteps";
 import type { View } from "./View";
 import { VizCards } from "./VizCards";
 
-/** What the extension sends for a copy: the file of the instance, and the view with its graphs. */
-export type InstanceContent = { error: string } | { xml: string, view: View, error?: undefined };
+/** What the extension sends for a copy: the file of the instance, the view with its graphs, and the start of the names of the image files. */
+export type InstanceContent = { error: string } | { xml: string, view: View, imageStart: string, error?: undefined };
 
 /** The graphs of a view as the page shows them. */
 interface ShownGraphs {
@@ -38,8 +38,9 @@ function isInput(target: Element): boolean {
 
 /**
  * The copy of the shown instance: the command and its result, all states, and
- * the graphs of the shown step. The clipboard gets it as text, with the graphs in
- * the language of Mermaid, and as HTML, with the graphs as images.
+ * the graphs of the shown step. The clipboard gets it as text and as HTML. A program
+ * can leave out the images of the HTML, so both also have the graphs in the
+ * language of Mermaid and the names of files with their images.
  */
 export class InstanceCopy {
     private receive: ((content: InstanceContent) => void) | undefined;
@@ -54,6 +55,25 @@ export class InstanceCopy {
             ev.preventDefault();
             void this.copy();
         });
+    }
+
+    /** Copies only a picture of the graphs, for a program that does not take text and images together. */
+    async copyImage(): Promise<void> {
+        const image = this.request().then(async content => {
+            if (content.error !== undefined)
+                throw new Error(content.error);
+            const images = (await this.graphs(content.view)).map(graph => graph.image);
+            if (images.length === 0)
+                throw new Error("The instance has no graph to copy.");
+            return imageBeside(images);
+        });
+        try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": image })]);
+        } catch (error) {
+            this.instance.post("copyFailed", { reason: String(await image.then(() => error, reason => reason)) });
+            return;
+        }
+        this.confirm();
     }
 
     async copy(): Promise<void> {
@@ -84,17 +104,19 @@ export class InstanceCopy {
     private async make(content: InstanceContent): Promise<CopiedInstance> {
         if (content.error !== undefined)
             throw new Error(content.error);
-        const { xml, view } = content;
+        const { xml, view, imageStart } = content;
         const { variables: trace } = view, states = statesText(statesOfFile(xml), trace), graphs = await this.graphs(view);
         const [title, ...lines] = this.results.textOfShownCommand(), step = trace ? "Shown: " + stepTitle(trace).replace(/:$/, "") : "";
         const about = [...lines, ...(step ? [step] : [])];
-        const text = ["# " + title, about.join("\n"), states, ...graphs.flatMap(({ title: name, graph }) =>
-            graph ? ["## " + name + "\n\n```mermaid\n" + mermaidOf(graph) + "\n```"] : [])].filter(part => part).join("\n\n") + "\n";
-        const page = element("div", "", element("h2", "", title), ...about.map(line => element("p", "", line)), ...graphs.flatMap(({ title: name, image }) => {
+        const fileOf = (place: number) => "Image: " + imageStart + (place + 1) + ".png";
+        this.instance.post("saveImages", { imageStart, images: graphs.map(({ image }) => image) });
+        const text = ["# " + title, about.join("\n"), states, ...graphs.map(({ title: name, graph }, place) =>
+            "## " + name + "\n\n" + fileOf(place) + (graph ? "\n\n```mermaid\n" + mermaidOf(graph) + "\n```" : ""))].filter(part => part).join("\n\n") + "\n";
+        const page = element("div", "", element("h2", "", title), ...about.map(line => element("p", "", line)), ...graphs.flatMap(({ title: name, image, graph }, place) => {
             const picture = element("img", "");
             picture.src = image;
             picture.alt = name;
-            return [element("h3", "", name), picture];
+            return [element("h3", "", name), picture, element("p", "", fileOf(place)), ...(graph ? [element("pre", "", mermaidOf(graph))] : [])];
         }), element("pre", "", states));
         return { text, html: page.outerHTML };
     }

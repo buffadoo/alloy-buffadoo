@@ -1,4 +1,6 @@
-import { readFile } from 'fs/promises';
+import { mkdtemp, readFile, writeFile } from 'fs/promises';
+import { tmpdir } from 'os';
+import * as path from 'path';
 import { VisualizerRequests } from './visualizerRequests';
 import { VisualizerView } from './visualizerView';
 
@@ -8,13 +10,23 @@ import { VisualizerView } from './visualizerView';
  * the graphs, so another view is left for a moment, which the page does not show.
  */
 export class InstanceContent {
+    private imageFolder: string | undefined;
+    private copyCount = 0;
     private onGraphs: ((view: VisualizerView) => void) | undefined;
 
     constructor(private readonly requests: VisualizerRequests) { }
 
-    async read(view: VisualizerView): Promise<{ xml: string, view: VisualizerView }> {
+    async read(view: VisualizerView): Promise<{ xml: string, view: VisualizerView, imageStart: string }> {
         const xml = await readFile(view.file, 'utf8');
-        return { xml, view: view.mode === 'viz' ? view : await this.withGraphs(view) };
+        this.imageFolder ??= await mkdtemp(path.join(tmpdir(), 'alloy-graphs-'));
+        const imageStart = path.join(this.imageFolder, `copy${++this.copyCount}-graph`);
+        return { xml, imageStart, view: view.mode === 'viz' ? view : await this.withGraphs(view) };
+    }
+
+    /** Writes the images of a copy, given as addresses with their data, to the files that the copy names. */
+    async saveImages({ imageStart, images }: { imageStart: string, images: string[] }): Promise<void> {
+        await Promise.all(images.map((image, place) =>
+            writeFile(`${imageStart}${place + 1}.png`, Buffer.from(image.slice(image.indexOf(',') + 1), 'base64'))));
     }
 
     /** Takes a view that the server sends. True when it is only for the copy. */

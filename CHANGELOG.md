@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.9
+
+- A copied instance also has its graphs when a program leaves out the images: as text in the language of Mermaid, and as the names of image files in the temporary folder.
+- The new item Copy Image of the Graphs in the menu ⋯ copies only a picture of the graphs, with the states before and after the step beside each other.
+
 ## 0.3.8
 
 - The view Table shows only the rows that a step changes, with the old values before the step and the new ones in yellow after it. The button Only what changed shows all rows again. A step that changes nothing, and an instance without a trace, still have all tables.

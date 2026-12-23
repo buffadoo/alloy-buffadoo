@@ -1,5 +1,6 @@
 import type { GraphPane } from "./GraphPane";
 import { type DrawCommand, contextOf, draw } from "./JavaDrawing";
+import { isModern } from "./Look";
 
 const margin = 40, mostPixels = 8000;
 
@@ -49,4 +50,27 @@ export async function imageOfCards({ world }: GraphPane, size: { width: number, 
     context.fillRect(0, 0, width, height);
     context.drawImage(image, 0, 0, width, height);
     return canvas.toDataURL("image/png");
+}
+
+/** The images beside each other, with a line between them, as one PNG. */
+export async function imageBeside(addresses: string[]): Promise<Blob> {
+    const images = await Promise.all(addresses.map(async address => {
+        const image = new Image();
+        image.src = address;
+        await image.decode();
+        return image;
+    }));
+    const canvas = document.createElement("canvas"), context = contextOf(canvas), line = 2;
+    canvas.width = images.reduce((width, image) => width + image.width + line, -line);
+    canvas.height = Math.max(...images.map(image => image.height));
+    context.fillStyle = "#808080";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    let x = 0;
+    for (const image of images) {
+        context.fillStyle = isModern() ? getComputedStyle(document.body).backgroundColor : "#ffffff";
+        context.fillRect(x, 0, image.width, canvas.height);
+        context.drawImage(image, x, 0);
+        x += image.width + line;
+    }
+    return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("The image is too large.")), "image/png"));
 }

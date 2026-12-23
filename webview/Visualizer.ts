@@ -112,7 +112,8 @@ export class Visualizer {
         this.overview = new TraceOverview(instance);
         this.typePanels = new TypePanels(instance);
         this.toolbar = new Toolbar(instance, projectionMenus);
-        this.modernToolbar = new ModernToolbar(instance, this.toolbar, projectionMenus, () => void this.instanceCopy.copy());
+        this.modernToolbar = new ModernToolbar(instance, this.toolbar, projectionMenus,
+            () => void this.instanceCopy.copy(), () => void this.instanceCopy.copyImage());
         this.instanceMenu = new InstanceMenu(instance);
         this.windowMenu = new WindowMenu(instance);
         this.stepChanges = new StepChanges(instance, openedParts);

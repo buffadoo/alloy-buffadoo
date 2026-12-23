@@ -73,6 +73,7 @@ export class VisualizerPanel {
             pngPixels: data => imageExport.writePng(data),
             modernTheme: data => Settings.setModernTheme(data.on),
             copyInstance: () => this.sendInstanceToCopy(),
+            saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
         };
         client.onNotification('alloy/measureTexts', data => this.measureTexts(data));
@@ -176,7 +177,7 @@ export class VisualizerPanel {
         }
     }
 
-    /** Copies at least the text when the page could not write the clipboard. */
+    /** Copies at least the text, when there is one, after the page could not write the clipboard. */
     private async copyText({ text, reason }: { text?: string, reason: string }): Promise<void> {
         if (text !== undefined)
             await vscode.env.clipboard.writeText(text);

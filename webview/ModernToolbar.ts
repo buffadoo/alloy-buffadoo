@@ -25,8 +25,8 @@ export class ModernToolbar {
     private readonly moreMenu: MoreMenu;
 
     constructor(private readonly instance: ShownInstance, private readonly javaToolbar: Toolbar,
-                private readonly projectionMenus: ProjectionMenus, private readonly copyInstance: () => void) {
-        this.moreMenu = new MoreMenu(instance);
+                private readonly projectionMenus: ProjectionMenus, private readonly copyInstance: () => void, copyImage: () => void) {
+        this.moreMenu = new MoreMenu(instance, copyImage);
     }
 
     show(view: View): void {
