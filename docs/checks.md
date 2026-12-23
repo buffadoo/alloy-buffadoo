@@ -6,9 +6,9 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 With refinement it is possible to check that every trace of a detailed model is an instance of a trace of a coarse model.
 
-In the coarse model of a hotel, a room is assigned to a guest, and nobody else can then enter it.
+Let's take a hotel room as an example. In the coarse model, the room is assigned to a guest, and nobody else can then enter it.
 
-The detailed model has key cards and locks. At check-in, the guest receives a card with a new key. The key of the lock is replaced when the guest first opens the door.
+In the detailed model, the room has a lock that is opened with a key card. At check-in, the guest receives a card with a new key. The key of the lock is replaced when the guest first opens the door.
 
 This detailed model does not refine the coarse model. In the counterexample, a guest checks in, never opens the door, and checks out. The room is then assigned to the next guest, but the first guest can still enter it:
 
