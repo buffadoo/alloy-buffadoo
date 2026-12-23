@@ -15,7 +15,7 @@ In [checkIn.als](../examples/checkIn.als), the coarse model `RoomUse` has two st
 | The guest enters the room. | A guest enters the empty room. |
 | The guest leaves the room. | The guest leaves the room. |
 
-`CheckIn` refines `RoomUse` when you hide `guestAtDesk` and `guestWhoPaid`. `CheckInWhileOccupied` does not: in its counterexample, a second guest enters while the first one is still in the room.
+`CheckIn` refines `RoomUse` when you hide `Desk.guest` and `Desk.guestWhoPaid`. `CheckInWhileOccupied` does not: in its counterexample, a second guest enters while the first one is still in the room.
 
 In regular Alloy, `check { CheckIn implies RoomUse }` gives a counterexample at the desk, because `RoomUse` has no step in which nobody enters or leaves. You must add such a step to `RoomUse`.
 
@@ -27,7 +27,7 @@ In [room.als](../examples/room.als), a room is free, occupied or broken, and no 
 
 > Free → Occupied → Broken
 
-In regular Alloy, `check { always eventually room = Free }` gives a different counterexample: a guest who never leaves. It does not show that a broken room stays broken.
+In regular Alloy, `check { always eventually Room.state = Free }` gives a different counterexample: a guest who never leaves. It does not show that a broken room stays broken.
 
 ## Check Machine Closure
 
@@ -36,8 +36,8 @@ In regular Alloy, `check { always eventually room = Free }` gives a different co
 In [room.als](../examples/room.als), two predicates exclude a guest who never leaves:
 
 ```alloy
-pred RoomIsAlwaysFreeLater { always eventually room = Free }
-pred LeavingIsFair { (eventually always room = Occupied) implies always eventually leave }
+pred RoomIsAlwaysFreeLater { always eventually Room.state = Free }
+pred LeavingIsFair { (eventually always Room.state = Occupied) implies always eventually leave }
 ```
 
 `LeavingIsFair` is machine-closed. `RoomIsAlwaysFreeLater` is not, because it also excludes every trace in which the room breaks:

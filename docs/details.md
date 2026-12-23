@@ -31,7 +31,7 @@ In [lock.als](../examples/lock.als), processes request a lock. The hidden variab
 | `Queue` | `LockWithLiveness` | No | A process can keep the lock forever. |
 | `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
 
-In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse model. `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` for `exactly 2 Room` when `reservedRoom` is hidden.
+In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse model. `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` for `exactly 2 Room` when `Guest.reservedRoom` is hidden.
 
 ## Check Reachability
 

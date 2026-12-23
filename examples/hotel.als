@@ -1,8 +1,10 @@
 // A room is assigned to a guest. docs/details.md explains the checks of this model.
 
 sig Room {}
-var lone sig assignedRoom in Room {}  // the room that is assigned at arrival
-var lone sig reservedRoom in Room {}  // the room that is reserved at booking
+one sig Guest {
+  var assignedRoom: lone Room,  // the room that is assigned at arrival
+  var reservedRoom: lone Room   // the room that is reserved at booking
+}
 
 // The specification: a room is reserved at booking, and the guest gets that room at arrival.
 pred RoomSelectedAtBooking {
@@ -28,7 +30,7 @@ check ArrivalRefinesBooking { RoomSelectedAtArrival implies RoomSelectedAtBookin
 // Here a quantified room replaces reservedRoom, which is possible because reservedRoom never changes.
 pred RoomSelectedAtBookingWithoutVariable {
   no assignedRoom
-  some r: Room | always (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = r))
+  some r: Room | always (assignedRoom' = assignedRoom or (no assignedRoom and Guest.assignedRoom' = r))
 }
 check ArrivalRefinesBookingWithoutVariable {
   RoomSelectedAtArrival implies RoomSelectedAtBookingWithoutVariable
