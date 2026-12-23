@@ -6,18 +6,20 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 *Check Refinement* checks that every trace of a detailed model is an instance of a trace of a coarse model.
 
-In [checkIn.als](../examples/checkIn.als), the coarse model `RoomUse` has two steps: a guest enters the empty room, and the guest leaves it. The detailed model `CheckIn` also has the desk and the payment:
+In [roomKeys.als](../examples/roomKeys.als), the coarse model `RoomAccess` has guests and rooms. Its rule is: when a room is assigned to a guest, no other guest enters it. The detailed models also have locks, key cards and the desk. They are two designs:
 
-| Step of `CheckIn` | Step of `RoomUse` |
-|---|---|
-| A guest comes to the desk. | |
-| The guest pays. | |
-| The guest enters the room. | A guest enters the empty room. |
-| The guest leaves the room. | The guest leaves the room. |
+| Design | A lock gets a new key | Refines `RoomAccess` |
+|---|---|---|
+| `LocksWithoutConnection` | from the card of the next guest who enters | No |
+| `LocksWithConnection` | from the desk, when a guest checks in | Yes |
 
-`CheckIn` refines `RoomUse` when you hide `Desk.guest` and `Desk.guestWhoPaid`. `CheckInWhileOccupied` does not: in its counterexample, a second guest enters while the first one is still in the room.
+Hide `Guest.card`, `Lock.key` and `Desk.issued`, because `RoomAccess` does not use them. The scope is `exactly 1 Room, exactly 1 Lock, exactly 2 Guest, exactly 3 Key`.
 
-In regular Alloy, `check { CheckIn implies RoomUse }` gives a counterexample at the desk, because `RoomUse` has no step in which nobody enters or leaves. You must add such a step to `RoomUse`.
+In the counterexample of `LocksWithoutConnection`, a guest checks in and checks out without entering the room. The lock therefore does not have the key of this guest yet, and accepts it as the next key. When the room is assigned to another guest, the first guest can still enter it. The picture shows the counterexample of the regular `check` in the visualizer:
+
+![The trace of four steps, after which the room is assigned to Guest0 and Guest1 is inside](images/roomKeys.png)
+
+In regular Alloy, `check { LocksWithoutConnection implies RoomAccess }` gives this counterexample too. For `LocksWithConnection`, a regular `check` examines traces of at most 10 states, and *Check Refinement* examines traces of any length.
 
 ## Check Reachability
 
