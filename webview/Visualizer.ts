@@ -87,7 +87,7 @@ export class Visualizer {
     private readonly exportDialog: ExportDialog;
     private readonly instanceCopy: InstanceCopy;
 
-    private readonly messageActions: { [Method in keyof PageMessages]: (data: PageMessages[Method]) => void } = {
+    private readonly messageActions = new Map(Object.entries<(data: never) => void>({
         measureTexts: texts => this.extension.post("measuredTexts", measure(texts)),
         showViz: view => this.show(view),
         closeViz: () => this.showNoInstance(),
@@ -101,7 +101,7 @@ export class Visualizer {
         modernTheme: ({ on }) => { if (on !== isModern()) this.setModern(on); },
         renderPng: image => this.extension.post("pngPixels", pngPixels(image)),
         instanceToCopy: content => this.instanceCopy.take(content)
-    };
+    } satisfies { [Method in keyof PageMessages]: (data: PageMessages[Method]) => void }));
 
     constructor(private readonly extension: Extension) {
         const instance = this.instance = new ShownInstance(extension), openedParts: OpenedParts = new Map();
@@ -138,8 +138,11 @@ export class Visualizer {
 
     /** Starts to show what the extension sends, and tells it that the page is ready. */
     start(): void {
-        window.addEventListener("message", ({ data: { method, data } }: MessageEvent<{ method: keyof PageMessages, data: never }>) =>
-            this.messageActions[method]?.(data));
+        window.addEventListener("message", ({ data: { method, data } }: MessageEvent<{ method: string, data: never }>) => {
+            const action = this.messageActions.get(method);
+            if (typeof action === "function")
+                action(data);
+        });
         this.modernItem.addEventListener("click", () => {
             this.setModern(!isModern());
             this.extension.post("modernTheme", { on: isModern() });
