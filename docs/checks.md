@@ -12,16 +12,7 @@ Later we know how the guest opens the door, and include that in a detailed model
 
 ![A trace of four steps: checkIn, enter, leave and checkOut. At check-in, the room is assigned to the guest, who receives a card with a key for that room](images/roomKeysStay.png)
 
-It is an instance of a trace of the coarse model:
-
-| In the detailed model, the guest | In the coarse model, the guest |
-|---|---|
-| checks in and receives a key card | checks in |
-| opens the door with the card and enters the room | enters the room |
-| leaves the room | leaves the room |
-| checks out, and can no longer open the door with the card | checks out |
-
-*Check Refinement* finds no counterexample, so this is so for every trace of the detailed model.
+If you leave out the card, you see the coarse model again: the guest checks in, enters the room, leaves it and checks out. *Check Refinement* finds no counterexample, so this is true for every trace of the detailed model.
 
 In another detailed model, the guest can still open the door with the card after check-out. This model does not refine the coarse model. In the counterexample, a guest enters the room with the old card:
 
