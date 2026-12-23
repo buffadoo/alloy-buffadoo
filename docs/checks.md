@@ -29,7 +29,7 @@ Use it to compare a design with its specification. The specification has only th
 The model [lock.als](../examples/lock.als) has a lock that at most one process has. This is the specification:
 
 ```alloy
-pred LockSpecification {
+pred Lock {
   no processWithLock
   always (no processWithLock or no processWithLock' or processWithLock' = processWithLock)
 }
@@ -48,7 +48,7 @@ pred assignLock [p: Process] {
   processWithLock' = p and processesWithRequest' = processesWithRequest - p
   stoppedProcess' = stoppedProcess
 }
-pred LockDesign { start and always step }
+pred Queue { start and always step }
 ```
 
 Here `step` is `requestLock`, `assignLock` or `releaseLock` for a process, or `noChange`.
@@ -57,23 +57,23 @@ Here `step` is `requestLock`, `assignLock` or `releaseLock` for a process, or `n
 
 | Question | Answer |
 |---|---|
-| The detailed predicate | `LockDesign` |
-| The predicate that it refines | `LockSpecification` |
+| The detailed predicate | `Queue` |
+| The predicate that it refines | `Lock` |
 | The variables to hide | `processesWithRequest`, `stoppedProcess` |
 | Scope | `exactly 2 Process` |
 
 ```text
-LockSpecification follows from LockDesign in this scope, for traces of any length.
+Lock follows from Queue in this scope, for traces of any length.
 ```
 
-The step `requestLock` does not change `processWithLock`. `LockSpecification` must allow such a step, and it does with `processWithLock' = processWithLock`. A specification needs a step that changes nothing, because the two traces are compared state by state.
+The step `requestLock` does not change `processWithLock`. `Lock` must allow such a step, and it does with `processWithLock' = processWithLock`. A specification needs a step that changes nothing, because the two traces are compared state by state.
 
 ### A design with a mistake
 
-In `LockDesignWithMistake`, the lock can also be assigned without the condition that no process has it. The check against `LockSpecification` gives a counterexample:
+In `QueueWithMistake`, the lock can also be assigned without the condition that no process has it. The check against `Lock` gives a counterexample:
 
 ```text
-LockSpecification does not follow from LockDesignWithMistake. No trace of LockSpecification starts with these states of a trace of LockDesignWithMistake:
+Lock does not follow from QueueWithMistake. No trace of Lock starts with these states of a trace of QueueWithMistake:
 Static
   Process = {Process$0, Process$1}
 State 0
@@ -118,20 +118,20 @@ pred roomSelectedAtBooking {
 
 With `reservedRoom` hidden, each predicate refines the other, so the values of `roomOfGuest` do not show when the room is selected. You do not have to say which value of `reservedRoom` belongs to which state.
 
-A variable that the abstract predicate does not mention, such as `processesWithRequest` in `LockSpecification`, may have any value. Hiding it does not change the answer, but the counterexample does not list it.
+A variable that the abstract predicate does not mention, such as `processesWithRequest` in `Lock`, may have any value. Hiding it does not change the answer, but the counterexample does not list it.
 
 ### Refinement with fairness and liveness
 
 A specification can also have liveness:
 
 ```alloy
-pred LiveLockSpecification { LockSpecification and always eventually no processWithLock }
+pred LockWithLiveness { Lock and always eventually no processWithLock }
 ```
 
-`LockDesign` does not refine it, because it has traces in which a process always keeps the lock:
+`Queue` does not refine it, because it has traces in which a process always keeps the lock:
 
 ```text
-LiveLockSpecification does not follow from LockDesign. This trace of LockDesign is no trace of LiveLockSpecification:
+LockWithLiveness does not follow from Queue. This trace of Queue is no trace of LockWithLiveness:
 Static
   Process = {Process$0, Process$1}
 State 0
@@ -149,10 +149,10 @@ The last line says that all later states are equal to state 2. The design needs 
 pred lockIsReleased {
   (eventually always some processWithLock) implies always eventually some p: Process | releaseLock[p]
 }
-pred FairLockDesign { LockDesign and lockIsReleased }
+pred FairQueue { Queue and lockIsReleased }
 ```
 
-`FairLockDesign` refines `LiveLockSpecification`. The section about machine closure checks `lockIsReleased` itself.
+`FairQueue` refines `LockWithLiveness`. The section about machine closure checks `lockIsReleased` itself.
 
 ## Check Reachability
 
@@ -166,10 +166,10 @@ pred lockIsFree { no processWithLock }
 
 | Predicate to reach | Traces to examine | Answer |
 |---|---|---|
-| `lockIsFree` | `LockDesign` | Yes |
-| `lockIsFree` | `LockDesignWithStop` | No |
+| `lockIsFree` | `Queue` | Yes |
+| `lockIsFree` | `QueueWithStop` | No |
 
-In `LockDesignWithStop`, the process with the lock can stop. It has no steps after that, so the lock is not released:
+In `QueueWithStop`, the process with the lock can stop. It has no steps after that, so the lock is not released:
 
 ```text
 lockIsFree cannot be reached from the last of these states of a trace:
@@ -193,11 +193,11 @@ State 3
   stoppedProcess = {Process$1}
 ```
 
-`LockDesignWithStop` still refines `LockSpecification`, because the lock never changes directly from one process to another.
+`QueueWithStop` still refines `Lock`, because the lock never changes directly from one process to another.
 
 Reachability is also different from `eventually`:
 
-| Formula or check | Meaning | For `LockDesign` |
+| Formula or check | Meaning | For `Queue` |
 |---|---|---|
 | `always eventually lockIsFree` | After each state, every trace has a state in which it is true. | No, a process can always keep the lock. |
 | *Check Reachability* of `lockIsFree` | After each state, there is a trace that has a state in which it is true. | Yes, `releaseLock` is possible in each state in which a process has the lock. |
@@ -212,23 +212,23 @@ A fairness predicate is about the infinite traces: it says which steps must be t
 
 | Fairness predicate | Traces to examine | Answer |
 |---|---|---|
-| `lockIsReleased` | `LockDesign` | Machine-closed |
-| `lockIsReleased` | `LockDesignWithStop` | Not machine-closed |
+| `lockIsReleased` | `Queue` | Machine-closed |
+| `lockIsReleased` | `QueueWithStop` | Not machine-closed |
 
-In `LockDesign`, `releaseLock` is possible in each state in which a process has the lock. So every start of a trace can go on to a trace that satisfies `lockIsReleased`.
+In `Queue`, `releaseLock` is possible in each state in which a process has the lock. So every start of a trace can go on to a trace that satisfies `lockIsReleased`.
 
-For `LockDesignWithStop`, the check gives the same states as the check of reachability above, after this first line:
+For `QueueWithStop`, the check gives the same states as the check of reachability above, after this first line:
 
 ```text
 lockIsReleased is not machine-closed. A trace that starts with these states cannot satisfy it:
 ```
 
-After `stopProcess`, the lock cannot be released. The predicate `LockDesignWithStop and lockIsReleased` therefore has no trace with the step `stopProcess`.
+After `stopProcess`, the lock cannot be released. The predicate `QueueWithStop and lockIsReleased` therefore has no trace with the step `stopProcess`.
 
 There are two ways to repair this:
 
 - Change the design, for example with a step that releases the lock of a stopped process.
-- Make the fairness predicate weaker. With `some processWithLock - stoppedProcess` in the place of `some processWithLock`, the predicate is machine-closed for `LockDesignWithStop`.
+- Make the fairness predicate weaker. With `some processWithLock - stoppedProcess` in the place of `some processWithLock`, the predicate is machine-closed for `QueueWithStop`.
 
 Do this check for each fairness predicate that you use in a refinement.
 
@@ -306,6 +306,6 @@ You can use value sigs in the three checks of this page too.
 
 | Message | What to do |
 |---|---|
-| `The traces have liveness or fairness, which is not covered.` | *Check Reachability* and *Check Machine Closure* examine traces without fairness. Choose the predicate without it, such as `LockDesign` and not `FairLockDesign`. |
+| `The traces have liveness or fairness, which is not covered.` | *Check Reachability* and *Check Machine Closure* examine traces without fairness. Choose the predicate without it, such as `Queue` and not `FairQueue`. |
 | `The predicate to reach has ' or after, which is not covered.` | Write a predicate about one state, such as `some stoppedProcess` and not `stopProcess`. |
 | `… follows from …, because … has no trace in this scope.` | The detailed predicate is impossible in this scope, so nothing was compared. Do a `run` of it first. |

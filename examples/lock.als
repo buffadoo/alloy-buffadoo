@@ -6,13 +6,13 @@ var sig processesWithRequest in Process {}
 var lone sig stoppedProcess in Process {}
 
 // The specification: between two processes with the lock there is a state in which no process has it.
-pred LockSpecification {
+pred Lock {
   no processWithLock
   always (no processWithLock or no processWithLock' or processWithLock' = processWithLock)
 }
 
 // The specification with liveness: there is always a later state in which no process has the lock.
-pred LiveLockSpecification { LockSpecification and always eventually no processWithLock }
+pred LockWithLiveness { Lock and always eventually no processWithLock }
 
 // The design: a process gets the lock after a request, when no process has it.
 pred start { no processWithLock and no processesWithRequest and no stoppedProcess }
@@ -37,7 +37,7 @@ pred noChange {
 }
 pred step { noChange or some p: Process | requestLock[p] or assignLock[p] or releaseLock[p] }
 
-pred LockDesign { start and always step }
+pred Queue { start and always step }
 
 // A design with a mistake: the lock is assigned without the condition that no process has it.
 pred assignLockWithoutCondition [p: Process] {
@@ -45,7 +45,7 @@ pred assignLockWithoutCondition [p: Process] {
   processWithLock' = p and processesWithRequest' = processesWithRequest - p
   stoppedProcess' = stoppedProcess
 }
-pred LockDesignWithMistake {
+pred QueueWithMistake {
   start and always (step or some p: Process | assignLockWithoutCondition[p])
 }
 
@@ -55,7 +55,7 @@ pred stopProcess {
   stoppedProcess' = processWithLock
   processWithLock' = processWithLock and processesWithRequest' = processesWithRequest
 }
-pred LockDesignWithStop { start and always (step or stopProcess) }
+pred QueueWithStop { start and always (step or stopProcess) }
 
 // The predicate for the check of reachability.
 pred lockIsFree { no processWithLock }
@@ -64,6 +64,6 @@ pred lockIsFree { no processWithLock }
 pred lockIsReleased {
   (eventually always some processWithLock) implies always eventually some p: Process | releaseLock[p]
 }
-pred FairLockDesign { LockDesign and lockIsReleased }
+pred FairQueue { Queue and lockIsReleased }
 
-run LockDesign for 2
+run Queue for 2
