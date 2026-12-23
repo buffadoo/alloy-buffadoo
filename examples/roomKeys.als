@@ -55,7 +55,7 @@ pred checkIn [g: Guest, r: Room] {
   assign[g, r]
   some c: Card - (Guest - g).card | let k = keyAfter[Desk.issued[r]] {
     no other: Card - c | other.room = r and other.key = k
-    issued' = issued ++ Desk -> r -> k
+    issued' = issued - Desk -> r -> Key + Desk -> r -> k
     card' = card ++ g -> c and room' = room ++ c -> r and key' = key ++ c -> k
   }
 }
@@ -93,6 +93,11 @@ run Stay {
   LocksWithConnection
   some g: Guest, r: Room | (checkIn[g, r]; enter[g, r]; leave[g, r]; checkOut[r]; always nothing)
 } for 2 but 1 Room, 3 Key
+
+// There are guests in two rooms at the same time.
+run TwoRoomsInUse {
+  LocksWithConnection and eventually (some disj r, s: Room | some r.inside and some s.inside)
+} for 2 but 3 Key
 
 // The same questions in regular Alloy, for traces of at most 10 states.
 run Enter { LocksWithoutConnection and eventually some inside } for 2 but 1 Room, 3 Key
