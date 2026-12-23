@@ -6,7 +6,7 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 You often start with a coarse model and add details later. *Check Refinement* checks that every trace of the detailed model is still an instance of a trace of the coarse model.
 
-Take a hotel with key cards, as in [roomKeys.als](../examples/roomKeys.als). The coarse model, `RoomAccess`, only has guests and rooms. When a room is assigned to a guest, nobody else can enter it. The detailed models add the desk, the cards and the locks.
+Take a hotel with key cards, as in [roomKeys.als](../examples/roomKeys.als). The coarse model, `RoomOccupancy`, describes which guest has a room and who is inside. When a room is assigned to a guest, nobody else can enter it. The detailed models add the desk, the cards and the locks.
 
 In `LocksWithoutConnection`, the locks are not connected to the desk. When a guest checks in, the desk puts a new key on the card. The lock gets that key when the guest first opens the door.
 
@@ -16,9 +16,9 @@ The check finds a problem with this. A guest checks in, never opens the door, an
 
 In `LocksWithConnection`, the desk also sends the new key to the lock when a guest checks in. Old cards then no longer open the door, and the check finds no counterexample.
 
-When you start the check, it asks which variables to hide. Choose `Guest.card`, `Lock.key` and `Desk.issued`, because `RoomAccess` says nothing about keys.
+When you start the check, it asks which variables to hide. Choose `Guest.card`, `Lock.key` and `Desk.issued`, which are only in the detailed models.
 
-For this example, `check { LocksWithoutConnection implies RoomAccess }` in regular Alloy finds the same problem. You need *Check Refinement* when the coarse model has a variable that the detailed model does not have. [details.md](details.md) has an example.
+For this example, `check { LocksWithoutConnection implies RoomOccupancy }` in regular Alloy finds the same problem. You need *Check Refinement* when the coarse model has a variable that the detailed model does not have. [details.md](details.md) has an example.
 
 ## Check Reachability
 

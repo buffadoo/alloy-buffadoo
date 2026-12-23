@@ -20,7 +20,7 @@ fact { Lock.room = Room }
 // ---- Coarse: guests and rooms ----
 
 // When a room is assigned to a guest, no other guest enters it.
-pred RoomAccess {
+pred RoomOccupancy {
   no assignedTo and no inside
   always (nothing or some r: Room | checkOut[r] or some g: Guest |
     assign[g, r] or leave[g, r] or (enter[g, r] and r.assignedTo in g))
@@ -87,5 +87,5 @@ pred LocksWithConnection {
 
 // The same questions in regular Alloy, for traces of at most 10 states.
 run Enter { LocksWithoutConnection and eventually some inside } for 3 but 1 Room
-check WithoutConnectionImpliesRoomAccess { LocksWithoutConnection implies RoomAccess } for 3 but 1 Room
-check WithConnectionImpliesRoomAccess { LocksWithConnection implies RoomAccess } for 3 but 1 Room
+check WithoutConnectionImpliesRoomOccupancy { LocksWithoutConnection implies RoomOccupancy } for 3 but 1 Room
+check WithConnectionImpliesRoomOccupancy { LocksWithConnection implies RoomOccupancy } for 3 but 1 Room
