@@ -137,11 +137,12 @@ async function scenario() {
         await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
     });
     // Takes the choice at the given place in each list, and the default scope in the last box. In the
-    // list of the variables to hide it marks the variable at the given place.
-    const choose = async (name, places, hidden) => {
+    // list of the variables to hide it marks the variable at the given place, and then takes the choice
+    // at the place compared.
+    const choose = async (name, places, hidden, compared) => {
         let failure;
         command(name).then(undefined, error => failure = error);
-        for (const place of hidden === undefined ? [...places, 0] : [...places, hidden, 0]) {
+        for (const place of hidden === undefined ? [...places, 0] : [...places, hidden, compared, 0]) {
             await new Promise(resolve => setTimeout(resolve, 700));
             for (let i = 0; i < place; i++)
                 await vscode.commands.executeCommand("workbench.action.quickOpenSelectNext");
@@ -167,11 +168,11 @@ async function scenario() {
     };
     await step("check a refinement and a reachability", async () => {
         const place = await placeInLamp();
-        await choose("checkRefinement", [place("colourChangesInEachStep"), place("colourSelectedAtStart", "colourChangesInEachStep"), 0]);
-        const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart", "doesNotHold");
+        await choose("checkRefinement", [place("colourChangesInEachStep"), place("colourSelectedAtStart", "colourChangesInEachStep"), 0, 1]);
+        const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart state by state", "doesNotHold");
         assert.match(failed.states, /State 0\n  shown = \{Off/);
         // The previous choices are now the first ones.
-        await choose("checkRefinement", [1 + place("colourSelectedInStep", "colourChangesInEachStep"), 0], 2);
+        await choose("checkRefinement", [1 + place("colourSelectedInStep", "colourChangesInEachStep"), 0], 2, 1);
         await checked(8, "colourSelectedInStep refines colourSelectedAtStart hiding selectedColour", "holds");
         await choose("checkReachability", [place("isOff"), 0]);
         await checked(9, "isOff stays reachable", "holds");

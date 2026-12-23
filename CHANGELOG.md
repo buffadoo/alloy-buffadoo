@@ -2,7 +2,8 @@
 
 ## 0.3.12
 
-- The page about the checks and value sigs is shorter. It has one small model of a hotel for each of them, and shows what regular Alloy answers and what you gain. The rules and larger examples are on a second page.
+- Check Refinement now leaves out the steps that change only hidden variables, as in TLA+. A detailed model can therefore have more steps than the coarse one. You can still choose to compare each state.
+- The page about the checks and value sigs is rewritten. It has a small model for each of them, and shows what regular Alloy answers. The rules are on a second page.
 
 ## 0.3.11
 

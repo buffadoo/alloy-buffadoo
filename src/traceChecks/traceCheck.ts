@@ -8,6 +8,8 @@ export interface Refinement {
     concrete: string;
     abstract: string;
     hidden: string[];
+    /** Whether a step that changes no visible variable counts too. In TLA+ it does not. */
+    comparesEachState: boolean;
     scope: string;
 }
 
@@ -37,11 +39,13 @@ function scopeText(scope: string): string {
     return scope ? ` for ${scope}` : '';
 }
 
-export function checkOfRefinement({ concrete, abstract, hidden, scope }: Refinement): TraceCheck {
+export function checkOfRefinement({ concrete, abstract, hidden, comparesEachState, scope }: Refinement): TraceCheck {
     const hiding = hidden.length > 0 ? ` hiding ${hidden.join(', ')}` : '';
+    const comparison = comparesEachState ? ' state by state' : '';
     return {
-        title: `${concrete} refines ${abstract}${hiding}${scopeText(scope)}`,
-        parameters: ['refine', '-c', concrete, '-a', abstract, ...option('-h', hidden.join(',')), ...option('-s', scope)]
+        title: `${concrete} refines ${abstract}${hiding}${comparison}${scopeText(scope)}`,
+        parameters: ['refine', '-c', concrete, '-a', abstract, ...option('-h', hidden.join(',')),
+            ...(comparesEachState ? [] : ['-r']), ...option('-s', scope)]
     };
 }
 

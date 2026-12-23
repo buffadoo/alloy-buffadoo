@@ -6,41 +6,31 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 
 ## What you can do
 
-**Run commands.** Each `run` and `check` has a link above it. A window beside the model has a card for each command with its outcome and its time at the left. Click a card to see its instance or counterexample at the right. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next instance, and <kbd>←</kbd> and <kbd>→</kbd> to the previous and the next step of a trace. *Move Results to a New Window*, also a button above the results, gives the results a window of their own.
+**Run commands.** Each `run` and `check` has a link above it. The results are in a window beside the model, with a card for each command. Click a card to see its instance or counterexample. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next instance, and <kbd>←</kbd> and <kbd>→</kbd> to the previous and the next step of a trace. *Move Results to a New Window* gives the results a window of their own.
 
-**Check all traces.** Three commands check traces of any length with the mCRL2 tools, which are in the extension. They ask for predicates of the model that have no parameters. In these examples, a hotel room is free, occupied or broken, and nobody repairs a broken room.
+**Check all traces.** Three commands examine traces of any length:
 
-| Command | Question | Example |
-|---|---|---|
-| *Check Reachability* | Can this still happen? | Can the room always become free again? No, not after it breaks. |
-| *Check Machine Closure* | Does my assumption hide a problem? | "Guests always leave" hides that a room can break. |
-| *Check Refinement* | Is every detailed trace an instance of a coarse trace? | In detail, a guest comes to the desk, pays and enters the room. Without the details, a guest enters an empty room. |
+| Command | What it checks |
+|---|---|
+| *Check Refinement* | Every trace of a detailed model is an instance of a trace of a coarse model. |
+| *Check Reachability* | A state can be reached from every other state. |
+| *Check Machine Closure* | A fairness assumption does not make a start of a trace impossible. |
 
-Regular Alloy cannot ask the first two questions. For the third one, it needs a detailed model that has all variables of the coarse model.
-
-**[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs. It has one small model for each, and shows what regular Alloy answers.
-
-The card shows the answer, and the states of a counterexample when there is one. The answer is for the scope that you give, and the facts of the model always apply. *Check Refinement* also compares predicates with fairness and liveness, such as `always eventually idle`; a counterexample then says from which state the trace repeats. For *Check Reachability* and *Check Machine Closure*, facts and predicates that need liveness give no verdict, except for the fairness predicate itself. The predicate to reach is about one state, so it has no primes.
-
-**Use values in a model.** A sig that you declare with `value` has one atom for each value of its fields:
+**Use a set or a tuple as an atom.** A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[a + b]` is the group of the guests `a` and `b`:
 
 ```alloy
-value sig Reservation { guest: one Guest, room: one Room, night: one Night }
-var sig booked in Reservation {}
-pred book [g: Guest, r: Room, n: Night] { booked' = booked + Reservation[g, r, n] }
+value sig Group { guests: some Guest }
 ```
 
-There is one reservation for each guest, room and night, and `Reservation[g, r, n]` is the reservation of guest `g` for room `r` in night `n`. Give one argument for each field, in their order. The fields can have sets, relations and other value sigs, but not a sig that changes.
+Java Alloy cannot open a model with a value sig.
 
-In regular Alloy, a relation is enough when each field has one atom. For a field with a set you need three facts and must calculate the scope, and a scope that is too small gives no instance and no warning.
+[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [their rules](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md).
 
-Without a scope of its own, a value sig gets an atom for each value when that takes at most 64 atoms. With fewer atoms than values you get a warning, and a formula that uses a missing value is false, so steps and counterexamples can be missing.
+**Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace, it lists the steps with the name of their predicate. The table and the text show in yellow what a step changes. You can give the first state and the steps a text with comments such as `// step 1: The lamp is off.`
 
-Every value must exist when there is room for all of them, so a fact that forbids some values leaves no instances.
-
-Give the sigs in the fields an exact scope, as in `for exactly 6 Guest`, when you want many values: that is much faster. Java Alloy cannot open a model with a value sig. The [explanation](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md#value-sigs) has a complete example.
-
-**Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. The views *Table* and *Text* show what a step changed in yellow. The table has only the rows that the step changes, with the old values before it and the new ones after it; the button *Only what changed* shows all rows again. *Copy*, or Ctrl+C (Cmd+C on macOS) when no text is selected, copies the command and its result, all states of the instance and the graphs of the shown step. The graphs are images, text in the language of Mermaid, and image files of which the copy has the names. Use *Copy image* for a program that does not take images together with text. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
+- *Only what changed* shows or hides the rows of the table that a step does not change.
+- *Copy* copies the command, its result, all states, and the graphs of the shown step. *Copy image* copies only the image.
+- You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
 
 **Filter the graph.** Right-click a box or an arrow to hide what you do not need:
 
@@ -51,9 +41,9 @@ Give the sigs in the fields an exact scope, as in `for exactly 6 Guest`, when yo
 
 ![A graph with filters, and the menu of a box](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/filters.png)
 
-A line above the graph names the filters. Click one to remove it, or choose *Show everything*. The filters stay when you go to another step or another instance. They are for the graph of the modern theme: the table, the tree, the text and the exported files always have the whole instance. Two sigs with a field of the same name share the filter for its arrows.
+A line above the graph names the filters. Click one to remove it, or choose *Show everything*. The filters stay when you go to another step or instance. They apply only to the graph of the modern theme.
 
-**Edit models.** You get errors while you type, colours for the Alloy 6 keywords, definitions, references, renaming over files, and an outline. A Markdown file works too when its first line is `---`, the start of a header that ends with a second line `---`. Alloy then reads the code blocks that start with ```` ```alloy ````.
+**Edit models.** You get errors while you type, colours, definitions, references, renaming over files, and an outline. In a Markdown file with a header between two lines `---`, Alloy reads the code blocks that start with ```` ```alloy ````.
 
 ## Commands and keys
 

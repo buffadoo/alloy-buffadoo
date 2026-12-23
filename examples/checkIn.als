@@ -5,16 +5,16 @@ var lone sig guestInRoom in Guest {}
 var lone sig guestAtDesk in Guest {}
 var lone sig guestWhoPaid in Guest {}
 
-// Coarse: a guest enters an empty room, or leaves the room.
+// Coarse: in each step, a guest enters the empty room or leaves it.
 pred RoomUse {
   no guestInRoom
-  always (guestInRoom' = guestInRoom or no guestInRoom or no guestInRoom')
+  always ((no guestInRoom and some guestInRoom') or (some guestInRoom and no guestInRoom'))
 }
 
 // Detailed: a guest comes to the desk, pays, enters the room and leaves it.
 pred comeToDesk {
-  no guestAtDesk and one guestAtDesk' and guestAtDesk' != guestInRoom
-  guestWhoPaid' = guestWhoPaid and guestInRoom' = guestInRoom
+  no guestAtDesk and some guestAtDesk'
+  no guestWhoPaid' and guestInRoom' = guestInRoom
 }
 pred pay {
   some guestAtDesk and no guestWhoPaid and guestWhoPaid' = guestAtDesk
@@ -28,22 +28,26 @@ pred leaveRoom {
   some guestInRoom and no guestInRoom'
   guestAtDesk' = guestAtDesk and guestWhoPaid' = guestWhoPaid
 }
-pred noChange { guestInRoom' = guestInRoom and guestAtDesk' = guestAtDesk and guestWhoPaid' = guestWhoPaid }
 pred nobodyPresent { no guestInRoom and no guestAtDesk and no guestWhoPaid }
 
 pred CheckIn {
   nobodyPresent
-  always (comeToDesk or pay or (no guestInRoom and enterRoom) or leaveRoom or noChange)
+  always ((no guestInRoom and comeToDesk) or pay or enterRoom or leaveRoom)
 }
 
-// The guest can also enter the room when another guest is in it.
-pred CheckInToOccupiedRoom {
+// A mistake: a guest can come to the desk, pay and enter while another guest is in the room.
+pred CheckInWhileOccupied {
   nobodyPresent
-  always (comeToDesk or pay or enterRoom or leaveRoom or noChange)
+  always (comeToDesk or pay or enterRoom or leaveRoom)
 }
 
-run OneStay { CheckIn and comeToDesk and after (pay and after (enterRoom and after leaveRoom)) } for 2
+run CheckIn for 2
+// Regular Alloy compares each state, so this has a counterexample at the desk.
+check CheckInImpliesRoomUse { CheckIn implies RoomUse } for 2
 
-// Regular Alloy:
-check CheckInRefinesRoomUse { CheckIn implies RoomUse } for 2
-check CheckInToOccupiedRoomRefinesRoomUse { CheckInToOccupiedRoom implies RoomUse } for 2
+// With a step in which the guest in the room stays the same, the implication has no counterexample.
+pred RoomUseWithUnchangedRoom {
+  no guestInRoom
+  always (guestInRoom' = guestInRoom or no guestInRoom or no guestInRoom')
+}
+check CheckInImpliesRoomUseWithUnchangedRoom { CheckIn implies RoomUseWithUnchangedRoom } for 2

@@ -12,6 +12,8 @@ interface NameQuestion {
 }
 
 const allTraces = 'All traces of the model';
+const visibleChanges = 'Only the steps that change a visible variable, as in TLA+';
+const eachState = 'Each state';
 // The questions stay open while the user looks at the model.
 const ignoreFocusOut = true;
 const scopeCharacters = /^[\w ,./':]*$/;
@@ -22,9 +24,11 @@ export class TraceCheckQuestions {
 
     async askRefinement(previous: Partial<Refinement> = {}): Promise<Refinement | undefined> {
         const pair = await this.askRefinedPredicates(previous);
-        const hidden = pair && await this.askHidden(pair.abstract, previous);
-        const scope = hidden && await this.askScope(previous);
-        return pair && hidden && scope !== undefined ? { ...pair, hidden, scope } : undefined;
+        const hidden = pair && await this.askHidden(previous);
+        const compared = hidden && await this.askCompared(previous);
+        const scope = compared && await this.askScope(previous);
+        return pair && hidden && compared && scope !== undefined
+            ? { ...pair, hidden, comparesEachState: compared === eachState, scope } : undefined;
     }
 
     async askReachability(previous: Partial<Reachability> = {}): Promise<Reachability | undefined> {
@@ -38,7 +42,7 @@ export class TraceCheckQuestions {
 
     async askClosure(previous: Partial<Closure> = {}): Promise<Closure | undefined> {
         const fairness = await this.choose({
-            title: 'Machine closure: the fairness predicate', placeHolder: 'Can every start of a trace go on to satisfy this predicate?',
+            title: 'Machine closure: the fairness predicate', placeHolder: 'Can every start of a trace continue to a trace that satisfies this predicate?',
             names: this.names.predicates, previous: previous.fairness
         });
         const traces = fairness && await this.askTraces('Machine closure', fairness, previous);
@@ -48,11 +52,11 @@ export class TraceCheckQuestions {
     private async askRefinedPredicates(previous: Partial<Refinement>): Promise<Pick<Refinement, 'concrete' | 'abstract'> | undefined> {
         const { predicates } = this.names;
         const concrete = await this.choose({
-            title: 'Refinement: the detailed predicate', placeHolder: 'Every trace of this predicate must be a trace of the other one',
+            title: 'Refinement: the detailed predicate', placeHolder: 'Each trace of this predicate must be an instance of a trace of the coarse predicate',
             names: predicates, previous: previous.concrete
         });
         const abstract = concrete && await this.choose({
-            title: `Refinement: the predicate that ${concrete} refines`, placeHolder: 'The predicate that allows more traces',
+            title: 'Refinement: the coarse predicate', placeHolder: `Which predicate does ${concrete} refine?`,
             names: predicates.filter(name => name !== concrete), previous: previous.abstract
         });
         return abstract ? { concrete, abstract } : undefined;
@@ -74,16 +78,23 @@ export class TraceCheckQuestions {
         return vscode.window.showQuickPick(sorted, { title, placeHolder, ignoreFocusOut });
     }
 
-    private async askHidden(abstract: string, { hidden = [] }: Partial<Refinement>): Promise<string[] | undefined> {
+    private async askHidden({ hidden = [] }: Partial<Refinement>): Promise<string[] | undefined> {
         const { variables } = this.names;
         if (variables.length === 0)
             return [];
         const chosen = await vscode.window.showQuickPick(
             variables.map(label => ({ label, picked: hidden.includes(label) })), {
-                title: `Refinement: the variables of ${abstract} to hide`,
-                placeHolder: 'Select what the comparison leaves out, or nothing', canPickMany: true, ignoreFocusOut
+                title: 'Refinement: the variables to hide',
+                placeHolder: 'Select each variable that only one of the two predicates is about', canPickMany: true, ignoreFocusOut
             });
         return chosen?.map(({ label }) => label);
+    }
+
+    private askCompared({ comparesEachState }: Partial<Refinement>): Thenable<string | undefined> {
+        return this.choose({
+            title: 'Refinement: what to compare', placeHolder: 'What must be the same in both traces?',
+            names: [visibleChanges, eachState], previous: comparesEachState ? eachState : visibleChanges
+        });
     }
 
     private askScope({ scope = '' }: Partial<Traces>): Thenable<string | undefined> {

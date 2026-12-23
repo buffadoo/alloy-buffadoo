@@ -26,9 +26,11 @@ fun first: Room { Room }`;
 });
 
 test("the choices become the parameters of the program", () => {
-    assert.deepStrictEqual(checkOfRefinement({ concrete: "Late", abstract: "Planned", hidden: ["plan", "Book.place"], scope: "3 but 2 Book" }), {
+    assert.deepStrictEqual(checkOfRefinement({ concrete: "Late", abstract: "Planned", hidden: ["plan", "Book.place"], comparesEachState: false, scope: "3 but 2 Book" }), {
         title: "Late refines Planned hiding plan, Book.place for 3 but 2 Book",
-        parameters: ["refine", "-c", "Late", "-a", "Planned", "-h", "plan,Book.place", "-s", "3 but 2 Book"] });
+        parameters: ["refine", "-c", "Late", "-a", "Planned", "-h", "plan,Book.place", "-r", "-s", "3 but 2 Book"] });
+    assert.deepStrictEqual(checkOfRefinement({ concrete: "Late", abstract: "Planned", hidden: [], comparesEachState: true, scope: "" }),
+        { title: "Late refines Planned state by state", parameters: ["refine", "-c", "Late", "-a", "Planned"] });
     assert.deepStrictEqual(checkOfReachability({ predicate: "off", within: "", scope: "" }),
         { title: "off stays reachable", parameters: ["reach", "-p", "off"] });
     assert.deepStrictEqual(checkOfClosure({ fairness: "returns", within: "", scope: "" }),
