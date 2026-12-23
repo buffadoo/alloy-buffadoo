@@ -36,9 +36,9 @@ test("the program lists the variables of the model and of the files that it open
 test("the choices become the parameters of the program", () => {
     assert.deepStrictEqual(checkOfRefinement({ concrete: "Late", abstract: "Planned", hidden: ["plan", "Book.place"], comparesEachState: false, scope: "3 but 2 Book" }), {
         title: "Late refines Planned hiding plan, Book.place for 3 but 2 Book",
-        parameters: ["refine", "-c", "Late", "-a", "Planned", "-h", "plan,Book.place", "-r", "-s", "3 but 2 Book"] });
+        parameters: ["refine", "-c", "Late", "-a", "Planned", "-h", "plan,Book.place", "-r", "-s", "3 but 2 Book"], writesTrace: true });
     assert.deepStrictEqual(checkOfRefinement({ concrete: "Late", abstract: "Planned", hidden: [], comparesEachState: true, scope: "" }),
-        { title: "Late refines Planned state by state", parameters: ["refine", "-c", "Late", "-a", "Planned"] });
+        { title: "Late refines Planned state by state", parameters: ["refine", "-c", "Late", "-a", "Planned"], writesTrace: true });
     assert.deepStrictEqual(checkOfReachability({ predicate: "off", within: "", scope: "" }),
         { title: "off stays reachable", parameters: ["reach", "-p", "off"] });
     assert.deepStrictEqual(checkOfClosure({ fairness: "returns", within: "", scope: "" }),
@@ -56,6 +56,31 @@ test("the exit code gives the outcome", () => {
     assert.deepStrictEqual(resultOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: There is no predicate p\n" }),
         { outcome: "noVerdict", text: "There is no predicate p", states: "" });
     assert.strictEqual(resultOf({ exitCode: null, output: "", errors: "" }).outcome, "stopped");
+});
+
+test("a counterexample with a trace has the step that is not allowed", () => {
+    const end = { exitCode: 2, errors: "", traceFile: "/traces/1.xml" };
+    assert.deepStrictEqual(resultOf({ ...end, output: "Coarse does not allow step 3 of this trace of Detailed.\n" }).forbiddenStep,
+        { predicate: "Coarse", before: 2 });
+    const history = new RunHistory();
+    history.startTraceCheck("Detailed refines Coarse");
+    history.completeTraceCheck(resultOf({ ...end, output: "Coarse does not allow the state in which this trace of Detailed starts.\n" }));
+    const [card] = history.runs[0].commands;
+    assert.strictEqual(card.forbiddenStep, undefined);
+    assert.deepStrictEqual(history.instanceLinks, ["XML: /traces/1.xml"]);
+    assert.strictEqual(history.latestInstance, "XML: /traces/1.xml");
+});
+
+test("the program writes the trace to a file that stays until the end", async () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "alloy-test-")), script = path.join(folder, "alloy");
+    fs.writeFileSync(script, `#!/bin/sh\n[ "$2" = "--trace" ] && echo trace > "$3"\nexit 2\n`, { mode: 0o755 });
+    const program = new TraceCheckProgram(script, "/tools"), check = { title: "", parameters: ["refine"] };
+    const { traceFile } = await program.run({ ...check, writesTrace: true }, "a.als");
+    assert.strictEqual(fs.readFileSync(traceFile, "utf8"), "trace\n");
+    assert.strictEqual((await program.run(check, "a.als")).traceFile, undefined);
+    await program.dispose();
+    assert.strictEqual(fs.existsSync(traceFile), false);
+    fs.rmSync(folder, { recursive: true });
 });
 
 test("a trace check is a run of one card", () => {

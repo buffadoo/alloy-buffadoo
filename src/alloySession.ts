@@ -63,7 +63,7 @@ export class AlloySession {
     }
 
     async stop(): Promise<void> {
-        this.traceCheckProgram.stop();
+        await this.traceCheckProgram.dispose();
         await this.server.client.stop();
         this.java?.dispose();
     }

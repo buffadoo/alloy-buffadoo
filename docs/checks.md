@@ -23,7 +23,7 @@ If you leave out the card, you see the coarse model again:
 
 *Check Refinement* finds no counterexample, so this is true for every trace of the detailed model.
 
-In another detailed model, the guest can still open the door with the card after check-out. This model does not refine the coarse model. In the counterexample, a guest enters the room with the old card:
+In another detailed model, the guest can still open the door with the card after check-out. This model does not refine the coarse model. In the counterexample, a guest enters the room with the old card. Click the card of the check to see the trace. A red text marks the step that the coarse model does not allow:
 
 ![The trace of three steps, after which a guest is inside a room that is assigned to nobody](images/roomKeys.png)
 

@@ -1,4 +1,4 @@
-import { TraceCheckOutcome, TraceCheckResult } from '../traceChecks/traceCheckResult';
+import { ForbiddenStep, TraceCheckOutcome, TraceCheckResult } from '../traceChecks/traceCheckResult';
 import { CommandTitle, CommandTitles } from './commandTitles';
 import { OutputKind, OutputMessage } from './outputMessage';
 
@@ -18,6 +18,8 @@ export interface CommandResult extends CommandTitle {
     details: string[];
     /** The states of the counterexample of a trace check. */
     states?: string;
+    /** The step of the counterexample of a refinement check that the coarse model does not allow. */
+    forbiddenStep?: ForbiddenStep;
 }
 
 export interface Run {
@@ -63,7 +65,11 @@ export class RunHistory {
     }
 
     get instanceLinks(): string[] {
-        return this.runs.flatMap(run => run.commands).flatMap(command => command.result)
+        return this.runs.flatMap(run => RunHistory.instanceLinksOf(run));
+    }
+
+    static instanceLinksOf(run: Run): string[] {
+        return run.commands.flatMap(command => command.result)
             .flatMap(({ link }) => link?.startsWith(RunHistory.instanceLinkStart) ? [link] : []);
     }
 
@@ -83,9 +89,10 @@ export class RunHistory {
         this.startCommand(this.startRun(), { title }).activity = 'Checking with mCRL2...';
     }
 
-    completeTraceCheck({ outcome, text, states }: TraceCheckResult): void {
-        const [run] = this.runs;
-        Object.assign(run.commands[0], { outcome, states, result: [{ text }] });
+    completeTraceCheck({ outcome, text, states, traceFile, forbiddenStep }: TraceCheckResult): void {
+        const [run] = this.runs, link = traceFile && RunHistory.instanceLinkStart + traceFile;
+        this.latestInstance = link || this.latestInstance;
+        Object.assign(run.commands[0], { outcome, states, forbiddenStep, result: [{ text, link }] });
         this.complete(run, '');
     }
 

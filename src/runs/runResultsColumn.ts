@@ -28,6 +28,10 @@ export class RunResultsColumn {
         private readonly postToPage: (method: string, data: unknown) => void
     ) { }
 
+    get link(): string | undefined {
+        return this.shownLink;
+    }
+
     /** Sends the runs to the page, once for all messages that arrive together. */
     update(): void {
         if (this.updateIsPlanned)
@@ -63,7 +67,7 @@ export class RunResultsColumn {
 }
 
 /** The file of a link without symbolic links, as the server names it. */
-function fileOf(link: string): string {
+export function fileOf(link: string): string {
     const file = link.slice(RunHistory.instanceLinkStart.length);
     try {
         return realpathSync(file);

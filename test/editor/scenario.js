@@ -170,7 +170,18 @@ async function scenario() {
         const place = await placeIn("lamp.als");
         await choose("checkRefinement", [place("colourChangesInEachStep"), place("colourSelectedAtStart", "colourChangesInEachStep"), 0, 1]);
         const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart state by state", "doesNotHold");
-        assert.match(failed.states, /State 0\n  shown = \{Off/);
+        assert.match(failed.result[0].text, /^colourSelectedAtStart does not allow the state in which this trace of colourChangesInEachStep starts\.$/);
+        const [link] = history.instanceLinks, { results, actionsOfPage } = visualizer;
+        assert.strictEqual(link, "XML: " + failed.result[0].link.slice(5));
+        actionsOfPage.get("openResult")({ link });
+        await until(() => results.shownFile === fs.realpathSync(link.slice(5)), "trace of the counterexample");
+        const view = () => visualizer.viewMessages.find(({ method }) => method === "showViz").data;
+        assert.ok(view().variables.predicates.length > 0);
+        await vscode.env.clipboard.writeText("");
+        await actionsOfPage.get("copyRun")({ number: 7 });
+        const text = await until(() => vscode.env.clipboard.readText(), "copied run");
+        assert.match(text, /^# Run 7\n\n## colourChangesInEachStep refines[^]*\nState 0\n[^]*\nStep 1 to state 1: /);
+        await until(() => results.shownFile === fs.realpathSync(link.slice(5)), "the shown instance after the copy");
         // The previous choices are now the first ones.
         await choose("checkRefinement", [1 + place("colourSelectedInStep", "colourChangesInEachStep"), 0], 2, 1);
         await checked(8, "colourSelectedInStep refines colourSelectedAtStart hiding selectedColour", "holds");

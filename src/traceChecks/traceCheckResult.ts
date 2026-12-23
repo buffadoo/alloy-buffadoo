@@ -1,8 +1,19 @@
 export type TraceCheckOutcome = 'holds' | 'doesNotHold' | 'noVerdict' | 'stopped';
 
+/** The step of a counterexample that the coarse model does not allow. */
+export interface ForbiddenStep {
+    /** The state before the step. */
+    before: number;
+    /** The predicate of the coarse model. */
+    predicate: string;
+}
+
 export interface TraceCheckResult {
     outcome: TraceCheckOutcome;
     text: string;
+    /** The file with the counterexample as a trace for the visualizer. */
+    traceFile?: string;
+    forbiddenStep?: ForbiddenStep;
     /** The states of the counterexample, or an empty text. */
     states: string;
 }
@@ -12,16 +23,24 @@ export interface ProgramEnd {
     exitCode: number | null;
     output: string;
     errors: string;
+    traceFile?: string;
 }
 
 /** The program ends with 0 when the check holds, with 2 when it does not, and with 1 when it has no verdict. */
-export function resultOf({ exitCode, output, errors }: ProgramEnd): TraceCheckResult {
+export function resultOf({ exitCode, output, errors, traceFile }: ProgramEnd): TraceCheckResult {
     if (exitCode === null)
         return { outcome: 'stopped', text: '', states: '' };
     if (exitCode !== 0 && exitCode !== 2)
         return { outcome: 'noVerdict', text: errorText(errors), states: '' };
     const [verdict, ...states] = output.trimEnd().split('\n');
-    return { outcome: exitCode === 0 ? 'holds' : 'doesNotHold', text: verdict + warningText(errors), states: states.join('\n') };
+    const result: TraceCheckResult = { outcome: exitCode === 0 ? 'holds' : 'doesNotHold', text: verdict + warningText(errors), states: states.join('\n') };
+    return traceFile ? { ...result, traceFile, forbiddenStep: forbiddenStepIn(verdict) } : result;
+}
+
+/** The step that a verdict such as "Coarse does not allow step 3 of this trace of Detailed." names. */
+function forbiddenStepIn(verdict: string): ForbiddenStep | undefined {
+    const found = /^(\S+) does not allow step (\d+) of/.exec(verdict);
+    return found ? { predicate: found[1], before: Number(found[2]) - 1 } : undefined;
 }
 
 /** The warnings about the scope, which the program writes after the verdict. */

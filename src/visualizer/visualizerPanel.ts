@@ -9,6 +9,7 @@ import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
 import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
+import { RunContent } from './runContent';
 import { ServerLayout } from './serverLayout';
 import { ThemeMenu } from './themeMenu';
 import { VisualizerDefaults } from './visualizerDefaults';
@@ -39,6 +40,7 @@ export class VisualizerPanel {
     private takesFocus = false;
     private readonly instanceQueue: InstanceQueue;
     private readonly instanceContent: InstanceContent;
+    private readonly runContent: RunContent;
     private readonly serverLayout = new ServerLayout(on => this.doIfShown({ action: 'layout', on }));
 
     constructor(
@@ -56,6 +58,7 @@ export class VisualizerPanel {
         });
         this.requests = new VisualizerRequests(client);
         this.instanceContent = new InstanceContent(this.requests);
+        this.runContent = new RunContent(history, link => void server.openInstance({ link, actions: [] }));
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
         const imageExport = new ImageExport(this.requests, (method, data) => this.post({ method, data }));
@@ -73,6 +76,8 @@ export class VisualizerPanel {
             pngPixels: data => imageExport.writePng(data),
             modernTheme: data => Settings.setModernTheme(data.on),
             copyInstance: () => this.sendInstanceToCopy(),
+            copyRun: data => this.sendRunToCopy(data),
+            copyRunText: data => vscode.env.clipboard.writeText(data.text),
             saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
         }));
@@ -140,7 +145,7 @@ export class VisualizerPanel {
     }
 
     private showView(view: VisualizerView): void {
-        if (this.instanceContent.take(view))
+        if (this.instanceContent.take(view) || this.runContent.take(view))
             return;
         const panel = this.openPanel();
         this.shownId = view.id;
@@ -174,6 +179,15 @@ export class VisualizerPanel {
             this.post({ method: 'instanceToCopy', data: await this.instanceContent.read(view) });
         } catch (error) {
             this.post({ method: 'instanceToCopy', data: { error: String(error) } });
+        }
+    }
+
+    private async sendRunToCopy({ number }: { number: number }): Promise<void> {
+        try {
+            const instances = await this.runContent.read(number, this.shownId === undefined ? undefined : this.results.link);
+            this.post({ method: 'runToCopy', data: { number, instances } });
+        } catch (error) {
+            void vscode.window.showWarningMessage('The run was not copied. ' + String(error));
         }
     }
 

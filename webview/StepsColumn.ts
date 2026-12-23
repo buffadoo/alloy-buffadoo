@@ -4,6 +4,7 @@ import type { GraphLinks } from "./GraphLinks";
 import type { JavaStates } from "./JavaStates";
 import { LastingValuesTable } from "./LastingValuesTable";
 import { isModern } from "./Look";
+import type { RunResults } from "./RunResults";
 import type { ShownInstance } from "./ShownInstance";
 import type { StepChanges } from "./StepChanges";
 import { stepNames } from "./StepPredicates";
@@ -27,7 +28,7 @@ export class StepsColumn {
     private widthOfPage = "";
 
     constructor(private readonly instance: ShownInstance, cards: VizCards, links: GraphLinks, stepChanges: StepChanges,
-                openedParts: OpenedParts, private readonly javaStates: JavaStates) {
+                openedParts: OpenedParts, private readonly javaStates: JavaStates, private readonly results: RunResults) {
         const onFold = () => this.widen();
         this.changes = new ChangesTable(instance, cards, links, stepChanges, openedParts, onFold);
         this.lastingValues = new LastingValuesTable(instance, links, openedParts, onFold);
@@ -67,10 +68,15 @@ export class StepsColumn {
     private stepEntry(trace: Trace, before: number): HTMLElement {
         const isShown = trace.before === before, isLast = before === lastStateOf(trace);
         const changes = isShown && !isLast ? this.changes.ofStep(trace, before + 1) : [];
-        const entry = this.entry(String(stepNumber(trace, before)), "numbered", [...stepNames(trace, before), ...changes]);
+        const entry = this.entry(String(stepNumber(trace, before)), "numbered", [...stepNames(trace, before), ...this.noteOfForbiddenStep(before), ...changes]);
         entry.classList.toggle("shown", isShown);
         entry.addEventListener("click", () => this.instance.showStep(before));
         return entry;
+    }
+
+    private noteOfForbiddenStep(before: number): HTMLElement[] {
+        const step = this.results.shownCommand?.forbiddenStep;
+        return step?.before === before ? [element("div", "forbidden", step.predicate + " does not allow this step")] : [];
     }
 
     private endEntry(trace: Trace): HTMLElement {

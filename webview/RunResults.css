@@ -27,7 +27,7 @@ body { display: flex; }
     & :is(.instance, .noCounterexample, .holds) { --outcome: var(--vscode-charts-green); }
     & :is(.counterexample, .doesNotHold) { --outcome: var(--vscode-charts-red); }
     & :is(.noInstance, .stopped, .noVerdict) { --outcome: var(--vscode-charts-orange); }
-    & :is(.message, .hint) { color: var(--vscode-descriptionForeground); }
+    & :is(.message, .hint) { color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
     & .hint { margin-top: 14px; }
     & .trace { font-family: var(--vscode-editor-font-family); font-size: .9em; max-width: 100%; overflow-x: auto; }
     & .unexpected { color: var(--vscode-errorForeground); font-weight: 600; }
@@ -40,7 +40,11 @@ body { display: flex; }
     & :is(button, summary, .result):focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
     & button.problems { background: none; color: var(--vscode-textLink-foreground); justify-self: start; padding: 0; }
     & .clear { margin-top: 16px; }
+    & .copy { background: none; color: var(--vscode-textLink-foreground); margin-left: auto; padding: 0; }
+    & .copy:hover { background: none; text-decoration: underline; }
 }
+/* The column in which the up and down keys walk. */
+body.focused:not(.keysInSteps) #results, body.focused.keysInSteps #states { box-shadow: inset 0 0 0 2px var(--vscode-focusBorder, #005fb8); }
 /* Beside an editor there is less space, so the shown card alone has all its text. */
 @media (max-width: 1000px) {
     #results { width: 190px; }

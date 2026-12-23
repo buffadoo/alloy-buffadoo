@@ -4,6 +4,7 @@
 import type { CommandResult, Run } from "../src/runs/runHistory";
 import { element } from "./Elements";
 import { RunCard, instanceLinkOf } from "./RunCard";
+import { type CopiedInstanceOfRun, textOfRun } from "./RunText";
 
 /** Sends a message to the extension. */
 type Post = (method: string, data: object) => void;
@@ -40,6 +41,7 @@ export class RunResults {
     };
     private runs: Run[] = [];
     private shownLink: string | undefined;
+    private copiedRun: number | undefined;
     // The cards whose details the user opened, by run and place.
     private readonly opened = new Set<string>();
     // The cards and sections of the page. An unchanged card stays, so that it keeps the focus and gets clicks.
@@ -69,13 +71,33 @@ export class RunResults {
             this.open(link);
     }
 
+    /** The command of the shown instance. */
+    get shownCommand(): CommandResult | undefined {
+        return this.runs.flatMap(run => run.commands).find(command => this.shownLink !== undefined && instanceLinkOf(command) === this.shownLink);
+    }
+
     /** The title of the command of the shown instance, its result and the details of the solver. */
     textOfShownCommand(): string[] {
-        const command = this.runs.flatMap(run => run.commands).find(candidate => this.shownLink !== undefined && instanceLinkOf(candidate) === this.shownLink);
+        const command = this.shownCommand;
         if (!command)
             return ["Alloy instance"];
         const { title, fullTitle, result, details } = command;
         return [fullTitle || title, ...[result.map(part => part.text).join("").trim(), ...details].filter(text => text)];
+    }
+
+    /** Makes the text of a run from the instances that the extension read. */
+    copyRun({ number, instances }: { number: number, instances: CopiedInstanceOfRun[] }): void {
+        const run = this.runs.find(candidate => candidate.number === number);
+        if (!run)
+            return;
+        this.post("copyRunText", { text: textOfRun(run, instances) });
+        this.noteCopiedRun(number);
+        setTimeout(() => this.noteCopiedRun(undefined), 1500);
+    }
+
+    private noteCopiedRun(number: number | undefined): void {
+        this.copiedRun = number;
+        this.show({ runs: this.runs, shownLink: this.shownLink });
     }
 
     private open(link: string): void {
@@ -115,7 +137,15 @@ export class RunResults {
 
     private head({ number, commands: { length: count }, running }: Run): HTMLElement {
         const title = element("h1", "", "Run " + number + (count > 1 ? ": " + count + " commands" : ""));
-        return element("div", "head", title, ...(running ? [this.button("Stop", "stop", "stopRun")] : []));
+        return element("div", "head", title, 
+            running ? this.button("Stop", "stop", "stopRun") : this.copyButton(number));
+    }
+
+    private copyButton(number: number): HTMLButtonElement {
+        const isCopied = number === this.copiedRun, button = element("button", "copy", isCopied ? "Copied" : "Copy run");
+        button.title = "Copy all commands of this run with the steps of their instances, as text";
+        button.addEventListener("click", () => this.post("copyRun", { number }));
+        return button;
     }
 
     private cardOf(command: CommandResult, key: string, previousNodes: Map<string, ShownNode>): HTMLElement {

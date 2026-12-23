@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.16
+
+- Check Refinement shows a counterexample as a trace in the visualizer, with the values of the hidden variables. A red text marks the step that the coarse model does not allow.
+- A step has the name of the predicate with its condition, such as `assignLock`, and no longer that of the predicate that it uses. A predicate about the first state no longer replaces the name of the first step.
+- The left and right arrow keys choose the column with the cards or the column with the steps, which gets a blue border. The up and down arrow keys go to the previous and the next card or step in that column.
+- The graph of a step also shows an atom that gets or loses an argument of the step as its value, such as the queue in which a process is placed.
+- *Copy run* copies all commands of a run, with all steps of their instances, as text.
+
 ## 0.3.15
 
 - The start page explains what Alloy is, and what this extension adds to it. It has two animations: running a model, and Check Refinement.

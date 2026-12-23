@@ -2,6 +2,8 @@
 export interface TraceCheck {
     title: string;
     parameters: string[];
+    /** Whether the program can write a counterexample as a trace for the visualizer. */
+    writesTrace?: boolean;
 }
 
 export interface Refinement {
@@ -45,7 +47,8 @@ export function checkOfRefinement({ concrete, abstract, hidden, comparesEachStat
     return {
         title: `${concrete} refines ${abstract}${hiding}${comparison}${scopeText(scope)}`,
         parameters: ['refine', '-c', concrete, '-a', abstract, ...option('-h', hidden.join(',')),
-            ...(comparesEachState ? [] : ['-r']), ...option('-s', scope)]
+            ...(comparesEachState ? [] : ['-r']), ...option('-s', scope)],
+        writesTrace: true
     };
 }
 

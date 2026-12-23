@@ -47,6 +47,7 @@ interface PageMessages {
     modernTheme: { on: boolean };
     renderPng: ImageToDraw;
     instanceToCopy: InstanceContent;
+    runToCopy: Parameters<RunResults["copyRun"]>[0];
 }
 
 /**
@@ -86,6 +87,7 @@ export class Visualizer {
     private readonly evaluatorPanel: EvaluatorPanel;
     private readonly exportDialog: ExportDialog;
     private readonly instanceCopy: InstanceCopy;
+    private readonly keys: VisualizerKeys;
 
     private readonly messageActions = new Map(Object.entries<(data: never) => void>({
         measureTexts: texts => this.extension.post("measuredTexts", measure(texts)),
@@ -100,7 +102,8 @@ export class Visualizer {
         exportDone: ({ dpi }) => this.exportDialog.keepResolution(dpi),
         modernTheme: ({ on }) => { if (on !== isModern()) this.setModern(on); },
         renderPng: image => this.extension.post("pngPixels", pngPixels(image)),
-        instanceToCopy: content => this.instanceCopy.take(content)
+        instanceToCopy: content => this.instanceCopy.take(content),
+        runToCopy: content => this.results.copyRun(content)
     } satisfies { [Method in keyof PageMessages]: (data: PageMessages[Method]) => void }));
 
     constructor(private readonly extension: Extension) {
@@ -118,7 +121,7 @@ export class Visualizer {
         this.windowMenu = new WindowMenu(instance);
         this.stepChanges = new StepChanges(instance, openedParts);
         this.steps = new StepsColumn(instance, this.cards, new GraphLinks(instance, this.cards), this.stepChanges, openedParts,
-            new JavaStates(instance, tree, this.stepChanges, predicates));
+            new JavaStates(instance, tree, this.stepChanges, predicates), this.results);
         this.titles = new PaneTitles(this.panes, predicates);
         predicates.onFold = () => this.titles.show(instance.trace, instance.view!.panes.length);
         this.stateGraphs = new StateGraphs(tree);
@@ -133,7 +136,7 @@ export class Visualizer {
         });
         new GraphMenu(instance, this.panes, this.cards, this.filters);
         new MenuBar(instance);
-        new VisualizerKeys(instance, this.results);
+        this.keys = new VisualizerKeys(instance, this.results);
     }
 
     /** Starts to show what the extension sends, and tells it that the page is ready. */
@@ -175,6 +178,7 @@ export class Visualizer {
         this.themePanel.show(view.settingsOpen === 1 ? view.themePanel : null);
         this.evaluatorPanel.show(view.evaluator);
         this.overview.draw();
+        this.keys.update();
     }
 
     private showGraphs(view: View, isGraph: boolean): void {
@@ -196,6 +200,7 @@ export class Visualizer {
         hideMenus();
         this.instance.view = null;
         this.window.classList.add("empty");
+        this.keys.update();
     }
 
     private showDrawing(drawing: PageMessages["showGraph"]): void {

@@ -10,7 +10,7 @@ export interface CardActions {
 
 const instanceLinkStart = "XML: ";
 
-const outcomeNames: Record<Outcome, string> = {
+export const outcomeNames: Record<Outcome, string> = {
     running: "Running", instance: "Instance found", counterexample: "Counterexample found",
     noInstance: "No instance", noCounterexample: "No counterexample", done: "Done", stopped: "Not finished",
     holds: "No counterexample", doesNotHold: "Counterexample found", noVerdict: "No verdict"

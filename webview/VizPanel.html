@@ -189,6 +189,8 @@
         body.modern #states .step.numbered.shown > .label { background: var(--accent); color: var(--page); }
         body.modern #states .stepName { padding-bottom: 2px; overflow-wrap: anywhere; }
         body.modern #states .stepName .action { display: block; font-size: 13px; font-weight: 600; line-height: 20px; }
+        body.modern #states .forbidden { color: var(--vscode-errorForeground, #c00000); font-weight: 600; padding-bottom: 2px; }
+        body.modern #states .step:has(> .forbidden) > .label { background: var(--vscode-errorForeground, #c00000); color: var(--page); }
         body.modern #states .stepText { font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
         body.modern #states .stepName + .stepText { color: var(--muted); padding-bottom: 2px; }
         body.modern #states .start .stepText { color: var(--muted); }
