@@ -4,17 +4,15 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 ## Check Refinement
 
-With refinement it is possible to check that every trace of a detailed model is an instance of a trace of a coarse model.
+With refinement it is possible to include progressive insight in a model. You start with a coarse model, and add details when you know more. *Check Refinement* is then used to check that every trace of the detailed model is still an instance of a trace of the coarse model.
 
 Let's take a hotel room as an example. We start with a coarse model: a guest checks in, enters the room, leaves it and checks out. Only the guest who has the room can enter it.
 
-Then we make a detailed model, in which the guest receives a key card at check-in and opens the door with it.
+Later we know how the guest opens the door, and include that in a detailed model. The guest receives a key card at check-in, and the card opens the door until check-out. This model refines the coarse model: without the card and the lock, it is still a guest who checks in, enters, leaves and checks out.
 
-This detailed model does not refine the coarse model. In the counterexample, a guest checks in, checks out, and then enters the room with the old card:
+When the new details do not fit the coarse model, there is a counterexample. Here, the card still opens the door after check-out, and a guest enters with the old card:
 
 ![The trace of three steps, after which a guest is inside a room that is assigned to nobody](images/roomKeys.png)
-
-In a second detailed model, the card opens the door only from check-in until check-out. This model refines the coarse model.
 
 The model is [roomKeys.als](../examples/roomKeys.als). [details.md](details.md#check-refinement) describes how to run this check.
 
