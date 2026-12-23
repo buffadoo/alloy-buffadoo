@@ -167,24 +167,24 @@ async function scenario() {
     };
     await step("check a refinement and a reachability", async () => {
         const place = await placeInLamp();
-        await choose("checkRefinement", [place("keepsChanging"), place("choosesFirst", "keepsChanging"), 0]);
-        const failed = await checked(7, "keepsChanging refines choosesFirst", "doesNotHold");
+        await choose("checkRefinement", [place("colourChangesInEachStep"), place("colourSelectedAtStart", "colourChangesInEachStep"), 0]);
+        const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart", "doesNotHold");
         assert.match(failed.states, /State 0\n  shown = \{Off/);
         // The previous choices are now the first ones.
-        await choose("checkRefinement", [1 + place("choosesLate", "keepsChanging"), 0], 2);
-        await checked(8, "choosesLate refines choosesFirst hiding planned", "holds");
+        await choose("checkRefinement", [1 + place("colourSelectedInStep", "colourChangesInEachStep"), 0], 2);
+        await checked(8, "colourSelectedInStep refines colourSelectedAtStart hiding selectedColour", "holds");
         await choose("checkReachability", [place("isOff"), 0]);
         await checked(9, "isOff stays reachable", "holds");
-        await choose("checkReachability", [0, 1 + place("choosesLate", "isOff")]);
-        const late = await checked(10, "isOff stays reachable within choosesLate", "doesNotHold");
+        await choose("checkReachability", [0, 1 + place("colourSelectedInStep", "isOff")]);
+        const late = await checked(10, "isOff stays reachable within colourSelectedInStep", "doesNotHold");
         assert.match(late.states, /State 1/);
     });
     await step("check a machine closure", async () => {
         const place = await placeInLamp();
-        await choose("checkClosure", [place("turnsRed"), 0]);
-        await checked(11, "turnsRed is machine-closed", "holds");
-        await choose("checkClosure", [0, 1 + place("choosesLate", "turnsRed")]);
-        const green = await checked(12, "turnsRed is machine-closed within choosesLate", "doesNotHold");
+        await choose("checkClosure", [place("eventuallyRed"), 0]);
+        await checked(11, "eventuallyRed is machine-closed", "holds");
+        await choose("checkClosure", [0, 1 + place("colourSelectedInStep", "eventuallyRed")]);
+        const green = await checked(12, "eventuallyRed is machine-closed within colourSelectedInStep", "doesNotHold");
         assert.match(green.states, /State 1\n  shown = \{Green/);
     });
     if (process.env.ALLOY_TEST_WAIT) {
@@ -210,16 +210,16 @@ async function scenario() {
         await vscode.commands.executeCommand("workbench.action.files.revert");
     });
     await step("a value sig with too few atoms", async () => {
-        const groups = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "groups.als"));
-        await vscode.window.showTextDocument(groups, vscode.ViewColumn.One);
+        const copies = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "copies.als"));
+        await vscode.window.showTextDocument(copies, vscode.ViewColumn.One);
         await command("runAllCommands");
         await finished(14);
         assert.deepStrictEqual(outcomes(), ["counterexample", "noCounterexample"]);
         const [warning] = await until(() => {
-            const found = vscode.languages.getDiagnostics(groups);
+            const found = vscode.languages.getDiagnostics(copies);
             return found.length && found;
         }, "warning");
-        assert.match(warning.message, /^Group can have 4 values in this scope, but its scope is 1/);
+        assert.match(warning.message, /^ServerSet can have 4 values in this scope, but its scope is 1/);
         assert.deepStrictEqual([warning.severity, warning.range.start.line], [vscode.DiagnosticSeverity.Warning, 12]);
     });
     await step("titles of commands without a name", async () => {

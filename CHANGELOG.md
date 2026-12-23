@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.12
+
+- The names in the examples of the README and of the page about the checks say literally what they are.
+
 ## 0.3.11
 
 - A new page explains Check Refinement, Check Reachability, Check Machine Closure and value sigs, with models that you can open: [docs/checks.md](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md).
