@@ -2,7 +2,7 @@
 
 ## 0.3.12
 
-- The names in the examples of the README and of the page about the checks say literally what they are.
+- The page about the checks and the README have new examples: a lock with a queue, a hotel room and snapshots of files.
 
 ## 0.3.11
 

@@ -210,16 +210,16 @@ async function scenario() {
         await vscode.commands.executeCommand("workbench.action.files.revert");
     });
     await step("a value sig with too few atoms", async () => {
-        const copies = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "copies.als"));
-        await vscode.window.showTextDocument(copies, vscode.ViewColumn.One);
+        const snapshots = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "snapshots.als"));
+        await vscode.window.showTextDocument(snapshots, vscode.ViewColumn.One);
         await command("runAllCommands");
         await finished(14);
         assert.deepStrictEqual(outcomes(), ["counterexample", "noCounterexample"]);
         const [warning] = await until(() => {
-            const found = vscode.languages.getDiagnostics(copies);
+            const found = vscode.languages.getDiagnostics(snapshots);
             return found.length && found;
         }, "warning");
-        assert.match(warning.message, /^ServerSet can have 4 values in this scope, but its scope is 1/);
+        assert.match(warning.message, /^Snapshot can have 4 values in this scope, but its scope is 1/);
         assert.deepStrictEqual([warning.severity, warning.range.start.line], [vscode.DiagnosticSeverity.Warning, 12]);
     });
     await step("titles of commands without a name", async () => {

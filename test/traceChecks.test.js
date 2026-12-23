@@ -41,8 +41,8 @@ test("the exit code gives the outcome", () => {
     assert.deepStrictEqual(resultOf({ exitCode: 0, output: "It holds.\n", errors: "" }), { outcome: "holds", text: "It holds.", states: "" });
     assert.deepStrictEqual(resultOf({ exitCode: 2, output: "It fails:\nState 0\n  x = {}\n", errors: "" }),
         { outcome: "doesNotHold", text: "It fails:", states: "State 0\n  x = {}" });
-    assert.strictEqual(resultOf({ exitCode: 0, output: "It holds.\n", errors: "Warning\n  0. ServerSet can have 4 values.\n" }).text,
-        "It holds.\nWarning: ServerSet can have 4 values.");
+    assert.strictEqual(resultOf({ exitCode: 0, output: "It holds.\n", errors: "Warning\n  0. Snapshot can have 4 values.\n" }).text,
+        "It holds.\nWarning: Snapshot can have 4 values.");
     assert.deepStrictEqual(resultOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: There is no predicate p\n" }),
         { outcome: "noVerdict", text: "There is no predicate p", states: "" });
     assert.strictEqual(resultOf({ exitCode: null, output: "", errors: "" }).outcome, "stopped");

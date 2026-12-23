@@ -2,7 +2,8 @@
 
 sig Process {}
 var lone sig processWithLock in Process {}
-var sig processesWithRequest in Process {}
+var lone sig firstRequest in Process {}   // the process that gets the lock next
+var lone sig secondRequest in Process {}
 var lone sig stoppedProcess in Process {}
 
 // The specification: between two processes with the lock there is a state in which no process has it.
@@ -11,59 +12,53 @@ pred Lock {
   always (no processWithLock or no processWithLock' or processWithLock' = processWithLock)
 }
 
-// The specification with liveness: there is always a later state in which no process has the lock.
-pred LockWithLiveness { Lock and always eventually no processWithLock }
+// Liveness: in every state, there is a later state in which no process has the lock.
+pred liveness { always eventually no processWithLock }
+pred LockWithLiveness { Lock and liveness }
 
-// The design: a process gets the lock after a request, when no process has it.
-pred start { no processWithLock and no processesWithRequest and no stoppedProcess }
+// The design: a queue with places for two requests.
+pred initialState { no processWithLock and no firstRequest and no secondRequest and no stoppedProcess }
 pred requestLock [p: Process] {
-  p not in processesWithRequest + processWithLock
-  processesWithRequest' = processesWithRequest + p
+  p not in processWithLock + firstRequest + secondRequest
+  no firstRequest implies (firstRequest' = p and no secondRequest')
+    else (no secondRequest and firstRequest' = firstRequest and secondRequest' = p)
   processWithLock' = processWithLock and stoppedProcess' = stoppedProcess
 }
-pred assignLock [p: Process] {
-  p in processesWithRequest and no processWithLock
-  processWithLock' = p and processesWithRequest' = processesWithRequest - p
+pred firstRequestGetsLock {
+  some firstRequest and processWithLock' = firstRequest
+  firstRequest' = secondRequest and no secondRequest'
   stoppedProcess' = stoppedProcess
 }
-pred releaseLock [p: Process] {
-  p in processWithLock - stoppedProcess
-  no processWithLock'
-  processesWithRequest' = processesWithRequest and stoppedProcess' = stoppedProcess
+pred assignLock { no processWithLock and firstRequestGetsLock }
+pred releaseLock {
+  some processWithLock - stoppedProcess and no processWithLock'
+  sameRequests and stoppedProcess' = stoppedProcess
 }
-pred noChange {
-  processWithLock' = processWithLock
-  processesWithRequest' = processesWithRequest and stoppedProcess' = stoppedProcess
-}
-pred step { noChange or some p: Process | requestLock[p] or assignLock[p] or releaseLock[p] }
+pred sameRequests { firstRequest' = firstRequest and secondRequest' = secondRequest }
+pred noChange { processWithLock' = processWithLock and sameRequests and stoppedProcess' = stoppedProcess }
+pred step { noChange or assignLock or releaseLock or some p: Process | requestLock[p] }
 
-pred Queue { start and always step }
+pred Queue { initialState and always step }
 
-// The lock is assigned without the check that no process has it, so this design does not refine Lock.
-pred assignLockWithoutCheck [p: Process] {
-  p in processesWithRequest
-  processWithLock' = p and processesWithRequest' = processesWithRequest - p
-  stoppedProcess' = stoppedProcess
-}
-pred QueueWithoutLockCheck {
-  start and always (step or some p: Process | assignLockWithoutCheck[p])
-}
+// With preemption, the first request gets the lock while another process has it.
+pred preemptLock { some processWithLock and firstRequestGetsLock }
+pred QueueWithPreemption { initialState and always (step or preemptLock) }
 
 // The process with the lock can stop, and has no steps after that.
 pred stopProcess {
-  some processWithLock - stoppedProcess
-  stoppedProcess' = processWithLock
-  processWithLock' = processWithLock and processesWithRequest' = processesWithRequest
+  some processWithLock - stoppedProcess and stoppedProcess' = processWithLock
+  processWithLock' = processWithLock and sameRequests
 }
-pred QueueWithStop { start and always (step or stopProcess) }
+pred QueueWithStoppedProcess { initialState and always (step or stopProcess) }
 
 // The predicate for the check of reachability.
 pred lockIsFree { no processWithLock }
 
-// Fairness: a lock that a process has is released later.
-pred lockIsReleased {
-  (eventually always some processWithLock) implies always eventually some p: Process | releaseLock[p]
+// Weak fairness of releaseLock: when the step is always possible from some state on, it is taken again and again.
+pred weakFairness {
+  (eventually always some processWithLock - stoppedProcess) implies always eventually releaseLock
 }
-pred FairQueue { Queue and lockIsReleased }
+pred FairQueue { Queue and weakFairness }
 
 run Queue for 2
+check FirstRequestGetsLockFirst { Queue implies always processWithLock' in processWithLock + firstRequest } for 3

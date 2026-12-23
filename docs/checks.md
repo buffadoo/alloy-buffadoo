@@ -16,7 +16,8 @@ A `check` command looks for a counterexample in traces of at most 10 different s
 - They ask for predicates of the model without parameters. Such a predicate describes complete traces: the first state, and with `always` the steps.
 - The facts of the model always apply.
 - The answer is for the scope that you give. Write it as after `for` in a command, such as `exactly 2 Process`.
-- An exact scope is faster. In the lock below, the refinement with fairness took about 3 seconds for `exactly 3 Process` and 13 seconds for `3`, which also includes 0, 1 and 2 processes.
+- An exact scope is faster. In the lock below, the refinement with fairness took about 12 seconds for `exactly 3 Process` and 24 seconds for `3`, which also includes 0, 1 and 2 processes.
+- The words refinement, liveness, weak fairness and machine closure have the meaning that Leslie Lamport gives them for TLA+.
 
 Start a check with the Command Palette, for example *Alloy: Check Refinement*, and choose the predicates in the lists that open. The answer is a card in the window with the results.
 
@@ -35,23 +36,25 @@ pred Lock {
 }
 ```
 
-Between two processes with the lock there is a state in which no process has it. In the design, a process gets the lock after a request:
+Between two processes with the lock there is a state in which no process has it. The design is a queue with places for two requests:
 
 ```alloy
 pred requestLock [p: Process] {
-  p not in processesWithRequest + processWithLock
-  processesWithRequest' = processesWithRequest + p
+  p not in processWithLock + firstRequest + secondRequest
+  no firstRequest implies (firstRequest' = p and no secondRequest')
+    else (no secondRequest and firstRequest' = firstRequest and secondRequest' = p)
   processWithLock' = processWithLock and stoppedProcess' = stoppedProcess
 }
-pred assignLock [p: Process] {
-  p in processesWithRequest and no processWithLock
-  processWithLock' = p and processesWithRequest' = processesWithRequest - p
+pred firstRequestGetsLock {
+  some firstRequest and processWithLock' = firstRequest
+  firstRequest' = secondRequest and no secondRequest'
   stoppedProcess' = stoppedProcess
 }
-pred Queue { start and always step }
+pred assignLock { no processWithLock and firstRequestGetsLock }
+pred Queue { initialState and always step }
 ```
 
-Here `step` is `requestLock`, `assignLock` or `releaseLock` for a process, or `noChange`.
+Here `step` is `requestLock` for a process, `assignLock`, `releaseLock` or `noChange`.
 
 ### A design that refines its specification
 
@@ -59,7 +62,7 @@ Here `step` is `requestLock`, `assignLock` or `releaseLock` for a process, or `n
 |---|---|
 | The detailed predicate | `Queue` |
 | The predicate that it refines | `Lock` |
-| The variables to hide | `processesWithRequest`, `stoppedProcess` |
+| The variables to hide | `firstRequest`, `secondRequest`, `stoppedProcess` |
 | Scope | `exactly 2 Process` |
 
 ```text
@@ -70,10 +73,10 @@ The step `requestLock` does not change `processWithLock`. `Lock` must allow such
 
 ### A design that does not refine its specification
 
-In `QueueWithoutLockCheck`, the lock can also be assigned without the check that no process has it. The check against `Lock` gives a counterexample:
+In `QueueWithPreemption`, the first request can also get the lock while another process has it. The check against `Lock` gives a counterexample:
 
 ```text
-Lock does not follow from QueueWithoutLockCheck. No trace of Lock starts with these states of a trace of QueueWithoutLockCheck:
+Lock does not follow from QueueWithPreemption. No trace of Lock starts with these states of a trace of QueueWithPreemption:
 Static
   Process = {Process$0, Process$1}
 State 0
@@ -81,14 +84,14 @@ State 0
 State 1
   processWithLock = {}
 State 2
-  processWithLock = {Process$1}
+  processWithLock = {}
 State 3
   processWithLock = {Process$1}
 State 4
   processWithLock = {Process$0}
 ```
 
-In the step to state 4 the lock changes from one process to the other. The steps to the states 1 and 3 change only a hidden variable: they are requests.
+In the step to state 4 the lock changes from one process to the other. The steps to the states 1 and 2 change only hidden variables.
 
 ### Which variables to hide
 
@@ -100,10 +103,10 @@ This is necessary when the abstract predicate restricts a variable that the deta
 var lone sig assignedRoom in Room {}  // the room that is assigned at arrival
 var lone sig reservedRoom in Room {}  // the room that is reserved at booking
 
-pred roomSelectedAtArrival {
+pred RoomSelectedAtArrival {
   no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
 }
-pred roomSelectedAtBooking {
+pred RoomSelectedAtBooking {
   no assignedRoom and one reservedRoom
   always (reservedRoom' = reservedRoom
     and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
@@ -112,23 +115,24 @@ pred roomSelectedAtBooking {
 
 | Detailed predicate | Refines | Hidden | Answer |
 |---|---|---|---|
-| `roomSelectedAtArrival` | `roomSelectedAtBooking` | `reservedRoom` | Yes |
-| `roomSelectedAtBooking` | `roomSelectedAtArrival` | `reservedRoom` | Yes |
-| `roomSelectedAtArrival` | `roomSelectedAtBooking` | nothing | No: `reservedRoom` can be empty in state 0 |
+| `RoomSelectedAtArrival` | `RoomSelectedAtBooking` | `reservedRoom` | Yes |
+| `RoomSelectedAtBooking` | `RoomSelectedAtArrival` | `reservedRoom` | Yes |
+| `RoomSelectedAtArrival` | `RoomSelectedAtBooking` | nothing | No: `reservedRoom` can be empty in state 0 |
 
 With `reservedRoom` hidden, each predicate refines the other, so the values of `assignedRoom` do not show when the room is selected. You do not have to say which value of `reservedRoom` belongs to which state.
 
-A variable that the abstract predicate does not mention, such as `processesWithRequest` in `Lock`, may have any value. Hiding it does not change the answer, but the counterexample does not list it.
+A variable that the abstract predicate does not mention, such as `firstRequest` in `Lock`, may have any value. Hiding it does not change the answer, but the counterexample does not list it.
 
 ### Refinement with fairness and liveness
 
-A specification can also have liveness:
+A specification can also have liveness, which says what must happen later:
 
 ```alloy
-pred LockWithLiveness { Lock and always eventually no processWithLock }
+pred liveness { always eventually no processWithLock }
+pred LockWithLiveness { Lock and liveness }
 ```
 
-`Queue` does not refine it, because it has traces in which a process always keeps the lock:
+`Queue` does not refine `LockWithLiveness`, because it has traces in which a process always keeps the lock:
 
 ```text
 LockWithLiveness does not follow from Queue. This trace of Queue is no trace of LockWithLiveness:
@@ -143,16 +147,18 @@ State 2
 The trace repeats from state 2 on.
 ```
 
-The last line says that all later states are equal to state 2. The design needs a fairness predicate:
+The last line says that all later states are equal to state 2. The design needs fairness:
 
 ```alloy
-pred lockIsReleased {
-  (eventually always some processWithLock) implies always eventually some p: Process | releaseLock[p]
+pred weakFairness {
+  (eventually always some processWithLock - stoppedProcess) implies always eventually releaseLock
 }
-pred FairQueue { Queue and lockIsReleased }
+pred FairQueue { Queue and weakFairness }
 ```
 
-`FairQueue` refines `LockWithLiveness`. The section about machine closure checks `lockIsReleased` itself.
+This is weak fairness of the step `releaseLock`. When the step is always possible from some state on, it is taken again and again. The step is possible when a process has the lock and is not stopped.
+
+`FairQueue` refines `LockWithLiveness`.
 
 ## Check Reachability
 
@@ -167,9 +173,9 @@ pred lockIsFree { no processWithLock }
 | Predicate to reach | Traces to examine | Answer |
 |---|---|---|
 | `lockIsFree` | `Queue` | Yes |
-| `lockIsFree` | `QueueWithStop` | No |
+| `lockIsFree` | `QueueWithStoppedProcess` | No |
 
-In `QueueWithStop`, the process with the lock can stop. It has no steps after that, so the lock is not released:
+In `QueueWithStoppedProcess`, the process with the lock can stop. It has no steps after that, so the lock is not released:
 
 ```text
 lockIsFree cannot be reached from the last of these states of a trace:
@@ -177,25 +183,29 @@ Static
   Process = {Process$0, Process$1}
 State 0
   processWithLock = {}
-  processesWithRequest = {}
+  firstRequest = {}
+  secondRequest = {}
   stoppedProcess = {}
 State 1
   processWithLock = {}
-  processesWithRequest = {Process$1}
+  firstRequest = {Process$1}
+  secondRequest = {}
   stoppedProcess = {}
 State 2
   processWithLock = {Process$1}
-  processesWithRequest = {}
+  firstRequest = {}
+  secondRequest = {}
   stoppedProcess = {}
 State 3
   processWithLock = {Process$1}
-  processesWithRequest = {}
+  firstRequest = {}
+  secondRequest = {}
   stoppedProcess = {Process$1}
 ```
 
-`QueueWithStop` still refines `Lock`, because the lock never changes directly from one process to another.
+`QueueWithStoppedProcess` still refines `Lock`, because the lock never changes directly from one process to another.
 
-Reachability is also different from `eventually`:
+Reachability is also different from liveness:
 
 | Formula or check | Meaning | For `Queue` |
 |---|---|---|
@@ -208,27 +218,46 @@ A `run` command answers a third question: whether there is one trace in which it
 
 *Can every start of a trace still go on to a trace that satisfies the fairness predicate?*
 
-A fairness predicate is about the infinite traces: it says which steps must be taken again and again. It must not exclude a step that the design allows. When it does, checks of the design with this predicate leave out some of its states, and a mistake in those states is not found.
+A fairness predicate says which steps must be taken again and again. It must not exclude a step that the design allows. When it does, checks of the design with this predicate leave out some of its states, and a mistake in those states is not found.
 
 | Fairness predicate | Traces to examine | Answer |
 |---|---|---|
-| `lockIsReleased` | `Queue` | Machine-closed |
-| `lockIsReleased` | `QueueWithStop` | Not machine-closed |
+| `weakFairness` | `Queue` | Machine-closed |
+| `weakFairness` | `QueueWithStoppedProcess` | Machine-closed |
+| `liveness` | `Queue` | Machine-closed |
+| `liveness` | `QueueWithStoppedProcess` | Not machine-closed |
 
-In `Queue`, `releaseLock` is possible in each state in which a process has the lock. So every start of a trace can go on to a trace that satisfies `lockIsReleased`.
-
-For `QueueWithStop`, the check gives the same states as the check of reachability above, after this first line:
+It is tempting to add `liveness` to the design as an assumption, because the design then has the liveness of the specification. For `QueueWithStoppedProcess` the check shows what is wrong with that:
 
 ```text
-lockIsReleased is not machine-closed. A trace that starts with these states cannot satisfy it:
+liveness is not machine-closed. A trace that starts with these states cannot satisfy it:
+Static
+  Process = {Process$0, Process$1}
+State 0
+  processWithLock = {}
+  firstRequest = {}
+  secondRequest = {}
+  stoppedProcess = {}
+State 1
+  processWithLock = {}
+  firstRequest = {Process$1}
+  secondRequest = {}
+  stoppedProcess = {}
+State 2
+  processWithLock = {Process$1}
+  firstRequest = {}
+  secondRequest = {}
+  stoppedProcess = {}
+State 3
+  processWithLock = {Process$1}
+  firstRequest = {}
+  secondRequest = {}
+  stoppedProcess = {Process$1}
 ```
 
-After `stopProcess`, the lock cannot be released. The predicate `QueueWithStop and lockIsReleased` therefore has no trace with the step `stopProcess`.
+After `stopProcess`, the lock cannot become free. The predicate `QueueWithStoppedProcess and liveness` therefore has no trace with the step `stopProcess`.
 
-There are two ways to repair this:
-
-- Change the design, for example with a step that releases the lock of a stopped process.
-- Make the fairness predicate weaker. With `some processWithLock - stoppedProcess` in the place of `some processWithLock`, the predicate is machine-closed for `QueueWithStop`.
+`weakFairness` does not have this problem. After `stopProcess`, the step `releaseLock` is impossible, so weak fairness does not require it. This is why a design gets weak fairness of its steps, and the liveness of the specification is what you check.
 
 Do this check for each fairness predicate that you use in a refinement.
 
@@ -238,57 +267,57 @@ Do this check for each fairness predicate that you use in a refinement.
 
 In Alloy, two atoms of a normal sig can have the same fields, and an atom with the fields that you need may not exist. This matters when an atom stands for a set, a message or a pair:
 
-- Two atoms with the same members are different atoms.
-- A step that needs an atom with certain members is impossible in an instance without that atom.
+- Two atoms with the same fields are different atoms.
+- A step that needs an atom with certain fields is impossible in an instance without that atom.
 
-With a value sig there is exactly one atom for each value. In the model [copies.als](../examples/copies.als) a file is copied to servers, and the set of the servers with a copy is recorded:
+With a value sig there is exactly one atom for each value. In the model [snapshots.als](../examples/snapshots.als), files are added and snapshots of the current files are saved:
 
 ```alloy
-sig Server {}
-value sig ServerSet { members: set Server }
+sig File {}
+value sig Snapshot { files: set File }
 
-var sig serversWithCopy in Server {}
-var sig recordedSets in ServerSet {}
+var sig currentFiles in File {}
+var sig savedSnapshots in Snapshot {}
 
-pred recordServers {
-  recordedSets' = recordedSets + ServerSet[serversWithCopy]
-  serversWithCopy' = serversWithCopy
+pred saveSnapshot {
+  savedSnapshots' = savedSnapshots + Snapshot[currentFiles]
+  currentFiles' = currentFiles
 }
 ```
 
-`ServerSet[serversWithCopy]` is the server set whose members are `serversWithCopy`. With a normal sig you would write `some s: ServerSet | s.members = serversWithCopy and recordedSets' = recordedSets + s`, and a fact that says that all server sets exist.
+`Snapshot[currentFiles]` is the snapshot whose files are `currentFiles`. With a normal sig you would write `some s: Snapshot | s.files = currentFiles and savedSnapshots' = savedSnapshots + s`, and a fact that says that all snapshots exist.
 
-| Command, for `exactly 3 Server` | Result |
+| Command, for `exactly 3 File` | Result |
 |---|---|
-| `run { eventually setOfAllServersIsRecorded }` | An instance |
-| `check { all disj a, b: ServerSet \| a.members != b.members }` | No counterexample |
-| `check { always recordedSets.members in serversWithCopy }` | No counterexample |
-| `check { always lone recordedSets }` | A counterexample, with two recorded sets |
+| `run { eventually allFilesAreSaved }` | An instance |
+| `check { all disj a, b: Snapshot \| a.files != b.files }` | No counterexample |
+| `check { always savedSnapshots.files in currentFiles }` | No counterexample |
+| `check { always lone savedSnapshots }` | A counterexample, with two saved snapshots |
 
 ### More than one field
 
 Give one argument for each field, in their order:
 
 ```alloy
-value sig Copy { source: one Server, target: lone Server }
+value sig Link { source: one File, target: lone File }
 ```
 
-`Copy[a, b]` is the value with source `a` and target `b`, and `Copy[a, none]` has no target. With 2 servers there are 2 × 3 = 6 values.
+`Link[a, b]` is the link from `a` to `b`, and `Link[a, none]` is a link without a target. With 2 files there are 2 × 3 = 6 links.
 
 ### The scope
 
-Three servers have 2 × 2 × 2 = 8 server sets. Without a scope for `ServerSet`, there are 8 atoms. This happens when it takes at most 64 atoms, which is up to 6 servers here.
+Three files have 2 × 2 × 2 = 8 snapshots. Without a scope for `Snapshot`, there are 8 atoms. This happens when it takes at most 64 atoms, which is up to 6 files here.
 
 A smaller scope leaves out values. A formula that uses a missing value is false, so a step can be impossible and a counterexample can be missing. The last command of the model shows this:
 
 ```alloy
-check AtMostOneSetInSmallScope { always lone recordedSets } for exactly 3 Server, 1 ServerSet
+check AtMostOneSnapshotInSmallScope { always lone savedSnapshots } for exactly 3 File, 1 Snapshot
 ```
 
-Alloy finds no counterexample, although it finds one for the same check with all server sets. It gives this warning:
+Alloy finds no counterexample, although it finds one for the same check with all snapshots. It gives this warning:
 
 ```text
-ServerSet can have 8 values in this scope, but its scope is 1.
+Snapshot can have 8 values in this scope, but its scope is 1.
 A formula that uses a value that is not there is false, so that steps and counterexamples can be missing.
 ```
 
@@ -296,8 +325,8 @@ A formula that uses a value that is not there is false, so that steps and counte
 
 - The fields can have sets, relations and other value sigs, but not a sig that changes.
 - A value sig cannot be `var`, `one` or `abstract`, cannot extend another sig, and cannot have a fact of its own.
-- A fact that forbids some values leaves no instances when there is room for all of them. Use `some Server` as the type of a field when a set must not be empty.
-- Use an exact scope for the sigs in the fields, such as `for exactly 6 Server`. That is much faster with many values.
+- A fact that forbids some values leaves no instances when there is room for all of them. Use `some File` as the type of a field when a set must not be empty.
+- Use an exact scope for the sigs in the fields, such as `for exactly 6 File`. That is much faster with many values.
 - Java Alloy cannot open a model with a value sig.
 
 You can use value sigs in the three checks of this page too.

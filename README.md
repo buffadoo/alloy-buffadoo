@@ -14,7 +14,7 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 |---|---|---|
 | *Check Refinement* | Is every trace of one predicate also a trace of another, when the variables that you hide are left out? | Every trace of the design of the lock is a trace of its specification. |
 | *Check Reachability* | Can a predicate still become true from every state of every trace? | The lock can become free from every state, but not in a design in which the process with the lock can stop. |
-| *Check Machine Closure* | Can every start of a trace still go on to a trace that satisfies a fairness predicate? | The fairness predicate that the lock is always released later is machine-closed, but not in a design in which the process with the lock can stop. |
+| *Check Machine Closure* | Can every start of a trace still go on to a trace that satisfies a fairness predicate? | Weak fairness of the step that releases the lock is machine-closed, also when the process with the lock can stop. |
 
 **[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs.
 
@@ -23,18 +23,18 @@ The card shows the answer, and the states of a counterexample when there is one.
 **Use values in a model.** A sig that you declare with `value` has one atom for each value of its fields:
 
 ```alloy
-value sig ServerSet { members: set Server }
-var sig recordedSets in ServerSet {}
-pred recordServers { recordedSets' = recordedSets + ServerSet[serversWithCopy] and serversWithCopy' = serversWithCopy }
+value sig Snapshot { files: set File }
+var sig savedSnapshots in Snapshot {}
+pred saveSnapshot { savedSnapshots' = savedSnapshots + Snapshot[currentFiles] and currentFiles' = currentFiles }
 ```
 
-Two server sets with the same members are the same atom, and `ServerSet[serversWithCopy]` is the server set whose members are `serversWithCopy`. With more fields, give one argument for each field, in their order. The fields can have sets, relations and other value sigs, but not a sig that changes.
+Two snapshots with the same files are the same atom, and `Snapshot[currentFiles]` is the snapshot whose files are `currentFiles`. With more fields, give one argument for each field, in their order. The fields can have sets, relations and other value sigs, but not a sig that changes.
 
 Without a scope of its own, a value sig gets an atom for each value when that takes at most 64 atoms. With fewer atoms than values you get a warning, and a formula that uses a missing value is false, so steps and counterexamples can be missing.
 
 Every value must exist when there is room for all of them, so a fact that forbids some values leaves no instances.
 
-Give the sigs in the fields an exact scope, as in `for exactly 6 Server`, when you want many values: that is much faster. Java Alloy cannot open a model with a value sig. The [explanation](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md#value-sigs) has a complete example.
+Give the sigs in the fields an exact scope, as in `for exactly 6 File`, when you want many values: that is much faster. Java Alloy cannot open a model with a value sig. The [explanation](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md#value-sigs) has a complete example.
 
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace it lists the steps, names each step after the predicate that holds for it, and shows what the step changes. Comments such as `// step 1: The lamp is off.` and `// step 2: The user turns the lamp on.` give the first state and the steps a text. At the end you see which values were set and never changed again. The views *Table* and *Text* show what a step changed in yellow. The table has only the rows that the step changes, with the old values before it and the new ones after it; the button *Only what changed* shows all rows again. *Copy*, or Ctrl+C (Cmd+C on macOS) when no text is selected, copies the command and its result, all states of the instance and the graphs of the shown step. The graphs are images, text in the language of Mermaid, and image files of which the copy has the names. Use *Copy image* for a program that does not take images together with text. You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
 
