@@ -1,9 +1,5 @@
 # Changelog
 
-## 0.3.14
-
-- Check Refinement, Check Reachability and Check Machine Closure ask shorter questions, in the words of the page that explains them.
-
 ## 0.3.13
 
 - Check Refinement is faster, most of all when the coarse model does not use the hidden variables. A model of a hotel room with key cards had no answer after 70 seconds, and now has one after 1 second.
