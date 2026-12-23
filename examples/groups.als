@@ -1,7 +1,28 @@
-// A value sig with one atom for each set of guests. docs/checks.md explains this model.
+// Groups of guests check in at a hotel. docs/checks.md explains this model.
 
 sig Guest {}
 value sig Group { guests: some Guest }
+sig Room { var group: lone Group }  // the group that stays in the room
 
-run AllGroups { #Group = 7 } for exactly 3 Guest, 5 Int
-check GroupOfTwoGuestsExists { all disj a, b: Guest | one Group[a + b] } for exactly 3 Guest
+pred checkIn [g: Group, r: Room] {
+  no r.group and no g.guests & Room.group.guests
+  group' = group + r -> g
+}
+pred checkOut [r: Room] { some r.group and group' = group - r -> Group }
+pred nothing { group' = group }
+pred Hotel { no group and always (nothing or some r: Room | checkOut[r] or some g: Group | checkIn[g, r]) }
+
+// Two guests check in together, check out, and come back later.
+run SameGroupComesBack {
+  Hotel
+  some disj a, b: Guest, r: Room |
+    (checkIn[Group[a + b], r]; checkOut[r]; checkIn[Group[a + b], r]; always nothing)
+} for exactly 3 Guest, 2 Room
+
+check NoGuestInTwoRooms {
+  Hotel implies always all disj r, s: Room | no r.group.guests & s.group.guests
+} for exactly 3 Guest, 2 Room
+
+// There is one group for each set of guests.
+run AllGroups { #Group = 7 } for exactly 3 Guest, 1 Room, 5 Int
+check SameGuestsAreSameGroup { all g, h: Group | g.guests = h.guests implies g = h } for exactly 3 Guest, 1 Room

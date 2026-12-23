@@ -1,4 +1,4 @@
-// Guests book rooms of a hotel. docs/checks.md explains the value sig of this model.
+// Guests book rooms of a hotel. docs/details.md explains the value sig of this model.
 
 sig Guest, Room, Night {}
 value sig Reservation { guest: one Guest, room: one Room, night: one Night }

@@ -13,8 +13,8 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 | Command | What it checks |
 |---|---|
 | *Check Refinement* | Every trace of a detailed model is an instance of a trace of a coarse model. |
-| *Check Reachability* | A state can be reached from every other state. |
-| *Check Machine Closure* | A fairness assumption does not make a start of a trace impossible. |
+| *Check Reachability* | Something can always happen again, such as a room that becomes free. |
+| *Check Machine Closure* | An assumption does not leave out more traces than you want. |
 
 **Use a set or a tuple as an atom.** A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[a + b]` is the group of the guests `a` and `b`:
 

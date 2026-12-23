@@ -1,25 +1,34 @@
-// A hotel room is free, occupied or broken, and is never repaired. docs/checks.md explains this model.
+// A hotel room that guests can damage. docs/checks.md explains this model.
 
 abstract sig RoomState {}
-one sig Free, Occupied, Broken extends RoomState {}
+one sig Free, Occupied, Damaged extends RoomState {}
 one sig Room { var state: one RoomState }
 
-pred arrive { Room.state = Free and Room.state' = Occupied }
-pred leave { Room.state = Occupied and Room.state' = Free }
-pred break { Room.state = Occupied and Room.state' = Broken }
-pred noChange { state' = state }
-fact { Room.state = Free and always (arrive or leave or break or noChange) }
+// A guest checks in and checks out. A guest can also damage the room, and the staff repairs it.
+pred checkIn { Room.state = Free and Room.state' = Occupied }
+pred checkOut { Room.state = Occupied and Room.state' = Free }
+pred damageRoom { Room.state = Occupied and Room.state' = Damaged }
+pred repairRoom { Room.state = Damaged and Room.state' = Free }
+pred nothing { state' = state }
 
+pred HotelWithRepair { RoomIsFree and always (checkIn or checkOut or damageRoom or repairRoom or nothing) }
+pred HotelWithoutRepair { RoomIsFree and always (checkIn or checkOut or damageRoom or nothing) }
+
+// The predicate for the check of reachability.
 pred RoomIsFree { Room.state = Free }
-pred BrokenRoomIsRepaired { always (Room.state = Broken implies eventually Room.state = Free) }
 
-// Two ways to assume that a guest does not stay forever.
-pred RoomIsAlwaysFreeLater { always eventually Room.state = Free }
-pred LeavingIsFair { (eventually always Room.state = Occupied) implies always eventually leave }
+// Two assumptions for the check of machine closure.
+pred NoGuestStaysForever { always (Room.state = Occupied implies eventually Room.state != Occupied) }
+pred RoomIsAlwaysFreeAgain { always eventually RoomIsFree }
 
-// The condition under which the room can still become free, written by hand.
-check CanBecomeFree { always Room.state in Free + Occupied }
+// A guest checks in and damages the room, and the staff repairs it.
+run RoomIsRepaired { HotelWithRepair and (checkIn; damageRoom; repairRoom; always nothing) }
 
-check FreeLater { RoomIsAlwaysFreeLater }
-check RepairedWithFirstAssumption { RoomIsAlwaysFreeLater implies BrokenRoomIsRepaired }
-check RepairedWithSecondAssumption { LeavingIsFair implies BrokenRoomIsRepaired }
+// The same questions in regular Alloy, for traces of at most 10 states.
+// Both have a counterexample in which a guest never checks out.
+check FreeAgainWithRepair { HotelWithRepair implies RoomIsAlwaysFreeAgain }
+check FreeAgainWithoutRepair { HotelWithoutRepair implies RoomIsAlwaysFreeAgain }
+// A damaged room is never repaired, but with the second assumption there is no counterexample.
+pred DamagedRoomIsRepaired { always (Room.state = Damaged implies eventually RoomIsFree) }
+check RepairedWithFirstAssumption { HotelWithoutRepair and NoGuestStaysForever implies DamagedRoomIsRepaired }
+check RepairedWithSecondAssumption { HotelWithoutRepair and RoomIsAlwaysFreeAgain implies DamagedRoomIsRepaired }

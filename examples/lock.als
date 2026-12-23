@@ -1,4 +1,4 @@
-// A lock that at most one process has. docs/details.md explains the checks of this model.
+// Processes take and release a lock, one process at a time. docs/details.md explains the checks of this model.
 
 sig Process {}
 one sig Lock { var process: lone Process }  // the process that took the lock, until it releases it
@@ -8,7 +8,7 @@ one sig Queue {
 }
 var lone sig stoppedProcess in Process {}
 
-// The specification: between two processes with the lock there is a state in which no process has it.
+// The coarse model: a process takes the lock and releases it before another process takes it.
 pred LockUse {
   no Lock.process
   always (no Lock.process or no Lock.process' or Lock.process' = Lock.process)
@@ -18,7 +18,7 @@ pred LockUse {
 pred liveness { always eventually no Lock.process }
 pred LockWithLiveness { LockUse and liveness }
 
-// The design: a queue with places for two requests.
+// The detailed model: processes request the lock, and wait in a queue with two places.
 pred initialState { no Lock.process and no Queue.firstRequest and no Queue.secondRequest and no stoppedProcess }
 pred requestLock [p: Process] {
   p not in Lock.process + Queue.firstRequest + Queue.secondRequest
@@ -42,11 +42,11 @@ pred step { noChange or assignLock or releaseLock or some p: Process | requestLo
 
 pred QueueUse { initialState and always step }
 
-// With preemption, the first request gets the lock while another process has it.
+// With preemption, the first process in the queue takes the lock before the other process releases it.
 pred preemptLock { some Lock.process and firstRequestGetsLock }
 pred QueueWithPreemption { initialState and always (step or preemptLock) }
 
-// The process with the lock can stop, and has no steps after that.
+// A process can stop before it releases the lock, and then never releases it.
 pred stopProcess {
   some Lock.process - stoppedProcess and stoppedProcess' = Lock.process
   Lock.process' = Lock.process and sameRequests

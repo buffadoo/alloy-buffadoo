@@ -1,4 +1,4 @@
-// A sig with one atom for each set of guests, without a value sig.
+// One group for each set of guests, without a value sig. docs/details.md explains this model.
 
 sig Guest {}
 sig Group { guests: some Guest }

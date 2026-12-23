@@ -31,43 +31,50 @@ The model is [roomKeys.als](../examples/roomKeys.als). [details.md](details.md#c
 
 ## Check Reachability
 
-With reachability it is possible to check that a state can be reached from every other state.
+With reachability it is possible to check that something can always happen again. In a hotel, for example, a room must always be able to become free again.
 
-In [room.als](../examples/room.als), a room is free, occupied or broken, and no step repairs a broken room. The check of `RoomIsFree` gives this counterexample:
+We start with a model in which a guest checks in and checks out. The guest can also damage the room, and then the staff repairs it. *Check Reachability* finds no counterexample: from every state of the hotel, there are steps after which the room is free.
 
-> Free → Occupied → Broken
+Now we leave out the repair. In the counterexample, a guest checks in and damages the room. After that, the room can never become free again.
 
-In regular Alloy, `check { always eventually Room.state = Free }` gives a different counterexample: a guest who never leaves the room. It does not show that a broken room stays broken.
+A guest who stays in the room for a long time is not a counterexample, because the guest can still check out.
+
+The model is [room.als](../examples/room.als). [details.md](details.md#check-reachability) describes how to run this check.
 
 ## Check Machine Closure
 
-With machine closure it is possible to check that a fairness assumption does not make a start of a trace impossible.
+In a model of a hotel, a guest can stay in the room forever. You often want to leave out such traces, and add an assumption for that. With machine closure it is possible to check that the assumption does not leave out more than you want.
 
-In [room.als](../examples/room.als), two predicates exclude a guest who never leaves the room:
+We take the hotel in which a damaged room is not repaired, and assume that no guest stays in the room forever. *Check Machine Closure* finds no counterexample: a guest can still check in, check out and damage the room.
 
-```alloy
-pred RoomIsAlwaysFreeLater { always eventually Room.state = Free }
-pred LeavingIsFair { (eventually always Room.state = Occupied) implies always eventually leave }
-```
+Now we assume instead that the room always becomes free again. This also leaves out the guest who stays forever. But in the counterexample, a guest checks in and damages the room. The room does not become free after that, so the assumption leaves out every trace with a damaged room. If you use this assumption in a `check`, you do not find the problems with damaged rooms.
 
-`LeavingIsFair` is machine-closed. `RoomIsAlwaysFreeLater` is not, because it also excludes every trace in which the room breaks:
-
-> Free → Occupied → Broken
-
-In regular Alloy, you do not see this. `check { RoomIsAlwaysFreeLater implies BrokenRoomIsRepaired }` gives no counterexample, although no step repairs the room.
+The model is [room.als](../examples/room.als). [details.md](details.md#check-machine-closure) describes how to run this check.
 
 ## Value sigs
 
-A value sig has exactly one atom for each value of its fields.
+With a value sig it is possible to use a set as an atom. There is exactly one atom for each set.
 
-In [groups.als](../examples/groups.als), there is one group for each set of guests, and `Group[a + b]` is the group of the guests `a` and `b`:
+Let's take groups of guests as an example. The guests of a group check in together, and the group is the set of its guests:
 
 ```alloy
 value sig Group { guests: some Guest }
 ```
 
-In regular Alloy, you write three facts and calculate the scope, as in [groupsInRegularAlloy.als](../examples/groupsInRegularAlloy.als). When no field has a set, a relation such as `booked: Guest -> Room -> Night` is usually enough.
+`Group[a + b]` is the group of the guests `a` and `b`. They check in, check out, and come back later:
+
+```alloy
+checkIn[Group[a + b], r]; checkOut[r]; checkIn[Group[a + b], r]
+```
+
+It is the same group both times, because it has the same guests.
+
+With an ordinary sig, this is not so. There can be two groups with the same guests, or no group at all for the guests `a` and `b`.
+
+A value sig can also have more than one field. There is then one atom for each combination of values.
+
+The model is [groups.als](../examples/groups.als). [details.md](details.md#value-sigs) describes how to do this without a value sig.
 
 ## More
 
-[details.md](details.md) has the rules, an example with a lock and a queue, and what to do when a check gives no answer.
+[details.md](details.md) has the rules, more examples, and what to do when a check gives no answer.

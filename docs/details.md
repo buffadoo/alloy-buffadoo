@@ -27,9 +27,9 @@ In [lock.als](../examples/lock.als), processes request a lock. The hidden variab
 | Detailed | Coarse | Refines | Reason |
 |---|---|---|---|
 | `QueueUse` | `LockUse` | Yes | Only one process at a time gets the lock, and it is released before the next one gets it. |
+| `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
 | `QueueWithPreemption` | `LockUse` | No | The lock goes directly from one process to another. |
 | `QueueUse` | `LockWithLiveness` | No | A process can keep the lock forever. |
-| `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
 
 In [roomKeys.als](../examples/roomKeys.als), the coarse model is `RoomOccupancy`, and the detailed models are `LocksWithoutConnection` and `LocksWithConnection`. The hidden variables are `Guest.card`, `Card.room`, `Card.key`, `Lock.currentKey` and `Desk.issued`, and the scope is `2 but 1 Room, 3 Key`. In regular Alloy, `check { LocksWithoutConnection implies RoomOccupancy }` gives the same counterexample.
 
@@ -40,11 +40,15 @@ In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse
 - The predicate to reach is about one state, so it cannot have `'` or `after`.
 - The traces that you examine cannot have liveness or fairness.
 
+In [room.als](../examples/room.als), the predicate to reach is `RoomIsFree`. Examine the traces of `HotelWithRepair` or of `HotelWithoutRepair`. In regular Alloy, `check { HotelWithRepair implies always eventually RoomIsFree }` has a counterexample in which a guest never checks out.
+
 ## Check Machine Closure
 
 - The traces that you examine cannot have liveness or fairness. The assumption can.
 - Weak fairness of a step is machine-closed when its condition is true only in states in which the step is possible. You write this condition yourself.
 - For an assumption `always eventually P`, the answer is the same as that of *Check Reachability* for `P`.
+
+In [room.als](../examples/room.als), the assumptions are `NoGuestStaysForever` and `RoomIsAlwaysFreeAgain`. Examine the traces of `HotelWithoutRepair`. In regular Alloy, `check { HotelWithoutRepair and RoomIsAlwaysFreeAgain implies DamagedRoomIsRepaired }` finds no counterexample, although a damaged room is never repaired.
 
 ## Value sigs
 
@@ -63,6 +67,11 @@ In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse
 **Facts**
 
 - A fact that forbids some values leaves no instances when the scope has room for all values. To exclude the empty set, write `some Guest` as the type of the field.
+
+**Without a value sig**
+
+- In regular Alloy, you write three facts and calculate the scope, as in [groupsInRegularAlloy.als](../examples/groupsInRegularAlloy.als).
+- When no field has a set, a relation such as `booked: Guest -> Room -> Night` is usually enough.
 
 ## When there is no answer
 
