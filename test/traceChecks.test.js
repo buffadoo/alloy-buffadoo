@@ -6,23 +6,30 @@ const { resultOf } = require("../out/test/traceChecks/traceCheckResult.js");
 const { TraceCheckProgram } = require("../out/test/traceChecks/traceCheckProgram.js");
 const { RunHistory } = require("../out/test/runs/runHistory.js");
 
-const kinds = { sig: 5, field: 8, one: 19, pred: 17, fun: 12 };
+const kinds = { sig: 5, pred: 17, fun: 12 };
 
 test("the names are those that a trace check can use", () => {
     const text = `one sig Room {}
-var one sig lamp, spare in Room {}
-one var sig door in Room {}
-sig Book { var place, owner: Room, title: Room, var reader: lone Room }
+sig Book { var place: Room }
 pred open { some Book }
 pred lend[b: Book] { some b.place }
 pred give (b: Book) { some b.place }
 fun first: Room { Room }`;
-    const at = (kind, name, containerName) => ({ name, kind: kinds[kind], containerName, offset: text.search(new RegExp(`\\b${name}\\b`)) });
-    const names = new ModelNames(text, [at("one", "Room"), at("one", "lamp"), at("one", "spare"), at("one", "door"), at("sig", "Book"),
-        ...["place", "owner", "title", "reader"].map(name => at("field", name, "Book")),
-        at("pred", "open"), at("pred", "lend"), at("pred", "give"), at("fun", "first"), { name: "$$Default", kind: kinds.pred, offset: 0 }]);
+    const at = (kind, name) => ({ name, kind: kinds[kind], offset: text.search(new RegExp(`\\b${name}\\b`)) });
+    const names = new ModelNames(text, [at("sig", "Room"), at("sig", "Book"),
+        at("pred", "open"), at("pred", "lend"), at("pred", "give"), at("fun", "first"), { name: "$$Default", kind: kinds.pred, offset: 0 }],
+        ["Book.place"]);
     assert.deepStrictEqual(names.predicates, ["open"]);
-    assert.deepStrictEqual(names.variables, ["lamp", "spare", "door", "Book.place", "Book.owner", "Book.reader"]);
+    assert.deepStrictEqual(names.variables, ["Book.place"]);
+});
+
+test("the program lists the variables of the model and of the files that it opens", async () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "alloy-test-")), script = path.join(folder, "alloy");
+    fs.writeFileSync(script, `#!/bin/sh\n[ "$1 $2" = "variables library.als" ] && printf 'lamp\\nbooks/Book.place\\n'\n`, { mode: 0o755 });
+    const program = new TraceCheckProgram(script, "/tools");
+    assert.deepStrictEqual(await program.listVariables("library.als"), ["lamp", "books/Book.place"]);
+    await assert.rejects(program.listVariables("modelWithError.als"));
+    fs.rmSync(folder, { recursive: true });
 });
 
 test("the choices become the parameters of the program", () => {

@@ -34,6 +34,7 @@ export class AlloySession {
         this.commands = new ModelCommands(this.server, this.history, () => this.stopRun());
         this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context), context.asAbsolutePath('bin/mcrl2'));
         this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, context.workspaceState,
+            modelFile => this.traceCheckProgram.listVariables(modelFile),
             (check, modelFile) => this.checkTraces(check, modelFile));
         this.parseTree = new ParseTreeView(this.server.client);
         this.visualizer = new VisualizerPanel(this.server,

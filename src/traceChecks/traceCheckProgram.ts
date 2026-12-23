@@ -1,7 +1,8 @@
-import { ChildProcess, spawn } from 'child_process';
+import { ChildProcess, execFile, spawn } from 'child_process';
 import { mkdtemp, rm } from 'fs/promises';
 import { tmpdir } from 'os';
 import * as path from 'path';
+import { promisify } from 'util';
 import { TraceCheck } from './traceCheck';
 import { ProgramEnd } from './traceCheckResult';
 
@@ -14,6 +15,12 @@ export class TraceCheckProgram {
 
     get isRunning(): boolean {
         return this.process !== undefined;
+    }
+
+    /** The variable sigs and fields of the model and of the files that it opens. Rejects when the model has an error. */
+    async listVariables(modelFile: string): Promise<string[]> {
+        const { stdout } = await promisify(execFile)(this.program, ['variables', modelFile]);
+        return stdout.split('\n').filter(name => name !== '');
     }
 
     async run({ parameters }: TraceCheck, modelFile: string): Promise<ProgramEnd> {

@@ -83,7 +83,14 @@ export class ModelCommands {
         }
     }
 
-    /** Saves the models, because Alloy reads them from their files, and runs one thing at a time. */
+    /** Alloy reads the models from their files. */
+    async saveModels(): Promise<void> {
+        for (const document of vscode.workspace.textDocuments)
+            if (document.isDirty && isModelFile(document))
+                await document.save();
+    }
+
+    /** Saves the models, and runs one thing at a time. */
     async run(start: () => Promise<void>): Promise<void> {
         if (this.history.isRunning) {
             const answer = await vscode.window.showInformationMessage('Alloy is still running a command.', 'Stop It');
@@ -91,9 +98,7 @@ export class ModelCommands {
                 await this.stop();
             return;
         }
-        for (const document of vscode.workspace.textDocuments)
-            if (document.isDirty && isModelFile(document))
-                await document.save();
+        await this.saveModels();
         try {
             await start();
         } catch {

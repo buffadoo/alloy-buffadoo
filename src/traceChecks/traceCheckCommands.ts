@@ -14,6 +14,7 @@ export class TraceCheckCommands {
         private readonly server: LanguageServer,
         private readonly models: ModelCommands,
         private readonly choices: vscode.Memento,
+        private readonly listVariables: (modelFile: string) => Promise<string[]>,
         private readonly runCheck: (check: TraceCheck, modelFile: string) => Promise<void>
     ) { }
 
@@ -45,9 +46,12 @@ export class TraceCheckCommands {
         });
     }
 
-    private async namesOf(document: vscode.TextDocument): Promise<ModelNames> {
+    /** Returns no names when the model has an error. */
+    private async namesOf(document: vscode.TextDocument): Promise<ModelNames | undefined> {
+        await this.models.saveModels();
+        const variables = await this.listVariables(document.fileName).catch(() => undefined);
         const symbols = await this.server.symbolsOf(document.uri);
-        return new ModelNames(document.getText(), symbols.map(({ name, kind, containerName, location: { range: { start } } }) =>
-            ({ name, kind, containerName, offset: document.offsetAt(new vscode.Position(start.line, start.character)) })));
+        return variables && new ModelNames(document.getText(), symbols.map(({ name, kind, location: { range: { start } } }) =>
+            ({ name, kind, offset: document.offsetAt(new vscode.Position(start.line, start.character)) })), variables);
     }
 }

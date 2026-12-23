@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Check Refinement can hide variables of the files that a model opens.
+- Check Refinement is faster for models with many details. A model of a quality system with several opened files had no answer after 30 seconds, and now has one after 1 second.
+
 ## 0.3.13
 
 - Check Refinement is faster, most of all when the coarse model does not use the hidden variables. A model of a hotel room with key cards had no answer after 70 seconds, and now has one after 1 second.

@@ -159,15 +159,15 @@ async function scenario() {
         return card;
     };
     // The lists have the predicates in the order of the server.
-    const placeInLamp = async () => {
-        const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "lamp.als"));
-        await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
-        const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", lamp);
+    const placeIn = async fileName => {
+        const model = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, fileName));
+        await vscode.window.showTextDocument(model, vscode.ViewColumn.One);
+        const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", model);
         const names = symbols.filter(({ kind }) => kind === vscode.SymbolKind.Boolean).map(({ name }) => name).filter(name => name !== "$$Default");
         return (name, without) => names.filter(other => other !== without).indexOf(name);
     };
     await step("check a refinement and a reachability", async () => {
-        const place = await placeInLamp();
+        const place = await placeIn("lamp.als");
         await choose("checkRefinement", [place("colourChangesInEachStep"), place("colourSelectedAtStart", "colourChangesInEachStep"), 0, 1]);
         const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart state by state", "doesNotHold");
         assert.match(failed.states, /State 0\n  shown = \{Off/);
@@ -181,7 +181,7 @@ async function scenario() {
         assert.match(late.states, /State 1/);
     });
     await step("check a machine closure", async () => {
-        const place = await placeInLamp();
+        const place = await placeIn("lamp.als");
         await choose("checkClosure", [place("eventuallyRed"), 0]);
         await checked(11, "eventuallyRed is machine-closed", "holds");
         await choose("checkClosure", [0, 1 + place("colourSelectedInStep", "eventuallyRed")]);
@@ -244,11 +244,16 @@ async function scenario() {
         assert.deepStrictEqual(history.runs[0].commands.map(({ title, outcome }) => [title, outcome]),
             [["Run { some Key } for 2", "instance"]]);
     });
+    await step("hide a variable of an opened file", async () => {
+        const place = await placeIn("library.als");
+        await choose("checkRefinement", [place("oneBookIsLent"), place("lentBookHasBorrower", "oneBookIsLent")], 2, 0);
+        await checked(17, "oneBookIsLent refines lentBookHasBorrower hiding books/Book.borrower", "holds");
+    });
 }
 
 exports.run = async () => {
     const limit = new Promise((_, reject) => setTimeout(() => reject(new Error("The scenario takes too long.")),
-        50000 + Number(process.env.ALLOY_TEST_WAIT || 0)));
+        60000 + Number(process.env.ALLOY_TEST_WAIT || 0)));
     try {
         await Promise.race([scenario(), limit]);
         report("passed");
