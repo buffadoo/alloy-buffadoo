@@ -13,9 +13,7 @@ In [roomKeys.als](../examples/roomKeys.als), the coarse model `RoomAccess` has g
 | `LocksWithoutConnection` | from the card of the next guest who enters | No |
 | `LocksWithConnection` | from the desk, when a guest checks in | Yes |
 
-Hide `Guest.card`, `Lock.key` and `Desk.issued`, because `RoomAccess` does not use them. The scope is `exactly 1 Room, exactly 1 Lock, exactly 2 Guest, exactly 3 Key`.
-
-Without the cards, keys and locks, each step of `LocksWithConnection` is a step of `RoomAccess`:
+The keys on the cards, in the locks and at the desk are details that `RoomAccess` does not have. They are the hidden variables, which you select when you start the check. Without them, each step of `LocksWithConnection` is a step of `RoomAccess`:
 
 | Step of `LocksWithConnection` | Step of `RoomAccess` |
 |---|---|
@@ -26,7 +24,7 @@ Without the cards, keys and locks, each step of `LocksWithConnection` is a step 
 
 This is not so for `LocksWithoutConnection`. In its counterexample, a guest checks in and checks out without entering the room. The lock therefore does not have the key of this guest yet, and accepts it as the next key. When the room is assigned to another guest, the first guest can still enter it. The picture shows the counterexample of the regular `check` in the visualizer:
 
-![The trace of four steps, after which the room is assigned to Guest0 and Guest1 is inside](images/roomKeys.png)
+![The trace of four steps, after which the room is assigned to Guest1 and Guest2 is inside](images/roomKeys.png)
 
 In regular Alloy, you can write this as `check { LocksWithoutConnection implies RoomAccess }`. That is enough here, because `RoomAccess` has no variables of its own.
 

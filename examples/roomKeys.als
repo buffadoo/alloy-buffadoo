@@ -86,6 +86,6 @@ pred LocksWithConnection {
 }
 
 // The same questions in regular Alloy, for traces of at most 10 states.
-run Enter { LocksWithoutConnection and eventually some inside } for exactly 1 Room, exactly 1 Lock, exactly 2 Guest, exactly 3 Key
-check WithoutConnectionImpliesRoomAccess { LocksWithoutConnection implies RoomAccess } for exactly 1 Room, exactly 1 Lock, exactly 2 Guest, exactly 3 Key
-check WithConnectionImpliesRoomAccess { LocksWithConnection implies RoomAccess } for exactly 1 Room, exactly 1 Lock, exactly 2 Guest, exactly 3 Key
+run Enter { LocksWithoutConnection and eventually some inside } for 3 but 1 Room
+check WithoutConnectionImpliesRoomAccess { LocksWithoutConnection implies RoomAccess } for 3 but 1 Room
+check WithConnectionImpliesRoomAccess { LocksWithConnection implies RoomAccess } for 3 but 1 Room
