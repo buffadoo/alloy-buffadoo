@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.18
+
+- The steps of a trace are cards, as the results of the commands are.
+- The graph shows the values of a field such as `state: one RoomState` in the box of the atom, also when all fields of the model have values from such a fixed set. In the room example, the box now shows that the state changes from Damaged to Free.
+- When you go to a step and the model is not visible next to the visualizer, the extension opens it there and highlights the predicate of the step. This also works after *Move Results to New Window*. If you close the editor of the model, it stays closed until you double-click a step.
+
 ## 0.3.17
 
 - The editor highlights the predicate of the step that the visualizer shows. After each line of the predicate, it shows the values at that step: those of the parameters, and those of the fields and sigs that can change. The tooltip of a line shows all its values. When you change the text of the predicate, the highlight goes away.

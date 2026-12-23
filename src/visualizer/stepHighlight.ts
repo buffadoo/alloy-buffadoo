@@ -1,12 +1,9 @@
-import { existsSync, realpathSync } from 'fs';
+import { existsSync } from 'fs';
 import * as vscode from 'vscode';
+import { ModelPlace, isFileOf } from './modelPlace';
 import { StepSource, isUnchanged, notesOfLines } from './stepSource';
 import { VisualizerRequests } from './visualizerRequests';
 import { VisualizerView } from './visualizerView';
-
-function realPath(file: string): string {
-    return existsSync(file) ? realpathSync(file) : file;
-}
 
 /** Marks in the editor the predicates that name the shown step, with the values at the step after their lines. */
 export class StepHighlight {
@@ -22,7 +19,7 @@ export class StepHighlight {
     private shownStep = '';
     private requestCount = 0;
 
-    constructor(private readonly requests: VisualizerRequests) {
+    constructor(private readonly requests: VisualizerRequests, private readonly place: ModelPlace) {
         vscode.window.onDidChangeVisibleTextEditors(() => this.mark());
         vscode.workspace.onDidChangeTextDocument(() => {
             if (this.sources.length > 0)
@@ -53,8 +50,7 @@ export class StepHighlight {
             vscode.window.setStatusBarMessage('This step has no predicate in the model.', 5000);
             return;
         }
-        const present = this.editorsOf(source)[0], viewColumn = (present ?? this.modelEditor())?.viewColumn ?? vscode.ViewColumn.One;
-        const editor = await vscode.window.showTextDocument(present?.document.uri ?? vscode.Uri.file(source.file), { viewColumn });
+        const editor = await this.place.open(source.file);
         if (!isUnchanged(source, editor.document.getText())) {
             vscode.window.setStatusBarMessage('The predicate has changed after the command was run.', 5000);
             return;
@@ -72,27 +68,14 @@ export class StepHighlight {
     }
 
     private async reveal(source: StepSource): Promise<void> {
-        const editor = this.editorsOf(source)[0] ?? await this.openBesideModel(source.file);
+        const editor = await this.place.show(source.file) ?? this.editorsOf(source)[0];
         if (!editor || !isUnchanged(source, editor.document.getText()))
             return;
         editor.revealRange(this.rangeOf(source), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
     }
 
-    /** Opens the file, such as one that the model opens, in the place of a model that is visible. */
-    private async openBesideModel(file: string): Promise<vscode.TextEditor | undefined> {
-        const model = this.modelEditor();
-        if (!model || !existsSync(file))
-            return undefined;
-        return vscode.window.showTextDocument(vscode.Uri.file(file), { viewColumn: model.viewColumn, preserveFocus: true, preview: true });
-    }
-
-    private modelEditor(): vscode.TextEditor | undefined {
-        return vscode.window.visibleTextEditors.find(({ document }) => document.languageId === 'alloy');
-    }
-
     private editorsOf({ file }: StepSource): vscode.TextEditor[] {
-        return vscode.window.visibleTextEditors.filter(({ document }) =>
-            document.uri.scheme === 'file' && realPath(document.uri.fsPath) === realPath(file));
+        return vscode.window.visibleTextEditors.filter(({ document }) => isFileOf(document.uri, file));
     }
 
     private rangeOf({ firstLine, text }: StepSource): vscode.Range {

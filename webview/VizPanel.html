@@ -177,14 +177,15 @@
         .check-mark { display: inline-block; width: 18px; flex: none; }
         body.modern #states { width: 360px; font: 12px var(--ui); background: var(--side); border-color: var(--line); padding: 10px 0;
                               box-sizing: border-box; line-height: 1.5; }
-        body.modern #states .step { position: relative; margin: 0 8px; padding: 6px 10px 6px 40px; border-radius: 8px; cursor: default; }
+        body.modern #states .step { position: relative; margin: 0 10px; padding: 8px 10px 8px 40px; border: 1px solid transparent; border-radius: 6px; cursor: default; }
         body.modern #states .step.numbered:not(.shown):hover { background: var(--hover); }
-        body.modern #states .step.shown { background: var(--tint); }
-        body.modern #states .step + .step { margin-top: 2px; }
+        body.modern #states .step.numbered { background: var(--page); border-color: var(--line); }
+        body.modern #states .step.shown { background: var(--tint); border-color: var(--accent); }
+        body.modern #states .step + .step { margin-top: 8px; }
         body.modern #states .step .label { color: var(--muted); font-size: 12px; }
         body.modern #states .step.end .label { margin-right: 8px; }
         body.modern #states .step:not(.numbered) { padding-left: 14px; }
-        body.modern #states .step.numbered > .label { position: absolute; left: 10px; top: 6px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%;
+        body.modern #states .step.numbered > .label { position: absolute; left: 10px; top: 8px; width: 20px; height: 20px; line-height: 20px; border-radius: 50%;
                                            text-align: center; font-size: 11px; font-weight: 600; background: var(--hover); color: var(--text); }
         body.modern #states .step.numbered.shown > .label { background: var(--accent); color: var(--page); }
         body.modern #states .stepName { padding-bottom: 2px; overflow-wrap: anywhere; }

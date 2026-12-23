@@ -32,7 +32,7 @@ export class StateGraphs {
         }, "fold");
         const update = () => {
             const isOpen = this.openedLists.has(place);
-            button.textContent = isOpen ? "Hide values" : "All " + values.length + " values";
+            button.textContent = isOpen ? "Hide values" : (values.length === 1 ? "1 value" : "All " + values.length + " values");
             list.replaceChildren(...(isOpen ? this.tree.rowsOf(values, "all" + place, 0, false) : []));
             list.classList.toggle("on", isOpen);
         };

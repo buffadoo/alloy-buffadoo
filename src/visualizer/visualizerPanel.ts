@@ -9,6 +9,7 @@ import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
 import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
+import { ModelPlace } from './modelPlace';
 import { RunContent } from './runContent';
 import { ServerLayout } from './serverLayout';
 import { StepHighlight } from './stepHighlight';
@@ -40,6 +41,7 @@ export class VisualizerPanel {
     private idWithMode: number | undefined;
     private takesFocus = false;
     readonly stepHighlight: StepHighlight;
+    private readonly modelPlace = new ModelPlace();
     private readonly instanceQueue: InstanceQueue;
     private readonly instanceContent: InstanceContent;
     private readonly runContent: RunContent;
@@ -60,7 +62,7 @@ export class VisualizerPanel {
         });
         this.requests = new VisualizerRequests(client);
         this.instanceContent = new InstanceContent(this.requests);
-        this.stepHighlight = new StepHighlight(this.requests);
+        this.stepHighlight = new StepHighlight(this.requests, this.modelPlace);
         this.runContent = new RunContent(history, link => void server.openInstance({ link, actions: [] }));
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
@@ -119,6 +121,7 @@ export class VisualizerPanel {
         const panel = this.openPanel();
         panel.reveal(panel.viewColumn, false);
         await vscode.commands.executeCommand('workbench.action.moveEditorToNewWindow');
+        this.modelPlace.notePanelHasOwnWindow();
     }
 
     applyTheme(): void {
@@ -248,6 +251,7 @@ export class VisualizerPanel {
         panel.onDidDispose(() => this.forgetPanel());
         panel.webview.html = this.page.withTheme(Settings.modernTheme);
         this.panel = panel;
+        this.modelPlace.usePanel(panel);
         return panel;
     }
 

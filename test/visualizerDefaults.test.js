@@ -14,7 +14,7 @@ test("an opened instance gets the Magic Layout, unless the user changed the them
     const defaults = new VisualizerDefaults();
     defaults.expectInstance();
     assert.deepStrictEqual(defaults.actionBefore(view("a", { changesOnly: true })),
-        { id: 0, action: "magicLayout", withoutProjection: true });
+        { id: 0, action: "magicLayout", withoutProjection: true, withEnumerationValues: true });
     assert.strictEqual(defaults.actionBefore(view("a")), undefined);
     defaults.noteActionOfUser("themeClick");
     defaults.expectInstance();
@@ -32,7 +32,7 @@ test("a new instance starts at its first step, and an instance that is shown kee
 
 test("the server opens an instance with all the choices at once, and each projection choice once", () => {
     const defaults = new VisualizerDefaults(), layout = { action: "layout", on: false };
-    const magicLayout = { action: "magicLayout", withoutProjectionOfTrace: true };
+    const magicLayout = { action: "magicLayout", withoutProjectionOfTrace: true, withEnumerationValues: true };
     const choices = ["lightColors", "showSigs", "predicateChangesOnly", "changesOnly"].map(action => ({ action, on: true }));
     assert.deepStrictEqual(defaults.requestedInstance("XML: a", true), { link: "XML: a", state: 0, actions: [layout, ...choices, magicLayout] });
     assert.strictEqual(defaults.actionBefore(view("a", { changesOnly: false })), undefined);

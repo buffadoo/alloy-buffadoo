@@ -47,7 +47,7 @@ export class VisualizerDefaults {
         if (isShown)
             return { link, actions };
         if (!this.themeSetByUser && !this.shownThemeFile)
-            actions.push({ action: 'magicLayout', withoutProjectionOfTrace: true });
+            actions.push({ action: 'magicLayout', withoutProjectionOfTrace: true, withEnumerationValues: true });
         return { link, state: 0, actions };
     }
 
@@ -93,7 +93,7 @@ export class VisualizerDefaults {
      * changes, so the graphs of a trace have none until the user chooses one.
      */
     magicLayout(id: number): VisualizerAction {
-        return { id, action: 'magicLayout', withoutProjection: this.showsTrace };
+        return { id, action: 'magicLayout', withoutProjection: this.showsTrace, withEnumerationValues: true };
     }
 
     private isNewInstance(view: VisualizerView): boolean {

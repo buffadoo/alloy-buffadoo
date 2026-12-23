@@ -106,7 +106,11 @@ test("a stop ends the program and what it started, and removes its folder", asyn
     program.stop();
     assert.strictEqual((await end).exitCode, null);
     const [started, workFolder, tools] = fs.readFileSync(notes, "utf8").trim().split(" ");
-    assert.throws(() => process.kill(Number(started), 0));
+    // The system can list a stopped process for a moment. This one would run for 60 seconds.
+    const isListed = () => { try { return process.kill(Number(started), 0); } catch { return false; } };
+    for (let i = 0; i < 250 && isListed(); i++)
+        await new Promise(resolve => setTimeout(resolve, 20));
+    assert.strictEqual(isListed(), false);
     assert.strictEqual(fs.existsSync(workFolder), false);
     assert.strictEqual(tools, "/tools");
     assert.strictEqual(program.isRunning, false);

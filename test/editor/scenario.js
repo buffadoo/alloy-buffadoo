@@ -108,6 +108,23 @@ async function scenario() {
         assert.strictEqual(vscode.window.activeTextEditor.document.fileName, file.fsPath);
         assert.strictEqual(vscode.window.activeTextEditor.selection.active.line, source.firstLine - 1);
     });
+    const showStep = state => visualizer.actionsOfPage.get("vizAction")({ id: visualizer.shownId, action: "showState", state });
+    const columnsWithModel = () => vscode.window.visibleTextEditors
+        .filter(({ document }) => document.fileName === file.fsPath).map(({ viewColumn }) => viewColumn);
+    await step("leave the model closed until a double click on a step", async () => {
+        const { panel, stepHighlight, actionsOfPage } = visualizer;
+        await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
+        panel.reveal(panel.viewColumn, false);
+        await until(() => panel.active && columnsWithModel().length === 0, "closed model");
+        const before = stepHighlight.shownStep;
+        await showStep(1);
+        await until(() => stepHighlight.shownStep !== before, "other step");
+        await new Promise(resolve => setTimeout(resolve, 500));
+        assert.deepStrictEqual(columnsWithModel(), []);
+        await actionsOfPage.get("openStepSource")({ id: visualizer.shownId });
+        assert.strictEqual(columnsWithModel().length, 1);
+        assert.notStrictEqual(columnsWithModel()[0], panel.viewColumn);
+    });
     await step("draw the graphs for an export and for the theme of Java Alloy", async () => {
         const { actionsOfPage, results } = visualizer, link = results.shownLink;
         const [other] = history.instanceLinks.filter(name => name !== link);
@@ -147,6 +164,9 @@ async function scenario() {
         await until(() => visualizer.pageIsReady, "page in the new window");
         await command("openLatestInstance");
         await until(() => visualizer.results.shownFile, "instance in the new window");
+        const { panel } = visualizer;
+        await until(() => columnsWithModel().some(column => column > panel.viewColumn), "model next to the visualizer in the new window");
+        assert.ok(panel.visible);
         await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
     });
     // Takes the choice at the given place in each list, and the default scope in the last box. In the
