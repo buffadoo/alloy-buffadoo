@@ -58,6 +58,10 @@ export class VisualizerDefaults {
     actionBefore(view: VisualizerView): VisualizerAction | undefined {
         this.showsTrace = typeof view.projection.changesOnly === 'boolean';
         this.shownThemeFile = view.themeFile;
+        return this.projectionChoice(view) ?? this.firstStep(view) ?? this.neededMagicLayout(view);
+    }
+
+    private projectionChoice(view: VisualizerView): VisualizerAction | undefined {
         for (const [action, valueIn] of this.choicesToMake) {
             const value = valueIn(view.projection);
             if (typeof value !== 'boolean')
@@ -66,12 +70,18 @@ export class VisualizerDefaults {
             if (!value)
                 return { id: view.id, action, on: true };
         }
-        if (this.isNewInstance(view)) {
-            this.needsMagicLayout = !this.themeSetByUser && !view.themeFile;
-            // The server shows the step at which the user left the instance before.
-            if (view.variables && view.variables.before > 0)
-                return { id: view.id, action: 'showState', state: 0 };
-        }
+        return undefined;
+    }
+
+    /** The server shows the step at which the user left the instance before. */
+    private firstStep(view: VisualizerView): VisualizerAction | undefined {
+        if (!this.isNewInstance(view))
+            return undefined;
+        this.needsMagicLayout = !this.themeSetByUser && !view.themeFile;
+        return view.variables && view.variables.before > 0 ? { id: view.id, action: 'showState', state: 0 } : undefined;
+    }
+
+    private neededMagicLayout(view: VisualizerView): VisualizerAction | undefined {
         if (!this.needsMagicLayout)
             return undefined;
         this.needsMagicLayout = false;

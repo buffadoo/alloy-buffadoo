@@ -32,25 +32,29 @@ function scopesPerLine(grammar, text) {
     });
 }
 
+// The output of the lexer has a line such as "ID 3:14-18" for each token.
+function placesOf(tokens) {
+    return tokens.trim().split('\n').map(token => token.match(/^(?!EOF )(\w+) (\d+):(\d+)-/)).filter(match => match)
+        .map(([, kind, line, start]) => ({ kind, line: +line, start: +start }));
+}
+
+function expectedScopes(kind, text) {
+    // To the lexer the keyword of a value sig is a name.
+    if (/^value\s+(\w+\s+)*sig\s/.test(text)) return keyword;
+    return scopeOfKind[kind] || (/^[A-Za-z]/.test(text) ? keyword : /^(keyword\.operator|punctuation|source)\b/);
+}
+
 function differencesIn(file, tokens, grammar) {
-    const lines = scopesPerLine(grammar, fs.readFileSync(file, 'utf8'));
-    const differences = [];
-    let count = 0;
-    for (const token of tokens.trim().split('\n')) {
-        const [, kind, line, start] = token.match(/^(\w+) (\d+):(\d+)-/) || [];
-        if (!kind || kind === 'EOF') continue;
+    const lines = scopesPerLine(grammar, fs.readFileSync(file, 'utf8')), places = placesOf(tokens), differences = [];
+    for (const { kind, line, start } of places) {
         const { line: text, tokens: coloured } = lines[line - 1];
         // The minus of a negative number has the scope of an operator.
-        const column = kind === 'NUMBER' && text[start - 1] === '-' ? +start + 1 : +start;
-        const isWord = /[A-Za-z]/.test(text[column - 1]);
-        // To the lexer the keyword of a value sig is a name.
-        const isValueKeyword = /^value\s+(\w+\s+)*sig\s/.test(text.slice(column - 1));
-        const expected = isValueKeyword ? keyword : scopeOfKind[kind] || (isWord ? keyword : /^(keyword\.operator|punctuation|source)\b/);
+        const column = kind === 'NUMBER' && text[start - 1] === '-' ? start + 1 : start;
         const scope = coloured.find(t => column - 1 < t.endIndex)?.scopes.at(-1) ?? 'no such column';
-        ++count;
-        if (!expected.test(scope)) differences.push(`${file}:${line}:${column} ${kind} has ${scope}: ${text.trim()}`);
+        if (!expectedScopes(kind, text.slice(column - 1)).test(scope))
+            differences.push(`${file}:${line}:${column} ${kind} has ${scope}: ${text.trim()}`);
     }
-    return { count, differences };
+    return { count: places.length, differences };
 }
 
 (async () => {

@@ -46,7 +46,7 @@ export class TraceCheckCommands {
     }
 
     private async namesOf(document: vscode.TextDocument): Promise<ModelNames> {
-        const symbols = await this.server.symbolsOf(document.uri.toString());
+        const symbols = await this.server.symbolsOf(document.uri);
         return new ModelNames(document.getText(), symbols.map(({ name, kind, containerName, location: { range: { start } } }) =>
             ({ name, kind, containerName, offset: document.offsetAt(new vscode.Position(start.line, start.character)) })));
     }

@@ -21,20 +21,35 @@ function randomGraph(seed, count) {
 
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-test("cards do not overlap, and each arrow has a place for its label", () => {
-    for (let seed = 1; seed <= 60; seed++) {
-        const { sizes, edges } = randomGraph(seed, 2 + seed % 25), { places, routes, width, height } = layoutCards(sizes, edges, 1.2);
-        const all = [...places.values()];
-        assert.strictEqual(all.length, sizes.size);
-        for (const [i, a] of all.entries()) {
-            assert.ok(a.x >= -0.01 && a.y >= -0.01 && a.x + a.w <= width + 0.01 && a.y + a.h <= height + 0.01, "inside, seed " + seed);
-            for (const b of all.slice(i + 1))
-                assert.ok(!overlap(a, b), "overlap, seed " + seed);
-        }
-        for (const { key, labelSize: { w, h } } of edges) {
-            const route = routes.get(key), at = route.points[route.label];
-            for (const card of all)
-                assert.ok(!overlap(card, { x: at.x - w / 2 + 0.01, y: at.y - h / 2 + 0.01, w: w - 0.02, h: h - 0.02 }), "label, seed " + seed);
+const isInside = (card, width, height) =>
+    card.x >= -0.01 && card.y >= -0.01 && card.x + card.w <= width + 0.01 && card.y + card.h <= height + 0.01;
+
+function placeOfLabel({ points, label }, { w, h }) {
+    return { x: points[label].x - w / 2 + 0.01, y: points[label].y - h / 2 + 0.01, w: w - 0.02, h: h - 0.02 };
+}
+
+const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
+
+function layoutOf(seed) {
+    const graph = randomGraph(seed, 2 + seed % 25), layout = layoutCards(graph.sizes, graph.edges, 1.2);
+    return { ...graph, ...layout, cards: [...layout.places.values()] };
+}
+
+test("all cards are inside the drawing and do not overlap", () => {
+    for (const seed of seeds) {
+        const { sizes, cards, width, height } = layoutOf(seed);
+        assert.strictEqual(cards.length, sizes.size);
+        assert.ok(cards.every(card => isInside(card, width, height)), "inside, seed " + seed);
+        assert.ok(!cards.some((a, i) => cards.slice(i + 1).some(b => overlap(a, b))), "overlap, seed " + seed);
+    }
+});
+
+test("each arrow has a place for its label", () => {
+    for (const seed of seeds) {
+        const { edges, routes, cards } = layoutOf(seed);
+        for (const { key, labelSize } of edges) {
+            const label = placeOfLabel(routes.get(key), labelSize);
+            assert.ok(!cards.some(card => overlap(card, label)), "label, seed " + seed);
         }
     }
 });

@@ -35,6 +35,18 @@ const outcomes: [RegExp, Outcome][] = [
     [/Instance found/, 'instance']
 ];
 
+function setResult(command: CommandResult, { message, link }: OutputMessage): void {
+    command.activity = '';
+    const outcome = outcomes.find(([pattern]) => pattern.test(message));
+    if (outcome) {
+        command.outcome = outcome[1];
+        command.unexpected = message.includes('contrary to expectation');
+    } else if (command.outcome === 'running') {
+        command.outcome = 'done';
+    }
+    command.result.push({ text: message.replace(/\s+/g, ' '), link });
+}
+
 /** The runs of this session, made from the messages that the server sends while it runs commands. */
 export class RunHistory {
     static readonly instanceLinkStart = 'XML: ';
@@ -135,22 +147,15 @@ export class RunHistory {
     }
 
     private addResult(run: Run, output: OutputMessage): void {
-        if (this.inSummary && output.link)
+        if (this.inSummary) {
+            if (!output.link)
+                run.notes.push(output.message.trim());
             return;
-        const current = run.commands.at(-1);
-        if (!output.link && (this.inSummary || !current || /^There (were|are) /.test(output.message))) {
+        }
+        const isOfCommand = run.commands.length > 0 && !/^There (were|are) /.test(output.message);
+        if (output.link || isOfCommand)
+            setResult(run.commands.at(-1) ?? this.startCommand(run, { title: 'Metamodel' }), output);
+        else
             run.notes.push(output.message.trim());
-            return;
-        }
-        const command = current ?? this.startCommand(run, { title: 'Metamodel' });
-        command.activity = '';
-        const outcome = outcomes.find(([pattern]) => pattern.test(output.message));
-        if (outcome) {
-            command.outcome = outcome[1];
-            command.unexpected = output.message.includes('contrary to expectation');
-        } else if (command.outcome === 'running') {
-            command.outcome = 'done';
-        }
-        command.result.push({ text: output.message.replace(/\s+/g, ' '), link: output.link });
     }
 }

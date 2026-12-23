@@ -7,6 +7,10 @@ import { RunHistory } from './runHistory';
 
 const modelLanguages = ['alloy', 'markdown'];
 
+function isModelFile({ languageId, isUntitled }: vscode.TextDocument): boolean {
+    return modelLanguages.includes(languageId) && !isUntitled;
+}
+
 /** The commands of the command palette that run the commands of the model in the editor. */
 export class ModelCommands {
     constructor(private readonly server: LanguageServer, private readonly history: RunHistory,
@@ -20,9 +24,9 @@ export class ModelCommands {
                 this.runTarget(allCommandsOf(document.uri.toString()))),
             'alloyBuffadoo.chooseCommandToRun': () => this.chooseAndRun(),
             'alloyBuffadoo.runLatestCommandAgain': () => this.withModel(({ document }) =>
-                this.runCommands(document.uri.toString(), () => this.server.runLatest(document.uri.toString()))),
+                this.runCommands(document.uri, () => this.server.runLatest(document.uri))),
             'alloyBuffadoo.showMetamodel': () => this.withModel(({ document }) =>
-                this.run(() => this.server.showMetamodel(document.uri.toString()))),
+                this.run(() => this.server.showMetamodel(document.uri))),
             'alloyBuffadoo.stopRun': () => this.stop()
         };
         return Object.entries(actions).map(([name, action]) => vscode.commands.registerCommand(name, action, this));
@@ -30,7 +34,7 @@ export class ModelCommands {
 
     async withModel(action: (editor: vscode.TextEditor) => Promise<void>): Promise<void> {
         const editor = vscode.window.activeTextEditor;
-        if (editor && modelLanguages.includes(editor.document.languageId) && !editor.document.isUntitled)
+        if (editor && isModelFile(editor.document))
             await action(editor);
         else
             void vscode.window.showInformationMessage('Open a saved Alloy model first.');
@@ -38,7 +42,7 @@ export class ModelCommands {
 
     private runAtCursor(): Promise<void> {
         return this.withModel(async ({ document, selection }) => {
-            const target = await this.server.commandAt(document.uri.toString(), selection.active);
+            const target = await this.server.commandAt(document.uri, selection.active);
             if (target)
                 await this.runTarget(target);
             else
@@ -48,7 +52,7 @@ export class ModelCommands {
 
     private chooseAndRun(): Promise<void> {
         return this.withModel(async ({ document }) => {
-            const commands = await this.server.commandsOf(document.uri.toString());
+            const commands = await this.server.commandsOf(document.uri);
             const choice = await vscode.window.showQuickPick(
                 commands.map(({ title, target }) => ({ label: title, description: `line ${target[2] + 1}`, target })),
                 { title: 'Alloy commands', placeHolder: 'Run which command?' });
@@ -58,10 +62,10 @@ export class ModelCommands {
     }
 
     private runTarget(target: RunTarget): Promise<void> {
-        return this.runCommands(target[0], () => this.server.run(target));
+        return this.runCommands(vscode.Uri.parse(target[0]), () => this.server.run(target));
     }
 
-    private runCommands(uri: string, start: () => Promise<void>): Promise<void> {
+    private runCommands(uri: vscode.Uri, start: () => Promise<void>): Promise<void> {
         return this.run(async () => {
             this.history.titles = await this.titlesOf(uri);
             await start();
@@ -69,9 +73,9 @@ export class ModelCommands {
     }
 
     /** Commands get the titles of Alloy when the server does not give their places. */
-    private async titlesOf(uri: string): Promise<CommandTitles> {
+    private async titlesOf(uri: vscode.Uri): Promise<CommandTitles> {
         try {
-            const document = await vscode.workspace.openTextDocument(vscode.Uri.parse(uri));
+            const document = await vscode.workspace.openTextDocument(uri);
             const ranges = await this.server.commandRangesOf(uri);
             return new CommandTitles(ranges.map(range => document.getText(range)));
         } catch {
@@ -88,7 +92,7 @@ export class ModelCommands {
             return;
         }
         for (const document of vscode.workspace.textDocuments)
-            if (document.isDirty && !document.isUntitled && modelLanguages.includes(document.languageId))
+            if (document.isDirty && isModelFile(document))
                 await document.save();
         try {
             await start();

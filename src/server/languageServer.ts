@@ -46,16 +46,16 @@ export class LanguageServer {
         return this.client.sendRequest('ExecuteAlloyCommand', new UnwrappedParameter(target));
     }
 
-    runLatest(uri: string): Promise<void> {
-        return this.client.sendRequest('ExecuteLatestAlloyCommand', new UnwrappedParameter([uri]));
+    runLatest(uri: vscode.Uri): Promise<void> {
+        return this.client.sendRequest('ExecuteLatestAlloyCommand', new UnwrappedParameter([uri.toString()]));
     }
 
     stopRun(): Promise<void> {
         return this.client.sendRequest('StopExecution');
     }
 
-    showMetamodel(uri: string): Promise<void> {
-        return this.client.sendRequest('ShowMetamodel', new UnwrappedParameter([uri]));
+    showMetamodel(uri: vscode.Uri): Promise<void> {
+        return this.client.sendRequest('ShowMetamodel', new UnwrappedParameter([uri.toString()]));
     }
 
     /** Opens the instance or marks the unsat core that a link of a result names. */
@@ -69,25 +69,25 @@ export class LanguageServer {
     }
 
     /** The commands of a model with their titles. The server sends the list before it answers the request. */
-    async commandsOf(uri: string): Promise<{ title: string, target: RunTarget }[]> {
+    async commandsOf(uri: vscode.Uri): Promise<{ title: string, target: RunTarget }[]> {
         this.listedCommands = [];
-        await this.client.sendRequest('ListAlloyCommands', new UnwrappedParameter(uri));
+        await this.client.sendRequest('ListAlloyCommands', new UnwrappedParameter(uri.toString()));
         return this.listedCommands.map(({ title, command }) => ({ title, target: command.arguments }));
     }
 
     /** The names of a model, or nothing for a model with errors. */
-    async symbolsOf(uri: string): Promise<SymbolInformation[]> {
+    async symbolsOf(uri: vscode.Uri): Promise<SymbolInformation[]> {
         return await this.client.sendRequest<SymbolInformation[] | null>(
-            'textDocument/documentSymbol', { textDocument: { uri } }) ?? [];
+            'textDocument/documentSymbol', { textDocument: { uri: uri.toString() } }) ?? [];
     }
 
     /** The ranges of the commands of a model, in the order of the commands. */
-    async commandRangesOf(uri: string): Promise<vscode.Range[]> {
+    async commandRangesOf(uri: vscode.Uri): Promise<vscode.Range[]> {
         const lenses = await this.runLensesOf(uri);
         return lenses.map(({ range }) => this.client.protocol2CodeConverter.asRange(range));
     }
 
-    async commandAt(uri: string, position: vscode.Position): Promise<RunTarget | undefined> {
+    async commandAt(uri: vscode.Uri, position: vscode.Position): Promise<RunTarget | undefined> {
         const lenses = await this.runLensesOf(uri);
         const lens = lenses.find(({ range }) => position.line >= range.start.line && position.line <= range.end.line
             && this.client.protocol2CodeConverter.asRange(range).contains(position))
@@ -95,7 +95,7 @@ export class LanguageServer {
         return lens?.command?.arguments as RunTarget | undefined;
     }
 
-    private runLensesOf(uri: string): Promise<CodeLens[]> {
-        return this.client.sendRequest('textDocument/codeLens', { textDocument: { uri } });
+    private runLensesOf(uri: vscode.Uri): Promise<CodeLens[]> {
+        return this.client.sendRequest('textDocument/codeLens', { textDocument: { uri: uri.toString() } });
     }
 }
