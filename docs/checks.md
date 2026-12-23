@@ -4,29 +4,21 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 ## Check Refinement
 
-*Check Refinement* checks that every trace of a detailed model is an instance of a trace of a coarse model.
+You often start with a coarse model and add details later. *Check Refinement* checks that every trace of the detailed model is still an instance of a trace of the coarse model.
 
-In [roomKeys.als](../examples/roomKeys.als), the coarse model `RoomAccess` has guests and rooms. Its rule is: when a room is assigned to a guest, no other guest enters it. Two detailed models add locks, key cards and a desk. They differ in how a lock gets a new key:
+Take a hotel with key cards, as in [roomKeys.als](../examples/roomKeys.als). The coarse model, `RoomAccess`, only has guests and rooms. When a room is assigned to a guest, nobody else can enter it. The detailed models add the desk, the cards and the locks.
 
-| Detailed model | A lock gets a new key | Refines `RoomAccess` |
-|---|---|---|
-| `LocksWithoutConnection` | from the card of the next guest who enters | No |
-| `LocksWithConnection` | from the desk, when a guest checks in | Yes |
+In `LocksWithoutConnection`, the locks are not connected to the desk. When a guest checks in, the desk puts a new key on the card. The lock gets that key when the guest first opens the door.
 
-`RoomAccess` has no keys, so you hide the variables with keys when you start the check. Each step of `LocksWithConnection` is then a step of `RoomAccess`:
-
-| Step of `LocksWithConnection` | Step of `RoomAccess` |
-|---|---|
-| The desk puts a new key on the card of the guest, and sends it to the lock. | The room is assigned to the guest. |
-| A guest opens the lock with the card, and enters. | A guest enters, and the room is not assigned to another guest. |
-| A guest leaves. | A guest leaves. |
-| The guest checks out, and keeps the card. | The room is no longer assigned. |
-
-This is not so for `LocksWithoutConnection`. In its counterexample, a guest checks in and checks out without entering the room. The lock therefore does not have the key of this guest yet, and accepts it as the next key. When the room is assigned to another guest, the first guest can still enter it. The picture shows the counterexample of the regular `check` in the visualizer:
+The check finds a problem with this. A guest checks in, never opens the door, and checks out. The room is assigned to someone else, but the card of the first guest still opens the door:
 
 ![The trace of four steps, after which the room is assigned to Guest1 and Guest2 is inside](images/roomKeys.png)
 
-In regular Alloy, you can write this as `check { LocksWithoutConnection implies RoomAccess }`. That is enough here, because `RoomAccess` has no variables of its own.
+In `LocksWithConnection`, the desk also sends the new key to the lock when a guest checks in. Old cards then no longer open the door, and the check finds no counterexample.
+
+When you start the check, it asks which variables to hide. Choose `Guest.card`, `Lock.key` and `Desk.issued`, because `RoomAccess` says nothing about keys.
+
+For this example, `check { LocksWithoutConnection implies RoomAccess }` in regular Alloy finds the same problem. You need *Check Refinement* when the coarse model has a variable that the detailed model does not have. [details.md](details.md) has an example.
 
 ## Check Reachability
 
