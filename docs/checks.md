@@ -61,15 +61,15 @@ Let's take groups of guests as an example. The guests of a group check in togeth
 value sig Group { guests: some Guest }
 ```
 
-`Group[a + b]` is the group of the guests `a` and `b`. They check in, check out, and come back later:
+`Group[alice + bob]` is the group of Alice and Bob. They check in, check out, and come back later:
 
 ```alloy
-checkIn[Group[a + b], r]; checkOut[r]; checkIn[Group[a + b], r]
+checkIn[Group[alice + bob], room]; checkOut[room]; checkIn[Group[alice + bob], room]
 ```
 
 It is the same group both times, because it has the same guests.
 
-With an ordinary sig, this is not so. There can be two groups with the same guests, or no group at all for the guests `a` and `b`.
+With an ordinary sig, this is not so. There can be two groups of Alice and Bob, or none at all.
 
 A value sig can also have more than one field. There is then one atom for each combination of values.
 

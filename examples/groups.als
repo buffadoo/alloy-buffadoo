@@ -12,11 +12,11 @@ pred checkOut [r: Room] { some r.group and group' = group - r -> Group }
 pred nothing { group' = group }
 pred Hotel { no group and always (nothing or some r: Room | checkOut[r] or some g: Group | checkIn[g, r]) }
 
-// Two guests check in together, check out, and come back later.
+// Alice and Bob check in together, check out, and come back later.
 run SameGroupComesBack {
   Hotel
-  some disj a, b: Guest, r: Room |
-    (checkIn[Group[a + b], r]; checkOut[r]; checkIn[Group[a + b], r]; always nothing)
+  some disj alice, bob: Guest, room: Room |
+    (checkIn[Group[alice + bob], room]; checkOut[room]; checkIn[Group[alice + bob], room]; always nothing)
 } for exactly 3 Guest, 2 Room
 
 check NoGuestInTwoRooms {
