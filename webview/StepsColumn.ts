@@ -32,6 +32,18 @@ export class StepsColumn {
         const onFold = () => this.widen();
         this.changes = new ChangesTable(instance, cards, links, stepChanges, openedParts, onFold);
         this.lastingValues = new LastingValuesTable(instance, links, openedParts, onFold);
+        // The first click makes the entries again, so the column gets the double click.
+        this.column.addEventListener("dblclick", () => this.openSource());
+        this.column.addEventListener("mousedown", event => {
+            if (event.detail > 1 && isModern())
+                event.preventDefault();
+        });
+    }
+
+    // Goes to the predicate of the shown step in the model.
+    private openSource(): void {
+        if (isModern())
+            this.instance.post("openStepSource");
     }
 
     show(trace: Trace | null): void {

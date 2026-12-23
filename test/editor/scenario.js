@@ -95,6 +95,19 @@ async function scenario() {
         actionsOfPage.get("openResult")({ link: links[1] });
         await shows(links[1]);
     });
+    await step("highlight the predicate of the shown step", async () => {
+        const { stepHighlight } = visualizer;
+        const [source] = await until(() => stepHighlight.sources.length > 0 && stepHighlight.sources, "source of the step");
+        assert.strictEqual(source.text, "pred switch[l: Light] { l.shows' != l.shows }");
+        assert.strictEqual(source.file, fs.realpathSync(file.fsPath));
+        assert.strictEqual(source.parameters.length, 1);
+        assert.deepStrictEqual(source.expressions.map(({ tuples }) => tuples.length), [1, 1]);
+        assert.notDeepStrictEqual(source.expressions[0].tuples, source.expressions[1].tuples);
+        editor.selection = new vscode.Selection(0, 0, 0, 0);
+        await visualizer.actionsOfPage.get("openStepSource")({ id: visualizer.shownId });
+        assert.strictEqual(vscode.window.activeTextEditor.document.fileName, file.fsPath);
+        assert.strictEqual(vscode.window.activeTextEditor.selection.active.line, source.firstLine - 1);
+    });
     await step("draw the graphs for an export and for the theme of Java Alloy", async () => {
         const { actionsOfPage, results } = visualizer, link = results.shownLink;
         const [other] = history.instanceLinks.filter(name => name !== link);

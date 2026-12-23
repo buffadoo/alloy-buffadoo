@@ -6,7 +6,10 @@ one sig Guest {
   var assignedRoom: lone Room   // the room that the guest gets at arrival
 }
 
-pred checkIn [r: Room] { no assignedRoom and assignedRoom' = Guest -> r }
+pred checkIn [r: Room] {
+  no assignedRoom
+  assignedRoom' = Guest -> r
+}
 pred sameAssignedRoom { assignedRoom' = assignedRoom }
 
 // The coarse model: the guest reserves a room at booking, and gets that room at arrival.
@@ -31,7 +34,10 @@ pred RoomSelectedAtArrival {
 }
 
 // Another detailed model: the guest can get another room later.
-pred changeRoom [r: Room] { some assignedRoom - Guest -> r and assignedRoom' = Guest -> r }
+pred changeRoom [r: Room] {
+  some assignedRoom - Guest -> r
+  assignedRoom' = Guest -> r
+}
 pred RoomCanChange {
   no assignedRoom
   always (sameAssignedRoom or some r: Room | checkIn[r] or changeRoom[r])

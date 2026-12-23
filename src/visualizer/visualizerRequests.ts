@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { LanguageClient } from 'vscode-languageclient/node';
+import { StepSource } from './stepSource';
 import { VisualizerAction } from './visualizerView';
 
 /** What the server answers to VizExport. An alert of Java Alloy comes back as "message". */
@@ -8,6 +9,7 @@ export interface ExportAnswer {
     text?: string;
     width?: number;
     commands?: unknown;
+    sources?: StepSource[];
 }
 
 /** The messages to the visualizer of the language server. */

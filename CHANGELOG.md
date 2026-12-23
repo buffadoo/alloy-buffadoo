@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.17
+
+- The editor highlights the predicate of the step that the visualizer shows. After each line of the predicate, it shows the values at that step: those of the parameters, and those of the fields and sigs that can change. The tooltip of a line shows all its values. When you change the text of the predicate, the highlight goes away.
+- Double-click a step to go to its predicate in the editor.
+- The predicates of the hotel example are on several lines, so that each line has its own values.
+
 ## 0.3.16
 
 - Check Refinement shows a counterexample as a trace in the visualizer, with the values of the hidden variables. A red text marks the step that the coarse model does not allow.

@@ -42,7 +42,7 @@ export function stepNames(trace: Trace, before: number): HTMLElement[] {
     return [...names.map(text => {
         const { name, atoms } = partsOfPredicate(text), div = document.createElement("div");
         div.className = "stepName";
-        div.title = predicateTooltip(text);
+        div.title = predicateTooltip(text) + "\nDouble-click to go to it in the model.";
         div.append(textSpan(name, "action"), ...(atoms ? [textSpan(atoms, "atoms")] : []));
         return div;
     }), ...textOfStep(trace, before).map(text => element("div", "stepText", text)), ...noteOfStep(trace, before, names)];

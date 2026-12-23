@@ -11,6 +11,7 @@ import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
 import { RunContent } from './runContent';
 import { ServerLayout } from './serverLayout';
+import { StepHighlight } from './stepHighlight';
 import { ThemeMenu } from './themeMenu';
 import { VisualizerDefaults } from './visualizerDefaults';
 import { VisualizerPage } from './visualizerPage';
@@ -38,6 +39,7 @@ export class VisualizerPanel {
     private shownId: number | undefined;
     private idWithMode: number | undefined;
     private takesFocus = false;
+    readonly stepHighlight: StepHighlight;
     private readonly instanceQueue: InstanceQueue;
     private readonly instanceContent: InstanceContent;
     private readonly runContent: RunContent;
@@ -58,6 +60,7 @@ export class VisualizerPanel {
         });
         this.requests = new VisualizerRequests(client);
         this.instanceContent = new InstanceContent(this.requests);
+        this.stepHighlight = new StepHighlight(this.requests);
         this.runContent = new RunContent(history, link => void server.openInstance({ link, actions: [] }));
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
@@ -77,6 +80,7 @@ export class VisualizerPanel {
             modernTheme: data => Settings.setModernTheme(data.on),
             copyInstance: () => this.sendInstanceToCopy(),
             copyRun: data => this.sendRunToCopy(data),
+            openStepSource: ({ id }) => this.stepHighlight.openSource(id),
             copyRunText: data => vscode.env.clipboard.writeText(data.text),
             saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
@@ -131,6 +135,7 @@ export class VisualizerPanel {
     private showNoInstance(): void {
         this.shownId = undefined;
         this.viewMessages = [];
+        this.stepHighlight.clear();
         if (this.panel)
             this.panel.title = VisualizerPanel.titleWithoutInstance;
         this.post({ method: 'closeViz', data: {} });
@@ -167,6 +172,7 @@ export class VisualizerPanel {
             return;
         }
         this.keepAndPost({ method: 'showViz', data: view });
+        void this.stepHighlight.show(view);
         if (this.instanceQueue.complete())
             this.results.markFile(view.file);
     }
@@ -249,6 +255,7 @@ export class VisualizerPanel {
         this.panel = undefined;
         this.doIfShown({ action: 'closeAll' });
         this.shownId = undefined;
+        this.stepHighlight.clear();
         this.instanceQueue.reset();
         this.results.markLink(undefined);
     }

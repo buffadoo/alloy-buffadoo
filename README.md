@@ -90,6 +90,7 @@ value sig Group { guests: some Guest }
 
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace, it lists the steps with the name of their predicate. The table and the text show in yellow what a step changes. You can give the first state and the steps a text with comments such as `// step 1: The lamp is off.`
 
+- For the shown step, the editor highlights the predicate in the model. After each line, it shows the values of the parameters and of the fields and sigs that can change, such as `r = Room1`. Double-click a step to go to its predicate.
 - *Only what changed* shows or hides the rows of the table that a step does not change.
 - *Copy* copies the command, its result, all states, and the graphs of the shown step. *Copy image* copies only the image. *Copy run*, above the cards, copies all commands of a run with all steps of their instances, as text.
 - You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
