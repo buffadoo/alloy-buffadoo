@@ -8,17 +8,17 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 
 **Run commands.** Each `run` and `check` has a link above it. A window beside the model has a card for each command with its outcome and its time at the left. Click a card to see its instance or counterexample at the right. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next instance, and <kbd>←</kbd> and <kbd>→</kbd> to the previous and the next step of a trace. *Move Results to a New Window*, also a button above the results, gives the results a window of their own.
 
-**Check all traces.** Three commands check traces of any length with the mCRL2 tools, which are in the extension. They ask for predicates of the model that have no parameters. The examples are about a [lock](https://github.com/buffadoo/alloy-buffadoo/blob/main/examples/lock.als) that at most one process has.
+**Check all traces.** Three commands check traces of any length with the mCRL2 tools, which are in the extension. They ask for predicates of the model that have no parameters. In these examples, a hotel room is free, occupied or broken, and nobody repairs a broken room.
 
 | Command | Question | Example |
 |---|---|---|
-| *Check Refinement* | Is every trace of one predicate also a trace of another, when the variables that you hide are left out? | Every trace of the design of the lock is a trace of its specification. |
-| *Check Reachability* | Can a predicate still become true from every state of every trace? | The lock can become free from every state, but not in a design in which the process with the lock can stop. |
-| *Check Machine Closure* | Can every start of a trace still go on to a trace that satisfies a fairness predicate? | Weak fairness of the step that releases the lock is machine-closed, also when the process with the lock can stop. |
+| *Check Reachability* | Can this still happen? | Can the room always become free again? No, not after it breaks. |
+| *Check Machine Closure* | Does my assumption hide a problem? | "Guests always leave" hides that a room can break. |
+| *Check Refinement* | Do two designs look the same from the outside? | The guest cannot see whether the hotel selects the room at booking or at arrival. |
 
-**What you gain.** A regular `check` examines traces of at most 10 states, or of the number that you give, and cannot hide a variable. Regular Alloy has no formula for reachability and machine closure.
+Regular Alloy cannot ask the first two questions, and cannot leave out internal variables for the third one.
 
-**[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs, with the solution in regular Alloy beside each of them.
+**[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs. It has one small model for each, and shows what regular Alloy answers.
 
 The card shows the answer, and the states of a counterexample when there is one. The answer is for the scope that you give, and the facts of the model always apply. *Check Refinement* also compares predicates with fairness and liveness, such as `always eventually idle`; a counterexample then says from which state the trace repeats. For *Check Reachability* and *Check Machine Closure*, facts and predicates that need liveness give no verdict, except for the fairness predicate itself. The predicate to reach is about one state, so it has no primes.
 

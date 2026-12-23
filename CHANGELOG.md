@@ -2,8 +2,7 @@
 
 ## 0.3.12
 
-- The page about the checks and the README have new examples: a lock with a queue, and the rooms and reservations of a hotel.
-- The page shows how to answer the same questions in regular Alloy, and what these features add.
+- The page about the checks and value sigs is shorter. It has one small model of a hotel for each of them, and shows what regular Alloy answers and what you gain. The rules and larger examples are on a second page.
 
 ## 0.3.11
 

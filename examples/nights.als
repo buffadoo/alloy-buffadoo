@@ -1,4 +1,4 @@
-// The nights of a season follow each other. docs/checks.md explains the checks of this model.
+// The nights of a season follow each other. docs/details.md explains the checks of this model.
 open util/ordering[Night]
 
 sig Night {}

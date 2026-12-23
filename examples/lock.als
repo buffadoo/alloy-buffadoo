@@ -1,4 +1,4 @@
-// A lock that at most one process has. docs/checks.md explains the checks of this model.
+// A lock that at most one process has. docs/details.md explains the checks of this model.
 
 sig Process {}
 var lone sig processWithLock in Process {}
