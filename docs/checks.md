@@ -77,4 +77,4 @@ The model is [groups.als](../examples/groups.als). [details.md](details.md#value
 
 ## More
 
-[details.md](details.md) has the rules, more examples, and what to do when a check gives no answer.
+[details.md](details.md) describes how you run these examples, and has more examples.

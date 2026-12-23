@@ -24,7 +24,7 @@ value sig Group { guests: some Guest }
 
 Java Alloy cannot open a model with a value sig.
 
-[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [their rules](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md).
+[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md).
 
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace, it lists the steps with the name of their predicate. The table and the text show in yellow what a step changes. You can give the first state and the steps a text with comments such as `// step 1: The lamp is off.`
 

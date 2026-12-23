@@ -1,82 +1,79 @@
-# Rules of the checks and value sigs
+# How to run the checks, and more examples
 
-[checks.md](checks.md) has an example of each feature. This page has the rules.
+[checks.md](checks.md) explains what each feature is for. This page describes how you run the examples yourself, and what you need to know when you use the features in your own model.
 
-## All three checks
+## Start a check
 
-- The predicates that you choose have no parameters.
-- The facts of the model always apply.
-- The answer is for the scope that you give, such as `exactly 2 Guest`. An exact scope is faster.
-- The checks use the tools of [mCRL2](https://www.mcrl2.org/).
+Open the model and choose the check in the Command Palette. You then choose the predicates and give a scope, in the same way as after `for` in a command. The answer is only for that scope.
+
+You can only choose predicates without parameters. The facts of the model are always included.
 
 ## Check Refinement
 
-You choose what is compared:
+Open [roomKeys.als](../examples/roomKeys.als) to run the example with the key cards:
 
-| Choice | Meaning |
+| Question | Answer |
 |---|---|
-| Only the steps that change a visible variable, as in TLA+ | The detailed trace can have more steps, when they change only hidden variables. |
-| Each state | Both traces have the same visible values in each state. |
+| The detailed predicate | `LocksWithConnection` |
+| The coarse predicate | `RoomOccupancy` |
+| The variables to hide | `Guest.card`, `Card.room`, `Card.key`, `Lock.currentKey` and `Desk.issued` |
+| What to compare | Only the steps that change a visible variable, as in TLA+ |
+| Scope | `2 but 1 Room, 3 Key` |
 
-- Hide each variable that only one of the two predicates uses.
-- When the visible variables can stay the same forever in the detailed model, the coarse model must allow this too.
-- Both predicates can have liveness and fairness.
+There is no counterexample. For the counterexample with the old card, choose `LocksWithoutConnection` as the detailed predicate.
 
-In [lock.als](../examples/lock.als), processes request a lock. The hidden variables are `Queue.firstRequest`, `Queue.secondRequest` and `stoppedProcess`:
+You hide the variables that only one of the two predicates is about. The coarse model is not about cards and keys, so you hide those.
 
-| Detailed | Coarse | Refines | Reason |
-|---|---|---|---|
-| `QueueUse` | `LockUse` | Yes | Only one process at a time gets the lock, and it is released before the next one gets it. |
-| `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
-| `QueueWithPreemption` | `LockUse` | No | The lock goes directly from one process to another. |
-| `QueueUse` | `LockWithLiveness` | No | A process can keep the lock forever. |
+A detailed model often has extra steps that change only hidden variables. With the first choice for what to compare, you leave out those steps. With *Each state*, you compare the two traces state by state.
 
-In [roomKeys.als](../examples/roomKeys.als), the coarse model is `RoomOccupancy`, and the detailed models are `LocksWithoutConnection` and `LocksWithConnection`. The hidden variables are `Guest.card`, `Card.room`, `Card.key`, `Lock.currentKey` and `Desk.issued`, and the scope is `2 but 1 Room, 3 Key`. In regular Alloy, `check { LocksWithoutConnection implies RoomOccupancy }` gives the same counterexample.
+**A hidden variable in the coarse model.** In [hotel.als](../examples/hotel.als), a guest reserves a room at booking and gets that room at arrival. In the detailed model, the hotel chooses the room only when the guest arrives. The guest does not notice the difference, so `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` when you hide `Guest.reservedRoom`. When the guest can get another room later, as in `RoomCanChange`, there is a counterexample. The scope is `exactly 2 Room`.
 
-In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse model. `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` for `exactly 2 Room` when `Guest.reservedRoom` is hidden.
+**Something that must happen.** In [lock.als](../examples/lock.als), processes wait in a queue for a lock. In the coarse model `LockUse`, a process takes the lock and releases it before another process takes it. `QueueUse` refines this model. In `LockWithLiveness`, each process must also release the lock at some time. `FairQueue` refines that model, but `QueueUse` does not, because a process can keep the lock forever. Hide `Queue.firstRequest`, `Queue.secondRequest` and `stoppedProcess`, and use the scope `2`.
+
+**In regular Alloy.** You can write `check { LocksWithoutConnection implies RoomOccupancy }`, and get the same counterexample. When the hidden variable is in the coarse model, as in the example with the reserved room, a `check` has a counterexample although the detailed model refines the coarse one.
 
 ## Check Reachability
 
-- The predicate to reach is about one state, so it cannot have `'` or `after`.
-- The traces that you examine cannot have liveness or fairness.
+Open [room.als](../examples/room.als), and choose `RoomIsFree` as the predicate to reach. Then choose the traces of `HotelWithRepair`. There is no counterexample. With `HotelWithoutRepair`, you get the counterexample in which a guest damages the room. You can leave the scope empty.
 
-In [room.als](../examples/room.als), the predicate to reach is `RoomIsFree`. Examine the traces of `HotelWithRepair` or of `HotelWithoutRepair`. In regular Alloy, `check { HotelWithRepair implies always eventually RoomIsFree }` has a counterexample in which a guest never checks out.
+The predicate to reach describes one state, so you cannot use `'` or `after` in it. The traces cannot have liveness or fairness.
+
+**In regular Alloy.** `check { HotelWithRepair implies always eventually RoomIsFree }` has a counterexample, although the staff repairs the room: a guest never checks out.
 
 ## Check Machine Closure
 
-- The traces that you examine cannot have liveness or fairness. The assumption can.
-- Weak fairness of a step is machine-closed when its condition is true only in states in which the step is possible. You write this condition yourself.
-- For an assumption `always eventually P`, the answer is the same as that of *Check Reachability* for `P`.
+Open [room.als](../examples/room.als), choose the assumption `NoGuestStaysForever`, and then the traces of `HotelWithoutRepair`. There is no counterexample. With `RoomIsAlwaysFreeAgain`, you get the counterexample in which a guest damages the room. You can leave the scope empty.
 
-In [room.als](../examples/room.als), the assumptions are `NoGuestStaysForever` and `RoomIsAlwaysFreeAgain`. Examine the traces of `HotelWithoutRepair`. In regular Alloy, `check { HotelWithoutRepair and RoomIsAlwaysFreeAgain implies DamagedRoomIsRepaired }` finds no counterexample, although a damaged room is never repaired.
+The assumption can have liveness and fairness, but the traces cannot.
+
+**In regular Alloy.** `check { HotelWithoutRepair and RoomIsAlwaysFreeAgain implies DamagedRoomIsRepaired }` finds no counterexample, although nobody repairs the room. You do not see that the assumption is the reason.
 
 ## Value sigs
 
-**Declaration**
+**More than one field.** In [reservations.als](../examples/reservations.als), a guest books a room for a night. A reservation is the combination of the three:
 
-- The fields can have sets, relations and other value sigs, but not a sig that changes.
-- A value sig cannot be `var`, `one` or `abstract`, cannot extend another sig, and cannot have a fact of its own.
-- You give one argument for each field, in their order: `Reservation[alice, room, night]` with the sig of [reservations.als](../examples/reservations.als).
+```alloy
+value sig Reservation { guest: one Guest, room: one Room, night: one Night }
+```
 
-**Scope**
+You write `Reservation[alice, room, night]`, with one argument for each field and in the same order. When no field has a set, as here, you can often use a relation such as `booked: Guest -> Room -> Night` instead.
 
-- Without a scope of its own, a value sig gets an atom for each value, for at most 64 values. With more values, it gets the default scope of the command. When the command has none, you must give a scope.
-- With fewer atoms than values, you get a warning. A comparison with a missing value is false, and its negation with `not` is true. The answer of the command can then be different from the answer with all values.
-- With many values, an exact scope for the sigs in the fields is much faster.
+**What you can declare.** The fields can have sets, relations and other value sigs, but not a sig that changes. You cannot declare a value sig as `var`, `one` or `abstract`, let it extend another sig, or give it a fact of its own.
 
-**Facts**
+**The scope.** You do not need to give a scope for a value sig with at most 64 values. With more values, it gets the default scope of the command, and when the command has none, you must give one. An exact scope for the sigs in the fields is then much faster.
 
-- A fact that forbids some values leaves no instances when the scope has room for all values. To exclude the empty set, write `some Guest` as the type of the field.
+When you give a scope that is too small, some values are missing and you get a warning. Steps and counterexamples can then be missing too.
 
-**Without a value sig**
+**Leaving out values.** To leave out the empty group, write `some Guest` as the type of the field. Do not write a fact for this, because the model then has no instances.
 
-- In regular Alloy, you write three facts and calculate the scope, as in [groupsInRegularAlloy.als](../examples/groupsInRegularAlloy.als).
-- When no field has a set, a relation such as `booked: Guest -> Room -> Night` is usually enough.
+**Without a value sig.** In [groupsInRegularAlloy.als](../examples/groupsInRegularAlloy.als), you see the same groups in regular Alloy. You write three facts, and calculate the number of groups for the scope. When you make the scope too small, there are no instances and you get no warning.
 
 ## When there is no answer
 
 | Message | What to do |
 |---|---|
-| `The traces have liveness or fairness, which is not covered.` | Examine the traces without fairness, such as `QueueUse` and not `FairQueue`. |
-| `The predicate to reach has ' or after, which is not covered.` | Write a predicate about one state. |
-| `… because … has no trace in this scope.` | Nothing was compared. Do a `run` of the detailed predicate first. |
+| `The traces have liveness or fairness, which is not covered.` | Choose traces without fairness, such as `QueueUse` instead of `FairQueue`. |
+| `The predicate to reach has ' or after, which is not covered.` | Choose a predicate about one state. |
+| `… because … has no trace in this scope.` | There was nothing to check. Do a `run` of the predicate first, and correct the model or the scope. |
+
+When a check takes too long, stop it and try a smaller scope.
