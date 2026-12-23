@@ -19,7 +19,7 @@ fact { Lock.room = Room }
 
 // ---- Coarse: guests and rooms ----
 
-// A guest checks in, enters the room, leaves it and checks out. Only a guest who is checked in enters the room.
+// A guest checks in, enters the room, leaves it and checks out. Guests can only enter their own room.
 pred RoomOccupancy {
   no assignedTo and no inside
   always (nothing or some r: Room | checkOut[r] or some g: Guest |
