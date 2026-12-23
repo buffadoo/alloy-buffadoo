@@ -6,14 +6,14 @@ Start a check from the Command Palette, for example with *Alloy: Check Refinemen
 
 *Check Refinement* checks that every trace of a detailed model is an instance of a trace of a coarse model.
 
-In [roomKeys.als](../examples/roomKeys.als), the coarse model `RoomAccess` has guests and rooms. Its rule is: when a room is assigned to a guest, no other guest enters it. The detailed models also have locks, key cards and the desk. They are two designs:
+In [roomKeys.als](../examples/roomKeys.als), the coarse model `RoomAccess` has guests and rooms. Its rule is: when a room is assigned to a guest, no other guest enters it. Two detailed models add locks, key cards and a desk. They differ in how a lock gets a new key:
 
-| Design | A lock gets a new key | Refines `RoomAccess` |
+| Detailed model | A lock gets a new key | Refines `RoomAccess` |
 |---|---|---|
 | `LocksWithoutConnection` | from the card of the next guest who enters | No |
 | `LocksWithConnection` | from the desk, when a guest checks in | Yes |
 
-The keys on the cards, in the locks and at the desk are details that `RoomAccess` does not have. They are the hidden variables, which you select when you start the check. Without them, each step of `LocksWithConnection` is a step of `RoomAccess`:
+`RoomAccess` has no keys, so you hide the variables with keys when you start the check. Each step of `LocksWithConnection` is then a step of `RoomAccess`:
 
 | Step of `LocksWithConnection` | Step of `RoomAccess` |
 |---|---|
