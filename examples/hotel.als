@@ -1,24 +1,24 @@
-// A room is assigned to a guest. docs/details.md explains the checks of this model.
+// A guest books a room and gets it at arrival. docs/details.md explains the checks of this model.
 
 sig Room {}
 one sig Guest {
-  var assignedRoom: lone Room,  // the room that is assigned at arrival
-  var reservedRoom: lone Room   // the room that is reserved at booking
+  var assignedRoom: lone Room,  // the room that the guest gets at arrival
+  var reservedRoom: lone Room   // the room that the guest reserves at booking
 }
 
-// The specification: a room is reserved at booking, and the guest gets that room at arrival.
+// The coarse model: the guest reserves a room at booking, and gets that room at arrival.
 pred RoomSelectedAtBooking {
   no assignedRoom and one reservedRoom
   always (reservedRoom' = reservedRoom
     and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
 }
 
-// A design without a reserved room: the room is selected at arrival.
+// The detailed model: the hotel chooses the room when the guest arrives.
 pred RoomSelectedAtArrival {
   no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
 }
 
-// A design in which the guest can get another room later.
+// Another detailed model: the guest can get another room later.
 pred RoomCanChange { no assignedRoom and always (assignedRoom' = assignedRoom or some assignedRoom') }
 
 run RoomSelectedAtBooking for 2

@@ -33,7 +33,7 @@ export class TraceCheckQuestions {
 
     async askReachability(previous: Partial<Reachability> = {}): Promise<Reachability | undefined> {
         const predicate = await this.choose({
-            title: 'Reachability: the predicate to reach', placeHolder: 'Can this predicate still be reached from every state?',
+            title: 'Reachability: the predicate to reach', placeHolder: 'What must always be able to happen again?',
             names: this.names.predicates, previous: previous.predicate
         });
         const traces = predicate && await this.askTraces('Reachability', predicate, previous);
@@ -42,7 +42,7 @@ export class TraceCheckQuestions {
 
     async askClosure(previous: Partial<Closure> = {}): Promise<Closure | undefined> {
         const fairness = await this.choose({
-            title: 'Machine closure: the fairness predicate', placeHolder: 'Can every start of a trace continue to a trace that satisfies this predicate?',
+            title: 'Machine closure: the assumption', placeHolder: 'Which assumption do you want to check?',
             names: this.names.predicates, previous: previous.fairness
         });
         const traces = fairness && await this.askTraces('Machine closure', fairness, previous);
@@ -52,7 +52,7 @@ export class TraceCheckQuestions {
     private async askRefinedPredicates(previous: Partial<Refinement>): Promise<Pick<Refinement, 'concrete' | 'abstract'> | undefined> {
         const { predicates } = this.names;
         const concrete = await this.choose({
-            title: 'Refinement: the detailed predicate', placeHolder: 'Each trace of this predicate must be an instance of a trace of the coarse predicate',
+            title: 'Refinement: the detailed predicate', placeHolder: 'Which predicate has the details?',
             names: predicates, previous: previous.concrete
         });
         const abstract = concrete && await this.choose({
@@ -65,7 +65,7 @@ export class TraceCheckQuestions {
     /** Asks for the traces that a check of the predicate examines, and their scope. */
     private async askTraces(check: string, predicate: string, previous: Partial<Traces>): Promise<Traces | undefined> {
         const within = await this.choose({
-            title: `${check}: the traces to examine`, placeHolder: 'Which traces?',
+            title: `${check}: the traces to examine`, placeHolder: 'Which traces do you want to check?',
             names: [allTraces, ...this.names.predicates.filter(name => name !== predicate)], previous: previous.within
         });
         const scope = within && await this.askScope(previous);
@@ -85,14 +85,14 @@ export class TraceCheckQuestions {
         const chosen = await vscode.window.showQuickPick(
             variables.map(label => ({ label, picked: hidden.includes(label) })), {
                 title: 'Refinement: the variables to hide',
-                placeHolder: 'Select each variable that only one of the two predicates is about', canPickMany: true, ignoreFocusOut
+                placeHolder: 'Select the variables that only one of the two predicates is about', canPickMany: true, ignoreFocusOut
             });
         return chosen?.map(({ label }) => label);
     }
 
     private askCompared({ comparesEachState }: Partial<Refinement>): Thenable<string | undefined> {
         return this.choose({
-            title: 'Refinement: what to compare', placeHolder: 'What must be the same in both traces?',
+            title: 'Refinement: what to compare', placeHolder: 'What do you want to compare?',
             names: [visibleChanges, eachState], previous: comparesEachState ? eachState : visibleChanges
         });
     }

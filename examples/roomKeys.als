@@ -1,4 +1,4 @@
-// Who can enter a hotel room, and two designs of the locks. docs/checks.md explains this model.
+// Guests of a hotel open their room with a key card. docs/checks.md explains this model.
 
 open util/ordering[Key]
 
@@ -63,8 +63,19 @@ pred sameCards { card' = card and room' = room and key' = key and issued' = issu
 pred sameLocks { currentKey' = currentKey }
 pred otherSteps { sameCards and sameLocks and (nothing or some g: Guest, r: Room | leave[g, r]) }
 
-// Design 1: the locks have no connection to the desk. A lock opens with its key and with the next key.
-// When it is opened with the next key, that key becomes the key of the lock.
+// The locks are connected to the desk. A guest can open the door from check-in until check-out.
+pred LocksWithConnection {
+  initialState
+  always (otherSteps
+    or (some l: Lock | checkOut[l.installedIn] and sameCards and currentKey' = currentKey - l -> Key)
+    or some g: Guest, l: Lock |
+      (checkIn[g, l.installedIn] and currentKey' = currentKey ++ l -> Desk.issued'[l.installedIn])
+      or (enter[g, l.installedIn] and g.card.room = l.installedIn and some g.card.key & l.currentKey
+        and sameCards and sameLocks))
+}
+
+// The locks are not connected to the desk. A guest can open the door with the current key of the lock
+// and with the next key, which then becomes the current key. The old card still works after check-out.
 pred enterWithCard [g: Guest, l: Lock] {
   enter[g, l.installedIn] and sameCards
   g.card.room = l.installedIn
@@ -77,18 +88,6 @@ pred LocksWithoutConnection {
     or some g: Guest | (some r: Room | checkIn[g, r] and sameLocks) or (some l: Lock | enterWithCard[g, l]))
 }
 
-// Design 2: the locks are connected to the desk. The lock has the new key from
-// check-in until check-out.
-pred LocksWithConnection {
-  initialState
-  always (otherSteps
-    or (some l: Lock | checkOut[l.installedIn] and sameCards and currentKey' = currentKey - l -> Key)
-    or some g: Guest, l: Lock |
-      (checkIn[g, l.installedIn] and currentKey' = currentKey ++ l -> Desk.issued'[l.installedIn])
-      or (enter[g, l.installedIn] and g.card.room = l.installedIn and some g.card.key & l.currentKey
-        and sameCards and sameLocks))
-}
-
 // A guest checks in, enters the room, leaves it and checks out.
 run Stay {
   LocksWithConnection
@@ -97,5 +96,5 @@ run Stay {
 
 // The same questions in regular Alloy, for traces of at most 10 states.
 run Enter { LocksWithoutConnection and eventually some inside } for 2 but 1 Room, 3 Key
-check WithoutConnectionImpliesRoomOccupancy { LocksWithoutConnection implies RoomOccupancy } for 2 but 1 Room, 3 Key
 check WithConnectionImpliesRoomOccupancy { LocksWithConnection implies RoomOccupancy } for 2 but 1 Room, 3 Key
+check WithoutConnectionImpliesRoomOccupancy { LocksWithoutConnection implies RoomOccupancy } for 2 but 1 Room, 3 Key
