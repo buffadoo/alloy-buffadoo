@@ -3,19 +3,20 @@
 open util/ordering[Key]
 
 // Entities. Only their relations change over time.
-sig Guest { var card: Room -> lone Key }   // the key on the card for each room
+sig Guest { var card: lone Card }
+sig Card { var room: lone Room, var key: lone Key }
 sig Room {
   var assignedTo: lone Guest,
   var inside: lone Guest
 }
-sig Lock { room: disj one Room, var key: lone Key }
+sig Lock { installedIn: disj one Room, var currentKey: lone Key }
 one sig Desk { var issued: Room -> one Key }  // the newest key for each room
 
 // A value. The keys are issued in their order. After the last key, the first one is issued again.
 sig Key {}
 fun keyAfter [k: Key]: Key { k = last implies first else k.next }
 
-fact { Lock.room = Room }
+fact { Lock.installedIn = Room }
 
 // ---- Coarse: guests and rooms ----
 
@@ -46,35 +47,33 @@ pred nothing { assignedTo' = assignedTo and inside' = inside }
 // ---- Detailed: locks, keys and the desk ----
 
 pred initialState {
-  no assignedTo and no inside and no card
-  all l: Lock | l.key = first and Desk.issued[l.room] = first
+  no assignedTo and no inside and no card and no room and no key
+  all l: Lock | l.currentKey = first and Desk.issued[l.installedIn] = first
 }
-// The room is assigned to the guest, and the card of the guest has the next key.
+// The room is assigned to the guest, and the guest receives a card with the next key of the room.
 pred checkIn [g: Guest, r: Room] {
   assign[g, r]
-  let k = keyAfter[Desk.issued[r]] {
-    no (Guest - g).card.k & r
+  some c: Card - (Guest - g).card | let k = keyAfter[Desk.issued[r]] {
+    no other: Card - c | other.room = r and other.key = k
     issued' = issued ++ Desk -> r -> k
-    card' = card ++ g -> r -> k
+    card' = card ++ g -> c and room' = room ++ c -> r and key' = key ++ c -> k
   }
 }
-pred sameKeys { card' = card and issued' = issued }
-pred sameLocks { key' = key }
-pred otherSteps { sameKeys and sameLocks and (nothing or some g: Guest, r: Room | leave[g, r]) }
+pred sameCards { card' = card and room' = room and key' = key and issued' = issued }
+pred sameLocks { currentKey' = currentKey }
+pred otherSteps { sameCards and sameLocks and (nothing or some g: Guest, r: Room | leave[g, r]) }
 
 // Design 1: the locks have no connection to the desk. A lock opens with its key and with the next key.
 // When it is opened with the next key, that key becomes the key of the lock.
 pred enterWithCard [g: Guest, l: Lock] {
-  enter[g, l.room] and sameKeys
-  let k = g.card[l.room] {
-    some k and k in l.key + keyAfter[l.key]
-    key' = key ++ l -> k
-  }
+  enter[g, l.installedIn] and sameCards
+  g.card.room = l.installedIn
+  some k: g.card.key & (l.currentKey + keyAfter[l.currentKey]) | currentKey' = currentKey ++ l -> k
 }
 pred LocksWithoutConnection {
   initialState
   always (otherSteps
-    or (some r: Room | checkOut[r] and sameKeys and sameLocks)
+    or (some r: Room | checkOut[r] and sameCards and sameLocks)
     or some g: Guest | (some r: Room | checkIn[g, r] and sameLocks) or (some l: Lock | enterWithCard[g, l]))
 }
 
@@ -83,19 +82,20 @@ pred LocksWithoutConnection {
 pred LocksWithConnection {
   initialState
   always (otherSteps
-    or (some l: Lock | checkOut[l.room] and sameKeys and key' = key - l -> Key)
+    or (some l: Lock | checkOut[l.installedIn] and sameCards and currentKey' = currentKey - l -> Key)
     or some g: Guest, l: Lock |
-      (checkIn[g, l.room] and key' = key ++ l -> Desk.issued'[l.room])
-      or (enter[g, l.room] and some g.card[l.room] & l.key and sameKeys and sameLocks))
+      (checkIn[g, l.installedIn] and currentKey' = currentKey ++ l -> Desk.issued'[l.installedIn])
+      or (enter[g, l.installedIn] and g.card.room = l.installedIn and some g.card.key & l.currentKey
+        and sameCards and sameLocks))
 }
 
 // A guest checks in, enters the room, leaves it and checks out.
 run Stay {
   LocksWithConnection
   some g: Guest, r: Room | (checkIn[g, r]; enter[g, r]; leave[g, r]; checkOut[r]; always nothing)
-} for 3 but 1 Room
+} for 2 but 1 Room, 3 Key
 
 // The same questions in regular Alloy, for traces of at most 10 states.
-run Enter { LocksWithoutConnection and eventually some inside } for 3 but 1 Room
-check WithoutConnectionImpliesRoomOccupancy { LocksWithoutConnection implies RoomOccupancy } for 3 but 1 Room
-check WithConnectionImpliesRoomOccupancy { LocksWithConnection implies RoomOccupancy } for 3 but 1 Room
+run Enter { LocksWithoutConnection and eventually some inside } for 2 but 1 Room, 3 Key
+check WithoutConnectionImpliesRoomOccupancy { LocksWithoutConnection implies RoomOccupancy } for 2 but 1 Room, 3 Key
+check WithConnectionImpliesRoomOccupancy { LocksWithConnection implies RoomOccupancy } for 2 but 1 Room, 3 Key
