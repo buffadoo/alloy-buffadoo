@@ -1,4 +1,4 @@
-import { textButton, textDiv, textSpan } from "./Elements";
+import { element, textButton, textSpan } from "./Elements";
 import { isModern } from "./Look";
 import { isStill, lastStateOf, namedPredicates, textOfStep } from "./TraceSteps";
 import type { Trace } from "./View";
@@ -45,7 +45,7 @@ export function stepNames(trace: Trace, before: number): HTMLElement[] {
         div.title = predicateTooltip(text);
         div.append(textSpan(name, "action"), ...(atoms ? [textSpan(atoms, "atoms")] : []));
         return div;
-    }), ...textOfStep(trace, before).map(textDiv), ...noteOfStep(trace, before, names)];
+    }), ...textOfStep(trace, before).map(text => element("div", "stepText", text)), ...noteOfStep(trace, before, names)];
 }
 
 /**
@@ -64,7 +64,7 @@ export class StepPredicates {
         if (!isModern())
             return trace.predicates[before].map(predicateSpan);
         const { names, folded } = namedPredicates(trace, before);
-        return [...(this.showsUsual ? [...names, ...folded] : names).map(predicateSpan), ...textOfStep(trace, before).map(textDiv),
+        return [...(this.showsUsual ? [...names, ...folded] : names).map(predicateSpan), ...textOfStep(trace, before).map(text => element("div", "stepText", text)),
             ...noteOfStep(trace, before, names), ...(folded.length > 0 ? [this.foldButton(folded.length)] : [])];
     }
 

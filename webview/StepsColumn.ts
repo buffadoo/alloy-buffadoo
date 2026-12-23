@@ -1,5 +1,5 @@
 import { ChangesTable } from "./ChangesTable";
-import { elementById, textDiv, textSpan } from "./Elements";
+import { element, elementById, textSpan } from "./Elements";
 import type { GraphLinks } from "./GraphLinks";
 import type { JavaStates } from "./JavaStates";
 import { LastingValuesTable } from "./LastingValuesTable";
@@ -60,7 +60,7 @@ export class StepsColumn {
     private entriesOf(trace: Trace): HTMLElement[] {
         const steps = Array.from({ length: stepCount(trace) }, (_, before) => this.stepEntry(trace, before));
         const [startText] = stepTextsOf(trace);
-        const start = startText === undefined ? [] : [this.entry("1", "numbered start", [textDiv(startText)])];
+        const start = startText === undefined ? [] : [this.entry("1", "numbered start", [element("div", "stepText", startText)])];
         return [...start, ...steps, this.endEntry(trace)];
     }
 

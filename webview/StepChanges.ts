@@ -1,9 +1,9 @@
+import type { StepChange } from "./AtomChanges";
 import { isAtomNamedAfter } from "./LastingValues";
 import type { ShownInstance } from "./ShownInstance";
 import { isChanged } from "./TraceSteps";
 import type { OpenedParts } from "./VariableTree";
 import type { StateVariable, Trace } from "./View";
-import type { StepChange } from "./VizCards";
 
 /** A trace with at most this many variables is shown open. */
 export const smallTrace = 12;

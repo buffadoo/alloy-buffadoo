@@ -4,7 +4,8 @@ import type { GraphState } from "./Graph";
 import { type FilterKind, GraphFilter, sigOf } from "./GraphFilter";
 import { menuItem } from "./Menus";
 import type { View } from "./View";
-import { type VizCards, withoutModulePaths } from "./VizCards";
+import { withoutModulePaths } from "./ModelNames";
+import type { VizCards } from "./VizCards";
 
 const ruleTexts: Record<FilterKind, (name: string) => string> = {
     around: name => "Only " + name + " and its neighbours", atom: name => "Without " + name,
@@ -67,7 +68,7 @@ export class GraphFilters {
     private change(change: () => void): void {
         change();
         this.extension.keepFilterRules(this.filter.rules);
-        this.cards.isFitted = true;
+        this.cards.view.isFitted = true;
         this.onChange();
     }
 }

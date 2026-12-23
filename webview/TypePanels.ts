@@ -2,7 +2,7 @@ import { elementById } from "./Elements";
 import { isModern } from "./Look";
 import type { ShownInstance } from "./ShownInstance";
 import type { TypePanel } from "./View";
-import { withoutModulePaths } from "./VizCards";
+import { withoutModulePaths } from "./ModelNames";
 
 /** The atom choices of VizGraphPanel: "<<", the atoms, and ">>". */
 export class TypePanels {

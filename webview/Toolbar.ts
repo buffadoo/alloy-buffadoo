@@ -1,4 +1,4 @@
-import { elementById, group } from "./Elements";
+import { element, elementById } from "./Elements";
 import type { ProjectionMenus } from "./ProjectionMenus";
 import type { ShownInstance } from "./ShownInstance";
 import { toolbarButtons } from "./ToolbarButtons";
@@ -18,7 +18,7 @@ export class Toolbar {
             const { inside, changesOnly } = projection, isLimited = b.name === "projection" && changesOnly;
             const button = this.buttonOf(b, b.text + (isLimited ? ", only what changed" : ""));
             if (b.name === "tree")
-                return [button, group("divider", [])];
+                return [button, element("div", "divider")];
             if (b.name !== "projection")
                 return [button];
             button.id = "projection";

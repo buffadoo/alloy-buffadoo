@@ -19,20 +19,6 @@ export function textSpan(text: string, className: string): HTMLSpanElement {
     return span;
 }
 
-export function textDiv(text: string): HTMLDivElement {
-    const div = document.createElement("div");
-    div.className = "stepText";
-    div.append(text);
-    return div;
-}
-
-export function group(className: string, children: (Node | string)[]): HTMLDivElement {
-    const div = document.createElement("div");
-    div.className = className;
-    div.append(...children);
-    return div;
-}
-
 export function textButton(text: string, title: string, onClick: (button: HTMLButtonElement, event: MouseEvent) => void,
                            className = ""): HTMLButtonElement {
     const button = document.createElement("button");
@@ -41,4 +27,15 @@ export function textButton(text: string, title: string, onClick: (button: HTMLBu
     button.className = className;
     button.addEventListener("click", ev => onClick(button, ev));
     return button;
+}
+
+export function element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: string, ...children: (Node | string)[]): HTMLElementTagNameMap[Tag] {
+    const e = document.createElement(tag);
+    e.className = className;
+    e.append(...children);
+    return e;
+}
+
+export function svgElement<Tag extends keyof SVGElementTagNameMap>(tag: Tag): SVGElementTagNameMap[Tag] {
+    return document.createElementNS("http://www.w3.org/2000/svg", tag);
 }

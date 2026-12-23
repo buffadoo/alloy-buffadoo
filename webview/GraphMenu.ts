@@ -62,8 +62,8 @@ export class GraphMenu {
 
     private zoomCards(kind: string): void {
         if (kind === "zoomToFit")
-            this.cards.fit();
+            this.cards.view.fit();
         else
-            this.cards.zoom(kind === "zoomIn" ? 1.25 : 0.8);
+            this.cards.view.zoom(kind === "zoomIn" ? 1.25 : 0.8);
     }
 }

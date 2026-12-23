@@ -24,6 +24,11 @@ function scaleOf(drawing: Drawing): number {
     return drawing.commands[0][1] as number;
 }
 
+// The right button, or on a Mac the left button with Ctrl.
+function opensPopup({ button, ctrlKey }: MouseEvent): boolean {
+    return button === 2 || (button === 0 && ctrlKey);
+}
+
 /** The graphs as Java's Alloy draws them, and their mouse events for the server. */
 export class JavaPanes {
     /** Called when the user presses the right button in a pane. */
@@ -80,8 +85,8 @@ export class JavaPanes {
     // drawn when the server sends it at that scale. The server keeps the
     // scale of a graph that it shows again.
     show(index: number, drawing: PaneDrawing): void {
-        const pane = this.panes[index];
-        if (this.extension.isConnected && drawing.error === undefined && scaleOf(drawing) !== pane.scale)
+        const pane = this.panes[index], isNew = drawing.error === undefined && scaleOf(drawing) !== pane.scale;
+        if (this.extension.isConnected && isNew)
             this.fit(pane);
         else
             this.drawOn(pane, drawing);
@@ -159,7 +164,7 @@ export class JavaPanes {
     private press(pane: JavaPane, event: MouseEvent): void {
         this.flushMove();
         const { x, y } = this.pointOf(pane, event);
-        if (event.button === 2 || (event.button === 0 && event.ctrlKey)) {
+        if (opensPopup(event)) {
             this.sendEvent(pane, "popup", x, y);
             this.onContextMenu(pane, event);
         } else if (event.button === 0) {

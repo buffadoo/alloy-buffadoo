@@ -1,0 +1,70 @@
+import type { GraphPane } from "./GraphPane";
+import type { Area, Point } from "./Layout";
+
+/** The part of the graphs that the window shows. It is the same for all panes. */
+export class GraphView {
+    /** Whether the graphs get the size of the window when they are shown. */
+    isFitted = true;
+    panes: GraphPane[] = [];
+    drawing: { width: number, height: number } | undefined;
+    private origin: Point = { x: 0, y: 0 };
+    private scale = 1;
+
+    /** Shows the graphs, of which the size is known already, after they are laid out. */
+    show(paneSize: { clientWidth: number, clientHeight: number }): void {
+        if (this.isFitted)
+            this.fit(paneSize);
+        else
+            this.apply();
+    }
+
+    fit(paneSize: { clientWidth: number, clientHeight: number } | undefined = this.panes[0]?.div): void {
+        this.isFitted = true;
+        if (!this.drawing || !paneSize)
+            return;
+        const { clientWidth, clientHeight } = paneSize, { width, height } = this.drawing, margin = 24, top = 52;
+        const scale = Math.min(1.15, (clientWidth - 2 * margin) / width, (clientHeight - top - margin) / height);
+        this.scale = Math.max(0.1, scale);
+        this.origin = { x: Math.max(margin, (clientWidth - width * scale) / 2), y: top };
+        this.apply();
+    }
+
+    // Zooms by the factor and keeps the point of the pane at its place.
+    zoom(factor: number, at?: Point): void {
+        if (this.panes.length === 0)
+            return;
+        const { clientWidth, clientHeight } = this.panes[0].div, point = at || { x: clientWidth / 2, y: clientHeight / 2 };
+        const scale = Math.max(0.1, Math.min(4, this.scale * factor)), change = scale / this.scale, { x, y } = this.origin;
+        this.scale = scale;
+        this.moveTo({ x: point.x - (point.x - x) * change, y: point.y - (point.y - y) * change });
+    }
+
+    move({ x, y }: Point): void {
+        this.moveTo({ x: this.origin.x + x, y: this.origin.y + y });
+    }
+
+    /** Moves the graphs so that an area is in the middle of its pane, large enough to read. */
+    goTo({ x, y, w, h }: Area, { clientWidth, clientHeight }: HTMLElement): void {
+        this.scale = Math.max(0.8, this.scale);
+        this.moveTo({ x: clientWidth / 2 - (x + w / 2) * this.scale, y: clientHeight / 2 - (y + h / 2) * this.scale });
+    }
+
+    /** A distance in the window as a distance in the graphs. */
+    inGraph({ x, y }: Point): Point {
+        return { x: x / this.scale, y: y / this.scale };
+    }
+
+    private moveTo(origin: Point): void {
+        this.isFitted = false;
+        this.origin = origin;
+        this.apply();
+    }
+
+    private apply(): void {
+        const { x, y } = this.origin;
+        for (const { world, div } of this.panes) {
+            world.style.transform = `translate(${x}px, ${y}px) scale(${this.scale})`;
+            div.style.backgroundPosition = `${x}px ${y}px`;
+        }
+    }
+}

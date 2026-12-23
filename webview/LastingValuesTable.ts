@@ -1,4 +1,4 @@
-import { textButton, textDiv } from "./Elements";
+import { element, textButton } from "./Elements";
 import type { GraphLinks } from "./GraphLinks";
 import { type LastingValue, lastingValues } from "./LastingValues";
 import type { ShownInstance } from "./ShownInstance";
@@ -22,7 +22,7 @@ export class LastingValuesTable {
         const values = trace.before === lastStateOf(trace) ? lastingValues(trace.states) : [];
         if (values.length === 0)
             return [];
-        const table = document.createElement("table"), title = textDiv("Set by a step and not changed after it");
+        const table = document.createElement("table"), title = element("div", "stepText", "Set by a step and not changed after it");
         table.className = "changes lasting";
         this.fill(table, trace, values);
         this.links.link(table);

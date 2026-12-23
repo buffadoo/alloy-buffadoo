@@ -92,15 +92,15 @@ export class MenuBar {
     private release(event: MouseEvent): void {
         // An event that a script sends to the window has no element.
         const item = event.target instanceof Element ? event.target.closest<HTMLElement>(".menu > div") : null;
-        if (this.isPressedOnBar && item && item !== this.exportToItem)
-            item.click();
+        if (this.isPressedOnBar && item !== this.exportToItem)
+            item?.click();
         this.isPressedOnBar = false;
     }
 
     // The keys of an open menu, which the graph and the trace do not get.
     private pressKey(event: KeyboardEvent): void {
-        const shown = this.menus.filter(isOpen);
-        if (shown.length === 0 || event.ctrlKey || event.metaKey)
+        const shown = this.menus.filter(isOpen), isCommand = event.ctrlKey || event.metaKey;
+        if (shown.length === 0 || isCommand)
             return;
         const isInExport = this.exportMenu.querySelector(".current") !== null;
         const menu = isInExport ? this.exportMenu : shown.find(m => m !== this.exportMenu);

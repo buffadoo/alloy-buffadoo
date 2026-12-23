@@ -1,4 +1,4 @@
-import { elementById, targetOf } from "./Elements";
+import { elementById } from "./Elements";
 import { EvaluatorPanel } from "./EvaluatorPanel";
 import { ExportDialog, type ExportSizes } from "./ExportDialog";
 import type { Extension } from "./Extension";
@@ -26,10 +26,10 @@ import { TextViews } from "./TextViews";
 import { ThemePanel } from "./ThemePanel";
 import { Toolbar } from "./Toolbar";
 import { TraceOverview } from "./TraceOverview";
-import { lastStateOf } from "./TraceSteps";
 import { TypePanels } from "./TypePanels";
 import { type OpenedParts, VariableTree } from "./VariableTree";
 import type { Drawing, View } from "./View";
+import { VisualizerKeys } from "./VisualizerKeys";
 import { VizCards } from "./VizCards";
 import { WindowMenu } from "./WindowMenu";
 
@@ -123,13 +123,13 @@ export class Visualizer {
         this.exportDialog = new ExportDialog(extension);
         new GraphMenu(instance, this.panes, this.cards, this.filters);
         new MenuBar(instance);
+        new VisualizerKeys(instance, this.results);
     }
 
     /** Starts to show what the extension sends, and tells it that the page is ready. */
     start(): void {
         window.addEventListener("message", ({ data: { method, data } }: MessageEvent<{ method: keyof PageMessages, data: never }>) =>
             this.messageActions[method]?.(data));
-        window.addEventListener("keydown", ev => this.pressKey(ev));
         this.modernItem.addEventListener("click", () => {
             this.setModern(!isModern());
             this.extension.post("modernTheme", { on: isModern() });
@@ -203,31 +203,5 @@ export class Visualizer {
         this.modernItem.textContent = (isOn ? "\u2713 " : "") + "Modern Theme";
         hideMenus();
         this.showAgain();
-    }
-
-    // Up and Down walk through the instances of the results. Left and Right
-    // walk through the steps, and Home and End go to the first and the last one.
-    private pressKey(event: KeyboardEvent): void {
-        const target = targetOf(event), hasModifier = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
-        const isInput = ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName) || (target as HTMLElement).isContentEditable;
-        if (isInput || hasModifier)
-            return;
-        if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-            event.preventDefault();
-            this.results.openNeighbour(event.key === "ArrowUp" ? -1 : 1);
-            return;
-        }
-        const { trace } = this.instance;
-        if (!trace)
-            return;
-        const { before } = trace, last = lastStateOf(trace);
-        const steps: { [key: string]: number | undefined } = { ArrowLeft: before - 1, ArrowRight: before + 1, Home: 0, End: last };
-        const wanted = steps[event.key];
-        if (wanted === undefined)
-            return;
-        event.preventDefault();
-        const step = Math.max(0, Math.min(last, wanted));
-        if (step !== before)
-            this.instance.showStep(step);
     }
 }

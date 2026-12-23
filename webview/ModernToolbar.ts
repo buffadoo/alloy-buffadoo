@@ -1,4 +1,4 @@
-import { elementById, group, textButton, textSpan } from "./Elements";
+import { element, elementById, textButton, textSpan } from "./Elements";
 import { menuItem, openMenuBelow } from "./Menus";
 import { MoreMenu } from "./MoreMenu";
 import type { ProjectionMenus } from "./ProjectionMenus";
@@ -7,7 +7,7 @@ import type { Toolbar } from "./Toolbar";
 import { toolbarButtons } from "./ToolbarButtons";
 import { isEndOfTrace, lastStateOf, stepCount, stepNumber } from "./TraceSteps";
 import type { ActionItem, Trace, View } from "./View";
-import { withoutModulePaths } from "./VizCards";
+import { withoutModulePaths } from "./ModelNames";
 
 const viewNames: { [mode: string]: string } = { viz: "Graph", table: "Table", tree: "Tree", txt: "Text" };
 const newNames = ["path", "next", "config", "init", "fork"];
@@ -40,11 +40,11 @@ export class ModernToolbar {
         const placedNames = [...Object.keys(viewNames), ...newNames, ...namesInMenu, ...(trace ? namesOfSteps : [])];
         const others = visible.filter(b => !placedNames.includes(b.name));
         this.toolbar.replaceChildren(
-            ...(views.length > 0 ? [group("views", views)] : []),
+            ...(views.length > 0 ? [element("div", "views", ...views)] : []),
             ...(trace ? this.stepButtons(trace) : []), textSpan("", "space"),
             ...others.flatMap(b => b.name === "projection" ? this.projectionButtons(b, view) :
                 [this.buttonOf(b, otherNames[b.name] ?? sentenceCase(b.text))]),
-            group("last", [...this.newButtons(named(newNames)), textButton("\u22ef", "More", button => this.moreMenu.openBelow(button))]));
+            element("div", "last", ...this.newButtons(named(newNames)), textButton("\u22ef", "More", button => this.moreMenu.openBelow(button))));
     }
 
     private buttonOf({ name, enabled }: ActionItem, text: string): HTMLButtonElement {
@@ -76,7 +76,7 @@ export class ModernToolbar {
                     item.classList.toggle("disabled", !enabled);
                     return item;
                 }))));
-        return [group("new", parts)];
+        return [element("div", "new", ...parts)];
     }
 
     private projectionButtons(b: ActionItem, { projection: { changesOnly, inside } }: View): HTMLElement[] {
