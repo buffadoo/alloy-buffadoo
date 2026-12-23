@@ -1,30 +1,92 @@
 # Alloy (Buffadoo)
 
-Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. The extension includes the analyzer, a C++ version of Alloy, so you do not need Java.
+Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. The extension includes the analyzer, a C++ version of Alloy, so you do not need Java. It also adds three checks and value sigs to Alloy.
 
-![A model, and beside it the results of its commands and a trace in the visualizer](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/overview.png)
+Alloy was designed by [Daniel Jackson](https://people.csail.mit.edu/dnj/) and his students at MIT, and is now developed by the Alloy community. To learn the language, start with the [official documentation of Alloy](https://alloytools.org/documentation.html) or with Jackson's book [Software Abstractions](https://alloytools.org/book.html).
 
-## What you can do
+![Running a model: a guest checks in and checks out, and then a counterexample in which a guest checks in to two rooms](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/run.gif)
 
-**Run commands.** Each `run` and `check` has a link above it. The results are in a window beside the model, with a card for each command. Click a card to see its instance or counterexample. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next instance, and <kbd>←</kbd> and <kbd>→</kbd> to the previous and the next step of a trace. *Move Results to a New Window* gives the results a window of their own.
+## What is Alloy?
 
-**Check all traces.** Three commands examine traces of any length:
+Alloy is a language to describe a design in a precise way, and a tool that searches the design for mistakes. You use it for formal data modelling and as a formal method.
 
-| Command | What it checks |
-|---|---|
-| *Check Refinement* | Every trace of a detailed model is an instance of a trace of a coarse model. |
-| *Check Reachability* | Something can always happen again, such as a room that becomes free. |
-| *Check Machine Closure* | An assumption does not leave out more traces than you want. |
+**Formal data modelling.** A data model says which things there are and how they are related, as in a class diagram of UML. In Alloy, you also write down the rules for the data, and how the data can change. Alloy is based on the sets and relations of the language Z, and Jackson chose the parts of Z that are needed for [object models](https://groups.csail.mit.edu/sdg/pubs/2002/alloy-journal.pdf). Because the meaning of each rule is exact, a tool can check whether the rules together do what you want.
 
-**Use a set or a tuple as an atom.** A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[alice + bob]` is the group of the guests Alice and Bob:
+**Lightweight formal methods.** With formal methods you use mathematics to find mistakes in a design before you build it, when they are still cheap to repair. A complete description with a proof is too expensive for most projects. Jackson and Jeannette Wing therefore proposed [lightweight formal methods](https://people.csail.mit.edu/dnj/publications/ieee96-roundtable.html): you describe only the part of the design with the largest risks, and a tool does the analysis. They call such an analysis "a benefit unique to formal approaches". A test tries only a few cases, but Alloy tries every case up to a given size.
+
+### An example
+
+This is a hotel in which guests check in and check out:
+
+```alloy
+sig Guest {}
+sig Room { var guest: lone Guest }
+
+pred checkIn[r: Room, g: Guest] {
+  no r.guest
+  guest' = guest + r->g
+}
+pred checkOut[r: Room] {
+  some r.guest
+  guest' = guest - r->Guest
+}
+fact {
+  no guest
+  always (guest' = guest
+    or some r: Room | checkOut[r]
+    or some g: Guest | checkIn[r, g])
+}
+
+run aRoomBecomesFree {
+  eventually some r: Room | checkOut[r]
+}
+check oneRoomPerGuest {
+  always all g: Guest | lone guest.g
+}
+```
+
+You ask Alloy two kinds of questions:
+
+- With `run`, you ask for an example. Here, Alloy shows a guest who checks in and checks out.
+- With `check`, you ask whether something is always true. Here, Alloy finds a counterexample: a guest checks in to two rooms. You then decide whether that is a mistake in the design, or whether guests can have two rooms.
+
+Alloy tries all possibilities with a small number of guests and rooms, by default at most three of each, and at most ten steps. Most mistakes already show up in such a small example.
+
+## What this extension adds to Alloy
+
+A trace is a series of states, such as the hotel after each check-in and check-out. The extension has three checks that examine traces of any length. In general, you cannot write them as a `check` command.
+
+### Check Refinement
+
+You can develop a model in steps. You start with a coarse model and add details when you know more. *Check Refinement* checks that every trace of the detailed model is still an instance of a trace of the coarse model.
+
+In a coarse model of the hotel, guests can only enter their own room. Later you add the key cards and the locks. If a guest can still enter with an old card after check-out, you see the trace in which this happens.
+
+![Check Refinement for two detailed models: the first has no counterexample, and in the second a guest enters the room after check-out](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/refinement.gif)
+
+### Check Reachability
+
+*Check Reachability* checks that something can always happen again. For example, a room can always become free again, whatever happened before.
+
+### Check Machine Closure
+
+You often add an assumption to a model, such as "no guest stays forever". *Check Machine Closure* checks that the assumption does not leave out more traces than you want.
+
+### Value sigs
+
+With a value sig you can use a set or a tuple as an atom. A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[alice + bob]` is the group of the guests Alice and Bob:
 
 ```alloy
 value sig Group { guests: some Guest }
 ```
 
-Java Alloy cannot open a model with a value sig.
+[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md). Java Alloy does not have these checks, and cannot open a model with a value sig.
 
-[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md).
+## Run a model and look at its instances
+
+![A model, and beside it the results of its commands and a trace in the visualizer](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/overview.png)
+
+**Run commands.** Each `run` and `check` has a link above it. The results are in a window beside the model, with a card for each command. Click a card to see its instance or counterexample. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next instance, and <kbd>←</kbd> and <kbd>→</kbd> to the previous and the next step of a trace. *Move Results to a New Window* gives the results a window of their own.
 
 **Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace, it lists the steps with the name of their predicate. The table and the text show in yellow what a step changes. You can give the first state and the steps a text with comments such as `// step 1: The lamp is off.`
 
@@ -88,4 +150,4 @@ Turn off other extensions for Alloy, because they give the same files a second l
 
 ## Credits
 
-Alloy is made by the [Alloy community](https://alloytools.org/). The checks of all traces use the tools of [mCRL2](https://www.mcrl2.org/). This extension began as a version of the [Alloy extension of Arash Sahebolamri](https://github.com/s-arash/VSCodeAlloyExtension) and was written anew in version 0.2.0.
+Alloy was designed by [Daniel Jackson](https://people.csail.mit.edu/dnj/) and his students at MIT, and is developed by the [Alloy community](https://alloytools.org/). The checks of all traces use the tools of [mCRL2](https://www.mcrl2.org/). This extension began as a version of the [Alloy extension of Arash Sahebolamri](https://github.com/s-arash/VSCodeAlloyExtension) and was written anew in version 0.2.0.

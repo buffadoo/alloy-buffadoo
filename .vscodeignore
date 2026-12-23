@@ -7,7 +7,7 @@
 !syntaxes/**
 !webview/*.html
 !webview/*.css
-!images/**
+!images/icon.png
 !out/extension.js
 !out/visualizer.js
 !bin/**
