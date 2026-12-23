@@ -11,7 +11,7 @@ sig Room {
 sig Lock { room: disj one Room, var key: one Key }
 one sig Desk { var issued: Room -> one Key }  // the newest key for each room
 
-// A value. The desk issues the keys in their order, and starts again after the last one.
+// A value. The keys are issued in their order. After the last key, the first one is issued again.
 sig Key {}
 fun keyAfter [k: Key]: Key { k = last implies first else k.next }
 
@@ -49,7 +49,7 @@ pred initialState {
   no assignedTo and no inside and no card
   all l: Lock | l.key = first and Desk.issued[l.room] = first
 }
-// The desk assigns the room, and puts the next key on the card of the guest.
+// The room is assigned to the guest, and the card of the guest has the next key.
 pred checkIn [g: Guest, r: Room] {
   assign[g, r]
   let k = keyAfter[Desk.issued[r]] {
@@ -62,8 +62,8 @@ pred sameKeys { card' = card and issued' = issued }
 pred sameLocks { key' = key }
 pred otherSteps { sameKeys and sameLocks and (nothing or some r: Room | checkOut[r] or some g: Guest | leave[g, r]) }
 
-// Design 1: the lock has no connection to the desk. It accepts its key and the next key.
-// The next key then replaces its key.
+// Design 1: the locks have no connection to the desk. A lock opens with its key and with the next key.
+// When it is opened with the next key, that key becomes the key of the lock.
 pred enterWithCard [g: Guest, l: Lock] {
   enter[g, l.room] and sameKeys
   let k = g.card[l.room] {
@@ -77,7 +77,7 @@ pred LocksWithoutConnection {
     (some r: Room | checkIn[g, r] and sameLocks) or (some l: Lock | enterWithCard[g, l]))
 }
 
-// Design 2: the desk sends each new key to the lock.
+// Design 2: the locks are connected to the desk. The key of the lock is replaced at check-in.
 pred LocksWithConnection {
   initialState
   always (otherSteps or some g: Guest, l: Lock |

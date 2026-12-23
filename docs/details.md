@@ -31,6 +31,8 @@ In [lock.als](../examples/lock.als), processes request a lock. The hidden variab
 | `QueueUse` | `LockWithLiveness` | No | A process can keep the lock forever. |
 | `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
 
+In [roomKeys.als](../examples/roomKeys.als), the coarse model is `RoomOccupancy`, and the detailed models are `LocksWithoutConnection` and `LocksWithConnection`. The hidden variables are `Guest.card`, `Lock.key` and `Desk.issued`, and the scope is `3 but 1 Room`. In regular Alloy, `check { LocksWithoutConnection implies RoomOccupancy }` gives the same counterexample.
+
 In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse model. `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` for `exactly 2 Room` when `Guest.reservedRoom` is hidden.
 
 ## Check Reachability
