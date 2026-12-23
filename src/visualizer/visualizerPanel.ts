@@ -28,7 +28,7 @@ export class VisualizerPanel {
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
-    private readonly actionsOfPage: { [method: string]: (data: any) => unknown };
+    private readonly actionsOfPage: Map<string, (data: any) => unknown>;
     private panel: vscode.WebviewPanel | undefined;
     private pageIsReady = false;
     /** The messages that make the page show the current view when VS Code loads it again. */
@@ -59,7 +59,7 @@ export class VisualizerPanel {
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
         const imageExport = new ImageExport(this.requests, (method, data) => this.post({ method, data }));
-        this.actionsOfPage = {
+        this.actionsOfPage = new Map(Object.entries<(data: any) => unknown>({
             ...this.results.actionsOfPage,
             ready: () => this.showAgain(),
             measuredTexts: data => this.requests.notify('MeasuredTexts', data),
@@ -75,7 +75,7 @@ export class VisualizerPanel {
             copyInstance: () => this.sendInstanceToCopy(),
             saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
-        };
+        }));
         client.onNotification('alloy/measureTexts', data => this.measureTexts(data));
         client.onNotification('alloy/showViz', data => this.showView(data));
         client.onNotification('alloy/showGraph', data => this.showGraph(data));
@@ -220,7 +220,11 @@ export class VisualizerPanel {
             { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] });
         this.pageIsReady = false;
         this.viewMessages = [];
-        panel.webview.onDidReceiveMessage(({ method, data }: PageMessage) => this.actionsOfPage[method]?.(data));
+        panel.webview.onDidReceiveMessage(({ method, data }: PageMessage) => {
+            const action = this.actionsOfPage.get(method);
+            if (typeof action === 'function')
+                action(data);
+        });
         panel.onDidDispose(() => this.forgetPanel());
         panel.webview.html = this.page.withTheme(Settings.modernTheme);
         this.panel = panel;

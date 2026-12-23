@@ -87,12 +87,12 @@ async function scenario() {
         const links = history.instanceLinks.slice(0, 2), { results, actionsOfPage } = visualizer;
         const shows = link => until(() => results.shownLink === link && results.shownFile
             && fs.realpathSync(link.slice(5)) === results.shownFile, link);
-        actionsOfPage.openResult({ link: links[0] });
+        actionsOfPage.get("openResult")({ link: links[0] });
         await shows(links[0]);
         // The first of these instances is skipped when the second comes while it opens.
-        actionsOfPage.openResult({ link: links[1] });
-        actionsOfPage.openResult({ link: links[0] });
-        actionsOfPage.openResult({ link: links[1] });
+        actionsOfPage.get("openResult")({ link: links[1] });
+        actionsOfPage.get("openResult")({ link: links[0] });
+        actionsOfPage.get("openResult")({ link: links[1] });
         await shows(links[1]);
     });
     await step("draw the graphs for an export and for the theme of Java Alloy", async () => {
@@ -101,12 +101,12 @@ async function scenario() {
         const view = () => visualizer.viewMessages.find(({ method }) => method === "showViz").data;
         const isDrawn = () => view().panes[0].width > 0;
         const open = async name => {
-            actionsOfPage.openResult({ link: name });
+            actionsOfPage.get("openResult")({ link: name });
             await until(() => results.shownFile === fs.realpathSync(name.slice(5)), name);
         };
         assert.ok(view().panes[0].graph.boxes.length > 0);
         assert.ok(!isDrawn());
-        await actionsOfPage.exportDialog({ id: view().id, pane: 0 });
+        await actionsOfPage.get("exportDialog")({ id: view().id, pane: 0 });
         assert.ok(isDrawn());
         await open(other);
         assert.ok(!isDrawn());
@@ -117,7 +117,7 @@ async function scenario() {
         assert.ok(isDrawn());
         await settings.update("modernTheme", undefined, vscode.ConfigurationTarget.Global);
         await until(() => !isDrawn(), "no drawing in the modern theme");
-        actionsOfPage.fileMenu({ id: view().id, item: "closeAll" });
+        actionsOfPage.get("fileMenu")({ id: view().id, item: "closeAll" });
         await until(() => results.shownLink === undefined, "no instance");
         assert.ok(visualizer.isShown);
     });
