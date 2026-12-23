@@ -1,3 +1,4 @@
+import { RequestedInstance } from './requestedInstance';
 import { VisualizerAction, VisualizerView } from './visualizerView';
 
 type Projection = VisualizerView['projection'];
@@ -18,6 +19,7 @@ export class VisualizerDefaults {
     ]);
     private instanceOpened = false;
     private shownInstanceFile = '';
+    private shownThemeFile = '';
     private needsMagicLayout = false;
     private showsTrace = false;
     themeSetByUser = false;
@@ -32,11 +34,30 @@ export class VisualizerDefaults {
     }
 
     /**
+     * How the server must open the instance of a link of a result, with all the
+     * choices, so that it makes and sends the view once. The modern theme lays
+     * out the graphs itself.
+     */
+    requestedInstance(link: string, isModern: boolean): RequestedInstance {
+        const isShown = link === `XML: ${this.shownInstanceFile}`;
+        const actions: RequestedInstance['actions'] = [{ action: 'layout', on: !isModern }];
+        for (const action of this.choicesToMake.keys())
+            actions.push({ action, on: true });
+        this.choicesToMake.clear();
+        if (isShown)
+            return { link, actions };
+        if (!this.themeSetByUser && !this.shownThemeFile)
+            actions.push({ action: 'magicLayout', withoutProjectionOfTrace: true });
+        return { link, state: 0, actions };
+    }
+
+    /**
      * The action that the server must do before the view is shown. The server
      * answers it with the changed view.
      */
     actionBefore(view: VisualizerView): VisualizerAction | undefined {
         this.showsTrace = typeof view.projection.changesOnly === 'boolean';
+        this.shownThemeFile = view.themeFile;
         for (const [action, valueIn] of this.choicesToMake) {
             const value = valueIn(view.projection);
             if (typeof value !== 'boolean')

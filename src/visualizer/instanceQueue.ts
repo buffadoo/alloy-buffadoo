@@ -2,7 +2,7 @@
  * Opens one instance at a time. When the user asks for more instances while
  * one opens, only the last of them opens after it.
  */
-export class InstanceOpenings {
+export class InstanceQueue {
     private isOpening = false;
     private nextLink: string | undefined;
 

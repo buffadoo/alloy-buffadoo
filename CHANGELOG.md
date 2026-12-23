@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7
+
+- An instance opens faster. The server makes and sends it once with all the choices of the visualizer, instead of three or four times, and draws the graphs itself only for the theme of Java Alloy and for an export.
+
 ## 0.3.6
 
 - The visualizer draws graphs with many arrows faster, about twice as fast for a graph with 64 boxes and hundreds of arrows. The places of the boxes and arrows are the same.

@@ -2,7 +2,7 @@
   "name": "alloy-buffadoo",
   "displayName": "Alloy (Buffadoo)",
   "description": "Write, run and visualize Alloy 6 models. Browse instances with the arrow keys and filter their graphs. Includes the analyzer.",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "publisher": "Buffadoo",
   "license": "SEE LICENSE IN LICENCE",
   "icon": "images/icon.png",
@@ -300,7 +300,7 @@
     "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js",
     "vscode:prepublish": "npm run check && npm run build:page -- --minify && npm run build:extension -- --minify",
     "package-extension": "node scripts/package.js",
-    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceOpenings.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && esbuild webview/GraphFilter.ts webview/LastingValues.ts webview/RunResults.ts webview/VizLayout.ts --bundle --platform=node --format=cjs --outdir=out/test/webview && node --test test/*.test.js",
+    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceQueue.ts src/visualizer/serverLayout.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && esbuild webview/GraphFilter.ts webview/LastingValues.ts webview/RunResults.ts webview/VizLayout.ts --bundle --platform=node --format=cjs --outdir=out/test/webview && node --test test/*.test.js",
     "test:editor": "npm run build && node test/editor/start.js"
   },
   "devDependencies": {

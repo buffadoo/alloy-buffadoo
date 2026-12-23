@@ -7,7 +7,8 @@ import { LanguageServer } from '../server/languageServer';
 import { Settings } from '../settings';
 import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
-import { InstanceOpenings } from './instanceOpenings';
+import { InstanceQueue } from './instanceQueue';
+import { ServerLayout } from './serverLayout';
 import { ThemeMenu } from './themeMenu';
 import { VisualizerDefaults } from './visualizerDefaults';
 import { VisualizerPage } from './visualizerPage';
@@ -35,7 +36,8 @@ export class VisualizerPanel {
     private shownId: number | undefined;
     private idWithMode: number | undefined;
     private takesFocus = false;
-    private readonly openings: InstanceOpenings;
+    private readonly instanceQueue: InstanceQueue;
+    private readonly serverLayout = new ServerLayout(on => this.doIfShown({ action: 'layout', on }));
 
     constructor(
         server: LanguageServer,
@@ -46,9 +48,9 @@ export class VisualizerPanel {
     ) {
         const { client } = server;
         this.results = new RunResultsColumn(history, actionsOfResults, (method, data) => this.post({ method, data }));
-        this.openings = new InstanceOpenings(link => {
-            this.defaults.expectInstance();
-            void server.openResult(link);
+        this.instanceQueue = new InstanceQueue(link => {
+            this.serverLayout.noteInstance(!Settings.modernTheme);
+            void server.openInstance(this.defaults.requestedInstance(link, Settings.modernTheme));
         });
         this.requests = new VisualizerRequests(client);
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
@@ -62,8 +64,8 @@ export class VisualizerPanel {
             closeGraph: data => this.requests.notify('CloseGraph', data),
             vizAction: data => this.doActionOfUser(data),
             themeMenu: data => themeMenu.choose(data),
-            fileMenu: data => fileMenu.choose(data),
-            exportDialog: data => imageExport.openDialog(data),
+            fileMenu: data => data.item === 'dot' ? this.serverLayout.doWithDrawing(() => fileMenu.choose(data)) : fileMenu.choose(data),
+            exportDialog: data => this.serverLayout.doWithDrawing(() => imageExport.openDialog(data)),
             exportImage: data => imageExport.exportImage(data),
             pngPixels: data => imageExport.writePng(data),
             modernTheme: data => Settings.setModernTheme(data.on)
@@ -74,7 +76,7 @@ export class VisualizerPanel {
         client.onNotification('alloy/closeViz', () => this.showNoInstance());
         client.onDidChangeState(({ newState }) => {
             if (newState === State.Stopped)
-                this.openings.reset();
+                this.instanceQueue.reset();
         });
     }
 
@@ -89,7 +91,7 @@ export class VisualizerPanel {
     }
 
     openInstance(link: string): void {
-        this.openings.request(link);
+        this.instanceQueue.request(link);
     }
 
     /** Gives the panel the focus when the instance that opens arrives. */
@@ -106,6 +108,12 @@ export class VisualizerPanel {
 
     applyTheme(): void {
         this.post({ method: 'modernTheme', data: { on: Settings.modernTheme } });
+        this.serverLayout.switch(!Settings.modernTheme);
+    }
+
+    private doIfShown(action: { action: string, [option: string]: unknown }): void {
+        if (this.shownId !== undefined)
+            this.requests.do({ id: this.shownId, ...action });
     }
 
     /** Shows only the results after the server closed its last instance. */
@@ -115,7 +123,7 @@ export class VisualizerPanel {
         if (this.panel)
             this.panel.title = VisualizerPanel.titleWithoutInstance;
         this.post({ method: 'closeViz', data: {} });
-        if (this.openings.complete())
+        if (this.instanceQueue.complete())
             this.results.markLink(undefined);
     }
 
@@ -140,8 +148,13 @@ export class VisualizerPanel {
             panel.reveal(panel.viewColumn, false);
         this.takesFocus = false;
         this.viewMessages = [];
+        // The cards stay where the user put them during an export.
+        if (this.serverLayout.completeForExport()) {
+            this.viewMessages.push({ method: 'showViz', data: view });
+            return;
+        }
         this.keepAndPost({ method: 'showViz', data: view });
-        if (this.openings.complete())
+        if (this.instanceQueue.complete())
             this.results.markFile(view.file);
     }
 
@@ -189,10 +202,9 @@ export class VisualizerPanel {
 
     private forgetPanel(): void {
         this.panel = undefined;
-        if (this.shownId !== undefined)
-            this.requests.do({ id: this.shownId, action: 'closeAll' });
+        this.doIfShown({ action: 'closeAll' });
         this.shownId = undefined;
-        this.openings.reset();
+        this.instanceQueue.reset();
         this.results.markLink(undefined);
     }
 

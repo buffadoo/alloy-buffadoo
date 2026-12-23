@@ -94,7 +94,30 @@ async function scenario() {
         actionsOfPage.openResult({ link: links[0] });
         actionsOfPage.openResult({ link: links[1] });
         await shows(links[1]);
-        actionsOfPage.fileMenu({ id: 0, item: "closeAll" });
+    });
+    await step("draw the graphs for an export and for the theme of Java Alloy", async () => {
+        const { actionsOfPage, results } = visualizer, link = results.shownLink;
+        const [other] = history.instanceLinks.filter(name => name !== link);
+        const view = () => visualizer.viewMessages.find(({ method }) => method === "showViz").data;
+        const isDrawn = () => view().panes[0].width > 0;
+        const open = async name => {
+            actionsOfPage.openResult({ link: name });
+            await until(() => results.shownFile === fs.realpathSync(name.slice(5)), name);
+        };
+        assert.ok(view().panes[0].graph.boxes.length > 0);
+        assert.ok(!isDrawn());
+        await actionsOfPage.exportDialog({ id: view().id, pane: 0 });
+        assert.ok(isDrawn());
+        await open(other);
+        assert.ok(!isDrawn());
+        const settings = vscode.workspace.getConfiguration("alloy");
+        await settings.update("modernTheme", false, vscode.ConfigurationTarget.Global);
+        await until(isDrawn, "drawing after the change of the theme");
+        await open(link);
+        assert.ok(isDrawn());
+        await settings.update("modernTheme", undefined, vscode.ConfigurationTarget.Global);
+        await until(() => !isDrawn(), "no drawing in the modern theme");
+        actionsOfPage.fileMenu({ id: view().id, item: "closeAll" });
         await until(() => results.shownLink === undefined, "no instance");
         assert.ok(visualizer.isShown);
     });

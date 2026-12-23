@@ -3,6 +3,7 @@ import {
     CodeLens, LanguageClient, LanguageClientOptions, Middleware, ServerOptions, State, SymbolInformation
 } from 'vscode-languageclient/node';
 import { Settings } from '../settings';
+import { RequestedInstance } from '../visualizer/requestedInstance';
 import { alloyProgram } from './alloyProgram';
 import { JavaAlloy } from './javaAlloy';
 import { RunTarget } from './runTarget';
@@ -60,6 +61,11 @@ export class LanguageServer {
     /** Opens the instance or marks the unsat core that a link of a result names. */
     openResult(link: string): Promise<void> {
         return this.client.sendNotification('OpenModel', new UnwrappedParameter(link));
+    }
+
+    /** Opens an instance and does the actions of the client before it shows it, which Java's server cannot. */
+    openInstance(requested: RequestedInstance): Promise<void> {
+        return this.client.sendNotification('OpenModel', requested);
     }
 
     /** The commands of a model with their titles. The server sends the list before it answers the request. */
