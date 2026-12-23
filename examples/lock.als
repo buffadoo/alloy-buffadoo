@@ -1,7 +1,7 @@
 // A lock that at most one process has. docs/details.md explains the checks of this model.
 
 sig Process {}
-one sig Lock { var process: lone Process }  // the process that has the lock
+one sig Lock { var process: lone Process }  // the process that holds the lock
 one sig Queue {
   var firstRequest: lone Process,  // the process that gets the lock next
   var secondRequest: lone Process
@@ -14,7 +14,7 @@ pred LockUse {
   always (no Lock.process or no Lock.process' or Lock.process' = Lock.process)
 }
 
-// Liveness: in every state, there is a later state in which no process has the lock.
+// Liveness: in every state, there is a later state in which no process holds the lock.
 pred liveness { always eventually no Lock.process }
 pred LockWithLiveness { LockUse and liveness }
 
