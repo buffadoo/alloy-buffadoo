@@ -23,7 +23,7 @@ function itemsOf(menuId: string): HTMLElement[] {
 
 /** The menu of the modern look with the items of all menus of the menu bar. */
 export class MoreMenu {
-    constructor(private readonly instance: ShownInstance, private readonly copyImage: () => void) {}
+    constructor(private readonly instance: ShownInstance) {}
 
     openBelow(button: HTMLElement): void {
         const exports = itemsOf("exportMenu").map(item => {
@@ -34,7 +34,7 @@ export class MoreMenu {
         const windows = itemsOf("windowMenu").map(copiedItem);
         openMenuBelow(elementById("moreMenu"), button, [
             heading("File"), ...itemsOf("fileMenu").filter(item => item.id !== "exportToItem").map(copiedItem), ...exports,
-            heading("Instance"), menuItem("Copy Image of the Graphs", () => this.copyImage()), ...itemsOf("instanceMenu").map(copiedItem),
+            heading("Instance"), ...itemsOf("instanceMenu").map(copiedItem),
             heading("Theme"), menuItem("Magic Layout...", () => this.instance.chooseThemeItem("magic")), ...itemsOf("themeMenu").map(copiedItem),
             ...(windows.length > 0 ? [heading("Open instances"), ...windows] : [])]);
     }

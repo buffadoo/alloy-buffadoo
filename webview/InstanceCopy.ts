@@ -30,6 +30,7 @@ interface CopiedGraph {
 interface CopiedInstance {
     text: string;
     html: string;
+    images: string[];
 }
 
 function isInput(target: Element): boolean {
@@ -38,7 +39,8 @@ function isInput(target: Element): boolean {
 
 /**
  * The copy of the shown instance: the command and its result, all states, and
- * the graphs of the shown step. The clipboard gets it as text and as HTML. A program
+ * the graphs of the shown step. The clipboard gets it as text, as HTML and as a
+ * picture of the graphs, of which a program takes what it can. A program
  * can leave out the images of the HTML, so both also have the graphs in the
  * language of Mermaid and the names of files with their images.
  */
@@ -73,20 +75,21 @@ export class InstanceCopy {
             this.instance.post("copyFailed", { reason: String(await image.then(() => error, reason => reason)) });
             return;
         }
-        this.confirm();
+        this.confirm("copyImage");
     }
 
     async copy(): Promise<void> {
         const copied = this.request().then(content => this.make(content));
-        const blob = (type: string, part: keyof CopiedInstance) => copied.then(instance => new Blob([instance[part]], { type }));
+        const blob = (type: string, part: "text" | "html") => copied.then(instance => new Blob([instance[part]], { type }));
         try {
             // The browser allows the write only directly after the click or the key, so it gets the promises.
-            await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob("text/plain", "text"), "text/html": blob("text/html", "html") })]);
+            await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob("text/plain", "text"), "text/html": blob("text/html", "html"),
+                "image/png": copied.then(({ images }) => imageBeside(images)) })]);
         } catch (error) {
             this.instance.post("copyFailed", { reason: String(error), text: await copied.then(({ text }) => text, () => undefined) });
             return;
         }
-        this.confirm();
+        this.confirm("copyInstance");
     }
 
     take(content: InstanceContent): void {
@@ -118,7 +121,7 @@ export class InstanceCopy {
             picture.alt = name;
             return [element("h3", "", name), picture, element("p", "", fileOf(place)), ...(graph ? [element("pre", "", mermaidOf(graph))] : [])];
         }), element("pre", "", states));
-        return { text, html: page.outerHTML };
+        return { text, html: page.outerHTML, images: graphs.map(({ image }) => image) };
     }
 
     private async graphs(view: View): Promise<CopiedGraph[]> {
@@ -151,11 +154,11 @@ export class InstanceCopy {
         return graphs;
     }
 
-    private confirm(): void {
-        const button = document.getElementById("copyInstance");
+    private confirm(buttonId: "copyInstance" | "copyImage"): void {
+        const button = document.getElementById(buttonId), text = buttonId === "copyInstance" ? "Copy" : "Copy image";
         if (!button)
             return;
         button.textContent = "Copied";
-        setTimeout(() => { button.textContent = "Copy"; }, 1500);
+        setTimeout(() => { button.textContent = text; }, 1500);
     }
 }

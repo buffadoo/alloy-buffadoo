@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.10
+
+- Copy also puts a picture of the graphs on the clipboard, for programs that do not take the images inside the formatted text.
+- The item Copy Image of the Graphs is now the button Copy image beside Copy.
+
 ## 0.3.9
 
 - A copied instance also has its graphs when a program leaves out the images: as text in the language of Mermaid, and as the names of image files in the temporary folder.

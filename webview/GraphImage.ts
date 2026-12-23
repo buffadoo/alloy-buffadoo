@@ -54,6 +54,8 @@ export async function imageOfCards({ world }: GraphPane, size: { width: number, 
 
 /** The images beside each other, with a line between them, as one PNG. */
 export async function imageBeside(addresses: string[]): Promise<Blob> {
+    if (addresses.length === 0)
+        throw new Error("The instance has no graph.");
     const images = await Promise.all(addresses.map(async address => {
         const image = new Image();
         image.src = address;

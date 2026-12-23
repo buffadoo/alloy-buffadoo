@@ -25,8 +25,8 @@ export class ModernToolbar {
     private readonly moreMenu: MoreMenu;
 
     constructor(private readonly instance: ShownInstance, private readonly javaToolbar: Toolbar,
-                private readonly projectionMenus: ProjectionMenus, private readonly copyInstance: () => void, copyImage: () => void) {
-        this.moreMenu = new MoreMenu(instance, copyImage);
+                private readonly projectionMenus: ProjectionMenus, private readonly copyInstance: () => void, private readonly copyImage: () => void) {
+        this.moreMenu = new MoreMenu(instance);
     }
 
     show(view: View): void {
@@ -42,7 +42,7 @@ export class ModernToolbar {
         this.toolbar.replaceChildren(
             ...(views.length > 0 ? [element("div", "views", ...views)] : []),
             ...(trace ? this.stepButtons(trace) : []), textSpan("", "space"),
-            ...(mode === "table" ? this.changesButton(view) : []), this.copyButton(),
+            ...(mode === "table" ? this.changesButton(view) : []), ...this.copyButtons(),
             ...others.flatMap(b => b.name === "projection" ? this.projectionButtons(b, view) :
                 [this.buttonOf(b, otherNames[b.name] ?? sentenceCase(b.text))]),
             element("div", "last", ...this.newButtons(named(newNames)), textButton("\u22ef", "More", button => this.moreMenu.openBelow(button))));
@@ -80,10 +80,12 @@ export class ModernToolbar {
         return [element("div", "new", ...parts)];
     }
 
-    private copyButton(): HTMLElement {
+    private copyButtons(): HTMLElement[] {
         const button = textButton("Copy", "Copy the command, all states and the graphs of this instance", () => this.copyInstance());
         button.id = "copyInstance";
-        return button;
+        const imageButton = textButton("Copy image", "Copy only a picture of the graphs", () => this.copyImage());
+        imageButton.id = "copyImage";
+        return [button, imageButton];
     }
 
     // An instance without a trace has no changes.
