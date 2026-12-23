@@ -26,7 +26,7 @@ In [lock.als](../examples/lock.als), processes request a lock. The hidden variab
 
 | Detailed | Coarse | Refines | Reason |
 |---|---|---|---|
-| `QueueUse` | `LockUse` | Yes | At most one process holds the lock, and it is released before another process gets it. |
+| `QueueUse` | `LockUse` | Yes | Only one process at a time gets the lock, and it is released before the next one gets it. |
 | `QueueWithPreemption` | `LockUse` | No | The lock goes directly from one process to another. |
 | `QueueUse` | `LockWithLiveness` | No | A process can keep the lock forever. |
 | `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
