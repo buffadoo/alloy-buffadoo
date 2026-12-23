@@ -22,13 +22,13 @@ You choose what is compared:
 - When the visible variables can stay the same forever in the detailed model, the coarse model must allow this too.
 - Both predicates can have liveness and fairness.
 
-In [lock.als](../examples/lock.als), processes request a lock. The hidden variables are `firstRequest`, `secondRequest` and `stoppedProcess`:
+In [lock.als](../examples/lock.als), processes request a lock. The hidden variables are `Queue.firstRequest`, `Queue.secondRequest` and `stoppedProcess`:
 
 | Detailed | Coarse | Refines | Reason |
 |---|---|---|---|
-| `Queue` | `Lock` | Yes | At most one process has the lock, and it is released before another process gets it. |
-| `QueueWithPreemption` | `Lock` | No | The lock goes directly from one process to another. |
-| `Queue` | `LockWithLiveness` | No | A process can keep the lock forever. |
+| `QueueUse` | `LockUse` | Yes | At most one process has the lock, and it is released before another process gets it. |
+| `QueueWithPreemption` | `LockUse` | No | The lock goes directly from one process to another. |
+| `QueueUse` | `LockWithLiveness` | No | A process can keep the lock forever. |
 | `FairQueue` | `LockWithLiveness` | Yes | `releaseLock` has weak fairness. |
 
 In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse model. `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` for `exactly 2 Room` when `Guest.reservedRoom` is hidden.
@@ -66,6 +66,6 @@ In [hotel.als](../examples/hotel.als), the hidden variable belongs to the coarse
 
 | Message | What to do |
 |---|---|
-| `The traces have liveness or fairness, which is not covered.` | Examine the traces without fairness, such as `Queue` and not `FairQueue`. |
+| `The traces have liveness or fairness, which is not covered.` | Examine the traces without fairness, such as `QueueUse` and not `FairQueue`. |
 | `The predicate to reach has ' or after, which is not covered.` | Write a predicate about one state. |
 | `… because … has no trace in this scope.` | Nothing was compared. Do a `run` of the detailed predicate first. |
