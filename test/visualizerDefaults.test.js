@@ -20,3 +20,12 @@ test("an opened instance gets the Magic Layout, unless the user changed the them
     defaults.expectInstance();
     assert.strictEqual(defaults.actionBefore(view("b")), undefined);
 });
+
+test("a new instance starts at its first step, and an instance that is shown keeps its step", () => {
+    const defaults = new VisualizerDefaults(), atStep = before => ({ ...view("a", { changesOnly: true }), variables: { before } });
+    defaults.expectInstance();
+    assert.deepStrictEqual(defaults.actionBefore(atStep(2)), { id: 0, action: "showState", state: 0 });
+    assert.strictEqual(defaults.actionBefore(atStep(0)).action, "magicLayout");
+    defaults.expectInstance();
+    assert.strictEqual(defaults.actionBefore(atStep(2)), undefined);
+});

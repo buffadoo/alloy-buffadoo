@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.3
+
+- The results of the commands and the instance are in one window, with the cards at the left and the instance at the right. The view Alloy at the bottom is gone. The new command Show Results opens the window again.
+- A click on a card shows its instance. The up and down arrow keys go to the previous and the next instance, and the left and right arrow keys to the previous and the next step of a trace.
+- The new command Move Results to a New Window, also a button above the results, gives the results a window of their own.
+- An instance that you open starts at its first step, and not at the step of the instance before it.
+- The views Table and Text show what a step changed in yellow.
+- Closing the window closes all its instances, so it does not open again with another instance.
+
 ## 0.3.2
 
 - A model can have value sigs, such as `value sig Group { members: set Node }`. Two groups with the same members are the same group, and `Group[x]` is the group whose members are `x`. A warning tells when the scope has too few atoms for all values. Java Alloy cannot open a model with a value sig.

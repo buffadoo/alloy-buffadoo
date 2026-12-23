@@ -1,0 +1,73 @@
+import { realpathSync } from 'fs';
+import * as vscode from 'vscode';
+import { RunHistory } from './runHistory';
+
+interface RunActions {
+    stop(): void;
+    open(link: string): void;
+}
+
+/** The column of the window that shows the results of the runs, with a mark at the card of the shown instance. */
+export class RunResultsColumn {
+    private updateIsPlanned = false;
+    private shownLink: string | undefined;
+    private shownFile: string | undefined;
+    readonly actionsOfPage: { [method: string]: (data: any) => unknown } = {
+        openResult: ({ link }) => this.actions.open(link),
+        stopRun: () => this.actions.stop(),
+        showProblems: () => vscode.commands.executeCommand('workbench.actions.view.problems'),
+        clearResults: () => {
+            this.history.clear();
+            this.send();
+        }
+    };
+
+    constructor(
+        private readonly history: RunHistory,
+        private readonly actions: RunActions,
+        private readonly postToPage: (method: string, data: unknown) => void
+    ) { }
+
+    /** Sends the runs to the page, once for all messages that arrive together. */
+    update(): void {
+        if (this.updateIsPlanned)
+            return;
+        this.updateIsPlanned = true;
+        setTimeout(() => {
+            this.updateIsPlanned = false;
+            this.send();
+        }, 30);
+    }
+
+    send(): void {
+        this.postToPage('runs', { runs: this.history.runs, shownLink: this.shownLink });
+    }
+
+    markLink(link: string | undefined): void {
+        this.shownLink = link;
+        this.shownFile = undefined;
+        this.update();
+    }
+
+    /** Marks the card of a file. A file without a card, such as that of a new trace, keeps the mark where it is. */
+    markFile(file: string): void {
+        if (file === this.shownFile)
+            return;
+        this.shownFile = file;
+        const link = this.history.instanceLinks.find(candidate => fileOf(candidate) === file);
+        if (link && link !== this.shownLink) {
+            this.shownLink = link;
+            this.update();
+        }
+    }
+}
+
+/** The file of a link without symbolic links, as the server names it. */
+function fileOf(link: string): string {
+    const file = link.slice(RunHistory.instanceLinkStart.length);
+    try {
+        return realpathSync(file);
+    } catch {
+        return file;
+    }
+}

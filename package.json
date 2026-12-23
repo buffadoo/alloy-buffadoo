@@ -2,7 +2,7 @@
   "name": "alloy-buffadoo",
   "displayName": "Alloy (Buffadoo)",
   "description": "Write, run and visualize Alloy 6 models. Includes the analyzer, so Java is not needed.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "Buffadoo",
   "license": "SEE LICENSE IN LICENCE",
   "icon": "images/icon.png",
@@ -111,6 +111,17 @@
         "category": "Alloy"
       },
       {
+        "command": "alloyBuffadoo.showResults",
+        "title": "Show Results",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.moveResultsToNewWindow",
+        "title": "Move Results to a New Window",
+        "category": "Alloy",
+        "icon": "$(empty-window)"
+      },
+      {
         "command": "alloyBuffadoo.showMetamodel",
         "title": "Show Metamodel",
         "category": "Alloy"
@@ -173,6 +184,10 @@
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
+        "command": "alloyBuffadoo.showResults",
+        "key": "ctrl+alt+a w"
+      },
+      {
         "command": "alloyBuffadoo.showMetamodel",
         "key": "ctrl+alt+a m",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
@@ -217,25 +232,16 @@
           "when": "resourceLangId == alloy",
           "group": "1_run@4"
         }
-      ]
-    },
-    "viewsContainers": {
-      "panel": [
+      ],
+      "editor/title": [
         {
-          "id": "alloyBuffadoo",
-          "title": "Alloy",
-          "icon": "$(beaker)"
+          "command": "alloyBuffadoo.moveResultsToNewWindow",
+          "when": "activeWebviewPanelId == alloyVisualizer && !isAuxiliaryWindow",
+          "group": "navigation@1"
         }
       ]
     },
     "views": {
-      "alloyBuffadoo": [
-        {
-          "id": "alloyBuffadoo.runResults",
-          "name": "Results",
-          "type": "webview"
-        }
-      ],
       "explorer": [
         {
           "id": "alloyBuffadoo.parseTree",
@@ -291,7 +297,7 @@
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js",
     "vscode:prepublish": "npm run check && npm run build -- --minify",
     "package-extension": "node scripts/package.js",
-    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && node --test test/*.test.js",
+    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceOpenings.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && node --test test/*.test.js",
     "test:editor": "npm run build && node test/editor/start.js"
   },
   "devDependencies": {

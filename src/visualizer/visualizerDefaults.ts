@@ -4,8 +4,8 @@ type Projection = VisualizerView['projection'];
 
 /**
  * The choices that the extension makes for the user when an instance opens:
- * light colours, the sigs of the atoms, only the changes of a step, and the
- * Magic Layout. Each projection choice is made once, so that a later choice
+ * light colours, the sigs of the atoms, only the changes of a step, the first
+ * step, and the Magic Layout. Each projection choice is made once, so that a later choice
  * of the user stays.
  */
 export class VisualizerDefaults {
@@ -18,6 +18,7 @@ export class VisualizerDefaults {
     ]);
     private instanceOpened = false;
     private shownInstanceFile = '';
+    private needsMagicLayout = false;
     private showsTrace = false;
     themeSetByUser = false;
 
@@ -44,7 +45,16 @@ export class VisualizerDefaults {
             if (!value)
                 return { id: view.id, action, on: true };
         }
-        return this.needsMagicLayout(view) ? this.magicLayout(view.id) : undefined;
+        if (this.isNewInstance(view)) {
+            this.needsMagicLayout = !this.themeSetByUser && !view.themeFile;
+            // The server shows the step at which the user left the instance before.
+            if (view.variables && view.variables.before > 0)
+                return { id: view.id, action: 'showState', state: 0 };
+        }
+        if (!this.needsMagicLayout)
+            return undefined;
+        this.needsMagicLayout = false;
+        return this.magicLayout(view.id);
     }
 
     /**
@@ -55,10 +65,10 @@ export class VisualizerDefaults {
         return { id, action: 'magicLayout', withoutProjection: this.showsTrace };
     }
 
-    private needsMagicLayout(view: VisualizerView): boolean {
+    private isNewInstance(view: VisualizerView): boolean {
         const isNewInstance = this.instanceOpened && view.file !== this.shownInstanceFile;
         this.instanceOpened = false;
         this.shownInstanceFile = view.file;
-        return isNewInstance && !this.themeSetByUser && !view.themeFile;
+        return isNewInstance;
     }
 }

@@ -3,7 +3,6 @@ import { ParseTreeView } from './parseTree/parseTreeView';
 import { ModelCommands } from './runs/modelCommands';
 import { OutputMessage } from './runs/outputMessage';
 import { RunHistory } from './runs/runHistory';
-import { RunResultsView } from './runs/runResultsView';
 import { alloyProgram } from './server/alloyProgram';
 import { JavaAlloy } from './server/javaAlloy';
 import { LanguageServer } from './server/languageServer';
@@ -23,7 +22,6 @@ export class AlloySession {
     private readonly java: JavaAlloy | undefined;
     private readonly links = new RunLinks();
     private readonly server: LanguageServer;
-    private readonly results: RunResultsView;
     private readonly commands: ModelCommands;
     private readonly parseTree: ParseTreeView;
     private readonly traceCheckProgram: TraceCheckProgram;
@@ -33,15 +31,14 @@ export class AlloySession {
         const jar = Settings.javaAlloyJar;
         this.java = jar ? new JavaAlloy(jar, message => void vscode.window.showErrorMessage(message)) : undefined;
         this.server = new LanguageServer(context, this.java, this.links.middleware);
-        this.results = new RunResultsView(context.extensionUri, this.history,
-            { stop: () => void this.stopRun(), open: link => this.openResult(link) });
         this.commands = new ModelCommands(this.server, this.history, () => this.stopRun());
         this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context), context.asAbsolutePath('bin/mcrl2'));
         this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, context.workspaceState,
             (check, modelFile) => this.checkTraces(check, modelFile));
         this.parseTree = new ParseTreeView(this.server.client);
-        this.visualizer = new VisualizerPanel(this.server.client,
-            new VisualizerPage(context.asAbsolutePath('webview')), context.globalState);
+        this.visualizer = new VisualizerPanel(this.server,
+            new VisualizerPage(context.asAbsolutePath('webview')), context.globalState, this.history,
+            { stop: () => void this.stopRun(), open: link => this.openResult(link) });
     }
 
     async start(): Promise<void> {
@@ -51,11 +48,12 @@ export class AlloySession {
         client.onNotification('alloy/OpenModel', (file: string) => this.java?.openVisualizer(file));
         this.context.subscriptions.push(
             this.server.onStopped(() => this.abandonRun()),
-            vscode.window.registerWebviewViewProvider(RunResultsView.viewName, this.results),
             vscode.workspace.onDidChangeConfiguration(change => this.applySettings(change)),
             ...this.commands.register(),
             ...this.traceCheckCommands.register(),
             ...this.parseTree.register(),
+            vscode.commands.registerCommand('alloyBuffadoo.showResults', () => this.visualizer.showResults()),
+            vscode.commands.registerCommand('alloyBuffadoo.moveResultsToNewWindow', () => this.visualizer.moveToNewWindow()),
             vscode.commands.registerCommand('alloyBuffadoo.openLatestInstance', () => this.openLatestInstance()),
             vscode.commands.registerCommand('alloyBuffadoo.showParseTree', () =>
                 this.commands.withModel(({ document }) => this.parseTree.show(document.uri.toString()))),
@@ -71,17 +69,16 @@ export class AlloySession {
 
     private addOutput(output: OutputMessage): void {
         if (!this.history.isRunning)
-            void this.results.reveal();
+            this.visualizer.showResults();
         this.history.add(output);
-        this.results.update();
+        this.visualizer.results.update();
     }
 
     private async checkTraces(check: TraceCheck, modelFile: string): Promise<void> {
         this.history.startTraceCheck(check.title);
-        void this.results.reveal();
-        this.results.update();
+        this.visualizer.showResults();
         this.history.completeTraceCheck(resultOf(await this.traceCheckProgram.run(check, modelFile)));
-        this.results.update();
+        this.visualizer.results.update();
     }
 
     private async stopRun(): Promise<void> {
@@ -96,19 +93,25 @@ export class AlloySession {
         if (this.traceCheckProgram.isRunning)
             return;
         this.history.abandonRun('The language server stopped.');
-        this.results.update();
+        this.visualizer.results.update();
     }
 
     private openResult(link: string): void {
-        if (link.startsWith('XML: '))
-            this.visualizer.expectInstance();
-        void this.server.openResult(link);
+        const isInstance = link.startsWith(RunHistory.instanceLinkStart);
+        if (isInstance)
+            this.visualizer.results.markLink(link);
+        // Java's server opens the visualizer of Java Alloy.
+        if (isInstance && !this.server.usesJava)
+            this.visualizer.openInstance(link);
+        else
+            void this.server.openResult(link);
     }
 
     private openLatestInstance(): void {
-        if (this.history.latestInstance)
+        if (this.history.latestInstance) {
+            this.visualizer.takeFocus();
             this.openResult(this.history.latestInstance);
-        else
+        } else
             void vscode.window.showInformationMessage('No run in this session has found an instance yet.');
     }
 

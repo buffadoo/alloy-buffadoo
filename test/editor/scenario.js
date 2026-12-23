@@ -83,6 +83,36 @@ async function scenario() {
         await until(() => vscode.window.tabGroups.all.some(group =>
             group.tabs.some(tab => /^Alloy Visualizer: /.test(tab.label))), "title of the visualizer");
     });
+    await step("walk through the instances", async () => {
+        const links = history.instanceLinks.slice(0, 2), { results, actionsOfPage } = visualizer;
+        const shows = link => until(() => results.shownLink === link && results.shownFile
+            && fs.realpathSync(link.slice(5)) === results.shownFile, link);
+        actionsOfPage.openResult({ link: links[0] });
+        await shows(links[0]);
+        // The first of these instances is skipped when the second comes while it opens.
+        actionsOfPage.openResult({ link: links[1] });
+        actionsOfPage.openResult({ link: links[0] });
+        actionsOfPage.openResult({ link: links[1] });
+        await shows(links[1]);
+        actionsOfPage.fileMenu({ id: 0, item: "closeAll" });
+        await until(() => results.shownLink === undefined, "no instance");
+        assert.ok(visualizer.isShown);
+    });
+    await step("close the window and show the results again", async () => {
+        visualizer.panel.dispose();
+        await until(() => !visualizer.isShown, "closed window");
+        await new Promise(resolve => setTimeout(resolve, 500));
+        assert.ok(!visualizer.isShown, "the window opened again");
+        await command("showResults");
+        assert.ok(visualizer.isShown);
+    });
+    await step("move the results to a new window", async () => {
+        await command("moveResultsToNewWindow");
+        await until(() => visualizer.pageIsReady, "page in the new window");
+        await command("openLatestInstance");
+        await until(() => visualizer.results.shownFile, "instance in the new window");
+        await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
+    });
     // Takes the choice at the given place in each list, and the default scope in the last box. In the
     // list of the variables to hide it marks the variable at the given place.
     const choose = async (name, places, hidden) => {

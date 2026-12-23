@@ -1,9 +1,13 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { LanguageClient } from 'vscode-languageclient/node';
+import { State } from 'vscode-languageclient/node';
+import { RunHistory } from '../runs/runHistory';
+import { RunResultsColumn } from '../runs/runResultsColumn';
+import { LanguageServer } from '../server/languageServer';
 import { Settings } from '../settings';
 import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
+import { InstanceOpenings } from './instanceOpenings';
 import { ThemeMenu } from './themeMenu';
 import { VisualizerDefaults } from './visualizerDefaults';
 import { VisualizerPage } from './visualizerPage';
@@ -15,9 +19,11 @@ interface PageMessage {
     data: any;
 }
 
-/** The panel that shows the visualizer of the C++ language server. */
+/** The window with the results of the runs at the left and the visualizer of the C++ language server at the right. */
 export class VisualizerPanel {
     private static readonly modeName = 'alloy.vizMode';
+    private static readonly titleWithoutInstance = 'Alloy Visualizer';
+    readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
     private readonly actionsOfPage: { [method: string]: (data: any) => unknown };
@@ -29,17 +35,27 @@ export class VisualizerPanel {
     private shownId: number | undefined;
     private idWithMode: number | undefined;
     private takesFocus = false;
+    private readonly openings: InstanceOpenings;
 
     constructor(
-        client: LanguageClient,
+        server: LanguageServer,
         private readonly page: VisualizerPage,
-        private readonly savedChoices: vscode.Memento
+        private readonly savedChoices: vscode.Memento,
+        history: RunHistory,
+        actionsOfResults: { stop(): void, open(link: string): void }
     ) {
+        const { client } = server;
+        this.results = new RunResultsColumn(history, actionsOfResults, (method, data) => this.post({ method, data }));
+        this.openings = new InstanceOpenings(link => {
+            this.defaults.expectInstance();
+            void server.openResult(link);
+        });
         this.requests = new VisualizerRequests(client);
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
         const imageExport = new ImageExport(this.requests, (method, data) => this.post({ method, data }));
         this.actionsOfPage = {
+            ...this.results.actionsOfPage,
             ready: () => this.showAgain(),
             measuredTexts: data => this.requests.notify('MeasuredTexts', data),
             viewerEvent: data => this.requests.notify('ViewerEvent', data),
@@ -55,27 +71,52 @@ export class VisualizerPanel {
         client.onNotification('alloy/measureTexts', data => this.measureTexts(data));
         client.onNotification('alloy/showViz', data => this.showView(data));
         client.onNotification('alloy/showGraph', data => this.showGraph(data));
-        client.onNotification('alloy/closeViz', () => this.close());
+        client.onNotification('alloy/closeViz', () => this.showNoInstance());
+        client.onDidChangeState(({ newState }) => {
+            if (newState === State.Stopped)
+                this.openings.reset();
+        });
     }
 
     get isShown(): boolean {
         return this.panel !== undefined;
     }
 
-    /** Gives the panel the focus when the instance that the user opens arrives. */
-    expectInstance(): void {
-        this.defaults.expectInstance();
+    /** Shows the results and leaves the focus in the editor. */
+    showResults(): void {
+        this.openPanel();
+        this.results.update();
+    }
+
+    openInstance(link: string): void {
+        this.openings.request(link);
+    }
+
+    /** Gives the panel the focus when the instance that opens arrives. */
+    takeFocus(): void {
         this.takesFocus = true;
+    }
+
+    /** Moves the panel to a window of its own. */
+    async moveToNewWindow(): Promise<void> {
+        const panel = this.openPanel();
+        panel.reveal(panel.viewColumn, false);
+        await vscode.commands.executeCommand('workbench.action.moveEditorToNewWindow');
     }
 
     applyTheme(): void {
         this.post({ method: 'modernTheme', data: { on: Settings.modernTheme } });
     }
 
-    /** Closes the panel after the server closed its last instance. */
-    close(): void {
+    /** Shows only the results after the server closed its last instance. */
+    private showNoInstance(): void {
         this.shownId = undefined;
-        this.panel?.dispose();
+        this.viewMessages = [];
+        if (this.panel)
+            this.panel.title = VisualizerPanel.titleWithoutInstance;
+        this.post({ method: 'closeViz', data: {} });
+        if (this.openings.complete())
+            this.results.markLink(undefined);
     }
 
     private measureTexts(data: { id: number }): void {
@@ -100,6 +141,8 @@ export class VisualizerPanel {
         this.takesFocus = false;
         this.viewMessages = [];
         this.keepAndPost({ method: 'showViz', data: view });
+        if (this.openings.complete())
+            this.results.markFile(view.file);
     }
 
     private showGraph(data: { pane: number }): void {
@@ -132,7 +175,7 @@ export class VisualizerPanel {
                 this.panel.reveal(this.panel.viewColumn, true);
             return this.panel;
         }
-        const panel = vscode.window.createWebviewPanel('alloyVisualizer', 'Alloy Visualizer',
+        const panel = vscode.window.createWebviewPanel('alloyVisualizer', VisualizerPanel.titleWithoutInstance,
             { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
             { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] });
         this.pageIsReady = false;
@@ -147,12 +190,15 @@ export class VisualizerPanel {
     private forgetPanel(): void {
         this.panel = undefined;
         if (this.shownId !== undefined)
-            this.requests.notify('CloseGraph', { id: this.shownId });
+            this.requests.do({ id: this.shownId, action: 'closeAll' });
         this.shownId = undefined;
+        this.openings.reset();
+        this.results.markLink(undefined);
     }
 
     private showAgain(): void {
         this.pageIsReady = true;
+        this.results.send();
         this.viewMessages.forEach(message => this.post(message));
     }
 

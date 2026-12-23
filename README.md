@@ -6,7 +6,7 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 
 ## What you can do
 
-**Run commands.** Each `run` and `check` has a link above it. The view *Alloy* at the bottom shows a card for each command with its outcome, its time and a button that opens the instance or counterexample.
+**Run commands.** Each `run` and `check` has a link above it. A window beside the model has a card for each command with its outcome and its time at the left. Click a card to see its instance or counterexample at the right. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next instance, and <kbd>←</kbd> and <kbd>→</kbd> to the previous and the next step of a trace. *Move Results to a New Window*, also a button above the results, gives the results a window of their own.
 
 **Check all traces.** Three commands check traces of any length with the mCRL2 tools, which are in the extension. They ask for predicates of the model that have no parameters.
 
@@ -51,6 +51,8 @@ Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
 | Alloy: Check Reachability | <kbd>H</kbd> |
 | Alloy: Check Machine Closure | <kbd>O</kbd> |
 | Alloy: Open Latest Instance | <kbd>I</kbd> |
+| Alloy: Show Results | <kbd>W</kbd> |
+| Alloy: Move Results to a New Window | |
 | Alloy: Show Metamodel | <kbd>M</kbd> |
 | Alloy: Show Parse Tree | <kbd>T</kbd> |
 | Alloy: Open Java Alloy | |

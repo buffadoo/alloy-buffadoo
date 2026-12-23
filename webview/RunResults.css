@@ -1,28 +1,49 @@
-body { color: var(--vscode-foreground); font: var(--vscode-font-size) var(--vscode-font-family); padding: 0 16px 16px; }
-h1, h2, p, pre { margin: 0; }
-h1 { font-size: 1em; font-weight: 600; opacity: .8; }
-h2 { font-size: 1.05em; font-weight: 600; overflow-wrap: anywhere; }
-.run { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
-.run + .run { border-top: 1px solid var(--vscode-panel-border); padding-top: 12px; }
-.head { display: flex; align-items: center; gap: 12px; }
-.card { --outcome: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-panel-border); border-left: 3px solid var(--outcome); border-radius: 4px; padding: 10px 12px; display: grid; gap: 8px; justify-items: start; }
-.card header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.badge { color: var(--outcome); border: 1px solid currentColor; border-radius: 9px; padding: 0 8px; font-size: .85em; line-height: 1.6; }
-.running { --outcome: var(--vscode-charts-blue); }
-.instance, .noCounterexample, .holds { --outcome: var(--vscode-charts-green); }
-.counterexample, .doesNotHold { --outcome: var(--vscode-charts-red); }
-.noInstance, .stopped, .noVerdict { --outcome: var(--vscode-charts-orange); }
-.text { color: var(--vscode-descriptionForeground); }
-.states { font-family: var(--vscode-editor-font-family); font-size: .9em; max-width: 100%; overflow-x: auto; }
-.unexpected { color: var(--vscode-errorForeground); font-weight: 600; }
-.details { width: 100%; }
-.details summary { cursor: pointer; }
-.details pre { font-family: var(--vscode-editor-font-family); font-size: .9em; margin-top: 6px; white-space: pre-wrap; }
-button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 0; border-radius: 3px; cursor: pointer; font: inherit; padding: 4px 12px; }
-button:hover { background: var(--vscode-button-secondaryHoverBackground); }
-button.open { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
-button.open:hover { background: var(--vscode-button-hoverBackground); }
-button:focus-visible, summary:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
-button.problems { background: none; color: var(--vscode-textLink-foreground); justify-self: start; padding: 0; }
-.clear { margin-top: 16px; }
-.empty { color: var(--vscode-descriptionForeground); margin-top: 16px; }
+/* The window has the results of the runs at the left and the instance at the right. */
+body { display: flex; }
+#window { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; overflow: hidden; position: relative; }
+#window.empty > :not(#emptyHint), #window:not(.empty) > #emptyHint { display: none !important; }
+#emptyHint { margin: auto; padding: 24px; text-align: center; color: var(--vscode-descriptionForeground, #6b7280); }
+#results {
+    flex: none; box-sizing: border-box; width: 300px; min-width: 150px; max-width: 60%; resize: horizontal; overflow: auto; padding: 0 10px 12px;
+    background: var(--vscode-sideBar-background, #f8f8f8); border-right: 1px solid var(--vscode-panel-border, #e5e5e5);
+    color: var(--vscode-foreground, #24292f); font: var(--vscode-font-size, 13px) var(--vscode-font-family, sans-serif);
+    & h1, & h2, & p, & pre { margin: 0; }
+    & h1 { font-size: 1em; font-weight: 600; opacity: .8; }
+    & h2 { font-size: 1em; font-weight: 600; overflow-wrap: anywhere; }
+    & section { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+    & section + section { border-top: 1px solid var(--vscode-panel-border); padding-top: 12px; }
+    & .head { display: flex; align-items: center; gap: 12px; }
+    & .result {
+        --outcome: var(--vscode-descriptionForeground); display: grid; gap: 6px; justify-items: start; padding: 8px 10px;
+        border: 1px solid var(--vscode-panel-border); border-left: 3px solid var(--outcome); border-radius: 4px;
+    }
+    & .result[data-link] { cursor: pointer; }
+    & .result[data-link]:hover { background: var(--vscode-list-hoverBackground); }
+    & .result.shown { background: color-mix(in srgb, var(--vscode-focusBorder, #005fb8) 22%, transparent);
+                      border-color: var(--vscode-focusBorder, #005fb8); border-left-color: var(--outcome); }
+    & header { display: grid; gap: 5px; justify-items: start; }
+    & .badge { color: var(--outcome); border: 1px solid currentColor; border-radius: 9px; padding: 0 7px; font-size: .85em; line-height: 1.6; white-space: nowrap; }
+    & .running { --outcome: var(--vscode-charts-blue); }
+    & :is(.instance, .noCounterexample, .holds) { --outcome: var(--vscode-charts-green); }
+    & :is(.counterexample, .doesNotHold) { --outcome: var(--vscode-charts-red); }
+    & :is(.noInstance, .stopped, .noVerdict) { --outcome: var(--vscode-charts-orange); }
+    & :is(.message, .hint) { color: var(--vscode-descriptionForeground); }
+    & .hint { margin-top: 14px; }
+    & .trace { font-family: var(--vscode-editor-font-family); font-size: .9em; max-width: 100%; overflow-x: auto; }
+    & .unexpected { color: var(--vscode-errorForeground); font-weight: 600; }
+    & details { width: 100%; cursor: default; }
+    & summary { cursor: pointer; }
+    & details pre { font-family: var(--vscode-editor-font-family); font-size: .9em; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    & button { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 0; border-radius: 3px;
+               cursor: pointer; font: inherit; padding: 4px 12px; text-align: left; }
+    & button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+    & :is(button, summary, .result):focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+    & button.problems { background: none; color: var(--vscode-textLink-foreground); justify-self: start; padding: 0; }
+    & .clear { margin-top: 16px; }
+}
+/* Beside an editor there is less space, so the shown card alone has all its text. */
+@media (max-width: 1000px) {
+    #results { width: 190px; }
+    #results .result[data-link]:not(.shown) :is(.message, details) { display: none; }
+    body #window #states { width: 230px; }
+}

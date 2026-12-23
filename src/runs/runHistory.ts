@@ -37,6 +37,7 @@ const outcomes: [RegExp, Outcome][] = [
 
 /** The runs of this session, made from the messages that the server sends while it runs commands. */
 export class RunHistory {
+    static readonly instanceLinkStart = 'XML: ';
     private static readonly maximumLength = 20;
     readonly runs: Run[] = [];
     latestInstance: string | undefined;
@@ -49,9 +50,14 @@ export class RunHistory {
         return this.runs[0]?.running ?? false;
     }
 
+    get instanceLinks(): string[] {
+        return this.runs.flatMap(run => run.commands).flatMap(command => command.result)
+            .flatMap(({ link }) => link?.startsWith(RunHistory.instanceLinkStart) ? [link] : []);
+    }
+
     add(output: OutputMessage): void {
         const run = this.isRunning ? this.runs[0] : this.startRun();
-        if (output.link?.startsWith('XML: '))
+        if (output.link?.startsWith(RunHistory.instanceLinkStart))
             this.latestInstance = output.link;
         switch (output.messageType) {
             case OutputKind.runCompleted: this.complete(run, output.message.trim()); break;

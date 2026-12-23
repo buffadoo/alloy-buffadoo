@@ -6,16 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alloy Visualizer</title>
     <link rel="stylesheet" href="VizCards.css">
+    <link rel="stylesheet" href="RunResults.css">
     <script src="VizLayout.js"></script>
     <script src="VizCards.js"></script>
     <script src="LastingValues.js"></script>
+    <script src="RunResults.js"></script>
     <style>
         :root { color-scheme: light; }
         html, body { margin: 0; padding: 0; height: 100%; }
         ::-webkit-scrollbar { width: 11px; height: 11px; background: #f6f6f6; }
         ::-webkit-scrollbar-thumb { background: #c4c4c4; }
         ::-webkit-scrollbar-corner { background: #f6f6f6; }
-        body { display: flex; flex-direction: column; background: #ffffff; color: #000000;
+        body { background: #ffffff; color: #000000;
                font: 13px "Lucida Grande", "Lucida Sans Unicode", sans-serif; }
         canvas { display: block; }
         #toolbar { display: flex; flex-wrap: wrap; padding: 2px 4px; background: #eeeeee; border-bottom: 1px solid #c0c0c0;
@@ -234,7 +236,7 @@
             border: 1px solid var(--vscode-input-border, var(--line)); border-radius: 4px; padding: 2px 6px; }
         body.modern #views .text, body.modern #views .tree { background: var(--page); font: 12px var(--code); padding: 10px 12px; }
         body.modern #views .tree { font-family: var(--ui); }
-        body.modern #views .text mark { background: var(--vscode-diffEditor-insertedTextBackground, var(--tint)); }
+        body.modern #views .text mark { background: #ffe94d; color: #000000; }
         body.modern #themePanel, body.modern #evaluatorPanel { background: var(--side); border-color: var(--line); font: 12px var(--ui); }
         body.modern #themeTree { border-color: var(--line); }
         body.modern #themeTree div.selected, body.modern #views .tree div.selected > span.label {
@@ -257,6 +259,9 @@
 </head>
 
 <body>
+    <aside id="results" aria-label="Results"></aside>
+    <div id="window" class="empty">
+    <p id="emptyHint">Click a card of an instance, or press ↓, to see the instance here.</p>
     <div id="menubar"><span id="fileMenuButton">File</span><span id="instanceMenuButton">Instance</span><span id="themeMenuButton">Theme</span><span id="windowMenuButton">Window</span></div>
     <div id="main">
     <div id="themePanel"><div id="themeTree"></div><div id="themeOptions"></div></div>
@@ -272,6 +277,7 @@
     <div id="views"></div>
     <div id="nav"></div>
     <div id="zoom"><button data-kind="zoomOut" title="Zoom Out">&minus;</button><button data-kind="zoomToFit" title="Zoom to Fit">Fit</button><button data-kind="zoomIn" title="Zoom In">+</button></div>
+    </div>
     </div>
     </div>
     <div id="popup" class="menu">
@@ -469,6 +475,10 @@
         let view = null;
         let panes = [];
         const cards = new VizCards(document.getElementById("cards"));
+        const results = new RunResults(document.getElementById("results"), (method, data) => {
+            if (vscode) vscode.postMessage({ method: method, data: data });
+        });
+        const windowDiv = document.getElementById("window");
 
         function sendAction(action) {
             if (currentId === null || !vscode)
@@ -603,6 +613,7 @@
                 vscode.postMessage({ method: "closeGraph", data: { id: currentId } });
             currentId = v.id;
             view = v;
+            windowDiv.classList.remove("empty");
             if (isModern())
                 makeModernToolbar(v.toolbar);
             else
@@ -629,6 +640,13 @@
             makeThemePanel(open ? v.themePanel : null);
             makeEvaluatorPanel(v.evaluator);
             drawTrace();
+        }
+
+        // Leaves only the results after the last instance is closed.
+        function showNoInstance() {
+            hideMenus();
+            currentId = view = null;
+            windowDiv.classList.add("empty");
         }
 
         // The toolbar of VizGUI, with the buttons that the server shows.
@@ -967,14 +985,14 @@
             return line;
         }
         // Makes the column with the steps wide enough for the names in the table,
-        // up to half of the window and unless the user has set its width.
+        // up to half of the space for the instance and unless the user has set its width.
         let widthOfSteps = "";
         function widenSteps() {
             const div = document.getElementById("states"), table = div.querySelector(".changes");
             const missing = table ? table.scrollWidth - table.parentElement.clientWidth + 20 : 0;
             if (missing <= 0 || div.style.width !== widthOfSteps)
                 return;
-            widthOfSteps = div.style.width = Math.min(div.offsetWidth + missing, Math.floor(window.innerWidth / 2)) + "px";
+            widthOfSteps = div.style.width = Math.min(div.offsetWidth + missing, Math.floor(windowDiv.clientWidth / 2)) + "px";
         }
         // In the modern look the entries of the column are the steps, each with its
         // number and its names, the selected one with what it changes, and what the trace does after the last step.
@@ -1243,15 +1261,21 @@
             if (predicates.length > 0)
                 stepDiv.append(isModern() ? stepTitle(variables) : "Step from state " + before + " to state " + after + ":", ...predicates);
         }
-        // The arrow keys walk through the steps, and Home and End go to the
-        // first and the last one.
+        // Up and Down walk through the instances of the results. Left and Right
+        // walk through the steps, and Home and End go to the first and the last one.
         window.addEventListener("keydown", ev => {
             const isInput = ["INPUT", "SELECT", "TEXTAREA"].includes(ev.target.tagName) || ev.target.isContentEditable;
-            if (!view || !view.variables || isInput || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey)
+            if (isInput || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey)
+                return;
+            if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+                ev.preventDefault();
+                results.openNeighbour(ev.key === "ArrowUp" ? -1 : 1);
+                return;
+            }
+            if (!view || !view.variables)
                 return;
             const before = view.variables.before, last = view.variables.states.length - 1;
-            const steps = { ArrowUp: before - 1, ArrowLeft: before - 1, ArrowDown: before + 1, ArrowRight: before + 1,
-                            Home: 0, End: last };
+            const steps = { ArrowLeft: before - 1, ArrowRight: before + 1, Home: 0, End: last };
             if (!(ev.key in steps))
                 return;
             ev.preventDefault();
@@ -1890,6 +1914,10 @@
                 window.lastMeasured = measured;
             } else if (req.method === "showViz") {
                 show(req.data);
+            } else if (req.method === "closeViz") {
+                showNoInstance();
+            } else if (req.method === "runs") {
+                results.show(req.data);
             } else if (req.method === "showGraph") {
                 if (req.data.id === currentId && panes[req.data.pane]) {
                     panes[req.data.pane].scale = scaleOf(req.data);

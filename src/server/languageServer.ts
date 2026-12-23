@@ -16,11 +16,12 @@ interface ListedCommand {
 /** The language server of Alloy and the requests that this extension sends to it. */
 export class LanguageServer {
     readonly client: LanguageClient;
+    readonly usesJava: boolean;
     private listedCommands: ListedCommand[] = [];
 
     constructor(context: vscode.ExtensionContext, java: JavaAlloy | undefined, middleware: Middleware) {
-        const usesJava = Settings.useJavaLanguageServer && java !== undefined;
-        const serverOptions: ServerOptions = usesJava ? () => java.startLanguageServer() : { command: alloyProgram(context), args: ['ls'] };
+        this.usesJava = Settings.useJavaLanguageServer && java !== undefined;
+        const serverOptions: ServerOptions = this.usesJava && java ? () => java.startLanguageServer() : { command: alloyProgram(context), args: ['ls'] };
         const clientOptions: LanguageClientOptions = {
             documentSelector: ['alloy', 'markdown'].map(language => ({ scheme: 'file', language })),
             // A model that a command can run then has no errors in the editor. Java's server ignores the option.
