@@ -2,7 +2,7 @@
   "name": "alloy-buffadoo",
   "displayName": "Alloy (Buffadoo)",
   "description": "Write, run and visualize Alloy 6 models. Browse instances with the arrow keys and filter their graphs. Includes the analyzer.",
-  "version": "0.3.17",
+  "version": "0.3.18",
   "publisher": "Buffadoo",
   "license": "SEE LICENSE IN LICENCE",
   "icon": "images/icon.png",
