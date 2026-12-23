@@ -7,11 +7,7 @@
     <title>Alloy Visualizer</title>
     <link rel="stylesheet" href="VizCards.css">
     <link rel="stylesheet" href="RunResults.css">
-    <script src="VizLayout.js"></script>
-    <script src="GraphFilter.js"></script>
-    <script src="VizCards.js"></script>
-    <script src="LastingValues.js"></script>
-    <script src="RunResults.js"></script>
+    <script src="../out/visualizerParts.js"></script>
     <style>
         :root { color-scheme: light; }
         html, body { margin: 0; padding: 0; height: 100%; }
@@ -348,6 +344,7 @@
         // VizCustomizationPanel as the server describes them; the items of the
         // Theme menu and the Magic Layout button go to the extension, which
         // asks Java's questions and chooses the files.
+        const { GraphFilter, RunResults, VizCards, isAtomNamedAfter, lastingValues, sigOf, withoutModulePaths } = visualizerParts;
         const vscode = typeof acquireVsCodeApi === "function" ? acquireVsCodeApi() : null;
         const panesDiv = document.getElementById("panes");
         const traceCanvas = document.getElementById("trace");

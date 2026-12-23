@@ -37,7 +37,7 @@ export class AlloySession {
             (check, modelFile) => this.checkTraces(check, modelFile));
         this.parseTree = new ParseTreeView(this.server.client);
         this.visualizer = new VisualizerPanel(this.server,
-            new VisualizerPage(context.asAbsolutePath('webview')), context.globalState, this.history,
+            new VisualizerPage(context.extensionPath), context.globalState, this.history,
             { stop: () => void this.stopRun(), open: link => this.openResult(link) });
     }
 

@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const { GraphFilter, atomsIn } = require("../webview/GraphFilter.js");
+const { GraphFilter, atomsIn } = require("../out/test/webview/GraphFilter.js");
 
 const box = (atom, ...parts) => ({ atom, parts });
 const edge = (from, relation, to) => ({ from, relation, to });

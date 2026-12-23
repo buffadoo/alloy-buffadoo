@@ -5,7 +5,9 @@
 !LICENCE
 !language-configuration.json
 !syntaxes/**
-!webview/**
+!webview/*.html
+!webview/*.css
 !images/**
 !out/extension.js
+!out/visualizerParts.js
 !bin/**

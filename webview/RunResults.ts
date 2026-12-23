@@ -1,43 +1,52 @@
 // The column of the results: a card for each command of a run, the last run
 // first. The extension sends all runs after each change, as
 // src/runs/runHistory.ts describes them. A click on a card shows its instance.
+import type { CommandResult, Outcome, Run } from "../src/runs/runHistory";
+
+/** Sends a message to the extension. */
+type Post = (method: string, data: object) => void;
+
+/** A node of the page, with the text of the command that it shows. */
+interface ShownNode {
+    text?: string;
+    node: HTMLElement;
+}
+
 const instanceLinkStart = "XML: ";
 
-function instanceLinkOf(command) {
+function instanceLinkOf(command: CommandResult): string | undefined {
     return command.result.map(part => part.link).find(link => link && link.startsWith(instanceLinkStart));
 }
 
 // The link of the instance below or above the shown one, in the order of the cards.
-function neighbourLink(runs, shownLink, distance) {
-    const links = runs.flatMap(run => run.commands).map(instanceLinkOf).filter(link => link);
-    const place = links.indexOf(shownLink);
+export function neighbourLink(runs: Run[], shownLink: string | undefined, distance: number): string | undefined {
+    const links = runs.flatMap(run => run.commands).map(instanceLinkOf).filter(link => link !== undefined);
+    const place = shownLink === undefined ? -1 : links.indexOf(shownLink);
     return place < 0 ? links[0] : links[place + distance];
 }
 
-class RunResults {
-    static outcomeNames = {
+export class RunResults {
+    private static readonly outcomeNames: Record<Outcome, string> = {
         running: "Running", instance: "Instance found", counterexample: "Counterexample found",
         noInstance: "No instance", noCounterexample: "No counterexample", done: "Done", stopped: "Not finished",
         holds: "Holds", doesNotHold: "Does not hold", noVerdict: "No verdict"
     };
 
-    constructor(column, post) {
-        this.column = column;
-        this.post = post;
-        this.runs = [];
-        this.shownLink = undefined;
-        // The cards whose details the user opened, by run and place.
-        this.opened = new Set();
-        // The cards and sections of the page. An unchanged card stays, so that it keeps the focus and gets clicks.
-        this.nodes = new Map();
-    }
+    private runs: Run[] = [];
+    private shownLink: string | undefined;
+    // The cards whose details the user opened, by run and place.
+    private readonly opened = new Set<string>();
+    // The cards and sections of the page. An unchanged card stays, so that it keeps the focus and gets clicks.
+    private nodes = new Map<string, ShownNode>();
 
-    show({ runs, shownLink }) {
+    constructor(private readonly column: HTMLElement, private readonly post: Post) {}
+
+    show({ runs, shownLink }: { runs: Run[], shownLink?: string }): void {
         const isNewRun = runs[0]?.number !== this.runs[0]?.number;
         this.runs = runs;
         const previousNodes = this.nodes;
         this.nodes = new Map();
-        const sections = runs.map(run => this.section(run, previousNodes));
+        const sections: HTMLElement[] = runs.map(run => this.section(run, previousNodes));
         if (runs.length === 0)
             sections.push(this.element("p", "hint", "Run a command of an Alloy model to see its result here."));
         else if (runs.some(run => !run.running))
@@ -48,21 +57,21 @@ class RunResults {
         this.mark(shownLink);
     }
 
-    openNeighbour(distance) {
+    openNeighbour(distance: number): void {
         const link = neighbourLink(this.runs, this.shownLink, distance);
         if (link)
             this.open(link);
     }
 
-    open(link) {
+    private open(link: string): void {
         this.mark(link);
         this.post("openResult", { link });
     }
 
-    mark(link) {
+    private mark(link: string | undefined): void {
         const isOther = link !== this.shownLink, hasFocus = document.activeElement?.classList.contains("result");
         this.shownLink = link;
-        for (const card of this.column.querySelectorAll(".result")) {
+        for (const card of this.column.querySelectorAll<HTMLElement>(".result")) {
             const isShown = link !== undefined && card.dataset.link === link;
             card.classList.toggle("shown", isShown);
             card.toggleAttribute("aria-current", isShown);
@@ -75,8 +84,8 @@ class RunResults {
     }
 
     // Puts the nodes in the parent without taking out the ones that stay.
-    setChildren(parent, nodes) {
-        const staying = new Set(nodes);
+    private setChildren(parent: HTMLElement, nodes: HTMLElement[]): void {
+        const staying = new Set<Node>(nodes);
         for (const child of [...parent.childNodes])
             if (!staying.has(child))
                 child.remove();
@@ -86,20 +95,20 @@ class RunResults {
         });
     }
 
-    element(tag, className, ...children) {
+    private element<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, className: string, ...children: (Node | string)[]): HTMLElementTagNameMap[Tag] {
         const node = document.createElement(tag);
         node.className = className;
         node.append(...children);
         return node;
     }
 
-    button(text, className, method, data = {}) {
+    private button(text: string, className: string, method: string, data: object = {}): HTMLButtonElement {
         const node = this.element("button", className, text);
         node.addEventListener("click", () => this.post(method, data));
         return node;
     }
 
-    section(run, previousNodes) {
+    private section(run: Run, previousNodes: Map<string, ShownNode>): HTMLElement {
         const count = run.commands.length;
         const head = this.element("div", "head", this.element("h1", "",
             "Run " + run.number + (count > 1 ? ": " + count + " commands" : "")));
@@ -119,12 +128,12 @@ class RunResults {
         return node;
     }
 
-    card(command, key) {
+    private card(command: CommandResult, key: string): HTMLElement {
         const text = command.result.map(part => part.text).join("").trim();
         const node = this.element("article", "result " + command.outcome, this.element("header", "",
             this.element("span", "badge", RunResults.outcomeNames[command.outcome]), this.element("h2", "", command.title)));
         if (command.fullTitle)
-            node.querySelector("h2").title = command.fullTitle;
+            node.querySelector("h2")!.title = command.fullTitle;
         if (command.unexpected)
             node.append(this.element("p", "unexpected", "This is not what the command expects."));
         if (command.activity || text)
@@ -142,11 +151,11 @@ class RunResults {
         return node;
     }
 
-    makeClickable(node, link) {
+    private makeClickable(node: HTMLElement, link: string): void {
         node.dataset.link = link;
         node.tabIndex = 0;
         node.addEventListener("click", ev => {
-            if (!ev.target.closest("button, details"))
+            if (!(ev.target as Element).closest("button, details"))
                 this.open(link);
         });
         node.addEventListener("keydown", ev => {
@@ -155,7 +164,7 @@ class RunResults {
         });
     }
 
-    details(command, key) {
+    private details(command: CommandResult, key: string): HTMLElement {
         const node = this.element("details", "", this.element("summary", "", "Solver details"),
             this.element("pre", "", command.details.join("\n")));
         node.open = this.opened.has(key);
@@ -163,6 +172,3 @@ class RunResults {
         return node;
     }
 }
-
-if (typeof module === "object")
-    module.exports = { neighbourLink };

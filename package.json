@@ -294,11 +294,13 @@
     }
   },
   "scripts": {
-    "check": "tsc --noEmit",
-    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js",
-    "vscode:prepublish": "npm run check && npm run build -- --minify",
+    "check": "tsc --noEmit && tsc --noEmit -p webview",
+    "build": "npm run build:page && npm run build:extension",
+    "build:page": "esbuild webview/VisualizerParts.ts --bundle --platform=browser --format=iife --global-name=visualizerParts --target=es2022 --outfile=out/visualizerParts.js",
+    "build:extension": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node20 --external:vscode --outfile=out/extension.js",
+    "vscode:prepublish": "npm run check && npm run build:page -- --minify && npm run build:extension -- --minify",
     "package-extension": "node scripts/package.js",
-    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceOpenings.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && node --test test/*.test.js",
+    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceOpenings.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && esbuild webview/GraphFilter.ts webview/LastingValues.ts webview/RunResults.ts webview/VizLayout.ts --bundle --platform=node --format=cjs --outdir=out/test/webview && node --test test/*.test.js",
     "test:editor": "npm run build && node test/editor/start.js"
   },
   "devDependencies": {

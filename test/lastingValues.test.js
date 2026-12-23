@@ -1,6 +1,6 @@
 // The values that stay after a trace: node --test test/lastingValues.test.js
 const test = require("node:test"), assert = require("node:assert");
-const { lastingValues } = require("../webview/LastingValues.js");
+const { lastingValues } = require("../out/test/webview/LastingValues.js");
 
 const field = (atom, name, values, added = [], removed = []) => ({ name: atom + "." + name, isSig: false, atom, field: name, values, added, removed });
 const sig = (name, values, added = [], removed = []) => ({ name, isSig: true, atom: "", field: "", values, added, removed });

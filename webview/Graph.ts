@@ -1,0 +1,40 @@
+// The graphs that the server sends for the modern look, as graph_json of
+// alloy-cpp writes them: boxes and arrows without places.
+
+export interface Box {
+    atom: string;
+    lines: string[];
+    /** The index of the title in the lines. */
+    titleLine: number;
+    fill: string;
+    border: string;
+    isBold: boolean;
+    parts: Box[];
+}
+
+export interface Arrow {
+    /** The atoms of the boxes at the ends. */
+    from: string;
+    to: string;
+    relation: string;
+    label: string;
+    color: string;
+    isBold: boolean;
+    /** Whether the arrow has a head at the end "from" and at the end "to". */
+    heads: [boolean, boolean];
+}
+
+export interface Graph {
+    boxes: Box[];
+    edges: Arrow[];
+}
+
+/** The graph of a state that the page shows, or the error that comes in its place. */
+export interface GraphState {
+    title?: string;
+    tooltip?: string;
+    /** An element for next to the title. */
+    details?: HTMLElement;
+    graph?: Graph;
+    error?: string;
+}

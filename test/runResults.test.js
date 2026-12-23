@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const { neighbourLink } = require("../webview/RunResults.js");
+const { neighbourLink } = require("../out/test/webview/RunResults.js");
 
 const command = link => ({ result: [{ text: "found" }, ...(link ? [{ text: "it", link }] : [])] });
 const runs = [{ commands: [command("XML: c"), command(), command("CORE: x"), command("XML: d")] }, { commands: [command("XML: a")] }];

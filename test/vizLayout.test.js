@@ -1,6 +1,6 @@
 // The layout of the cards of the visualizer: node --test test/vizLayout.test.js
 const test = require("node:test"), assert = require("node:assert");
-const { layoutCards } = require("../webview/VizLayout.js");
+const { layoutCards } = require("../out/test/webview/VizLayout.js");
 
 // Numbers that are the same in each run.
 function numbers(seed) {
