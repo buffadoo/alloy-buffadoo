@@ -62,3 +62,18 @@ pred FairQueue { Queue and weakFairness }
 
 run Queue for 2
 check FirstRequestGetsLockFirst { Queue implies always processWithLock' in processWithLock + firstRequest } for 3
+
+// The same questions in regular Alloy, for traces of at most 10 states.
+check QueueRefinesLock { Queue implies Lock } for 2
+check QueueWithPreemptionRefinesLock { QueueWithPreemption implies Lock } for 2
+check QueueRefinesLockWithLiveness { Queue implies LockWithLiveness } for 2
+check FairQueueRefinesLockWithLiveness { FairQueue implies LockWithLiveness } for 2
+// The condition of releaseLock is written by hand: when it is true, the next state can have a free lock.
+pred releaseLockIsPossible { some processWithLock - stoppedProcess }
+check LockCanBecomeFree { Queue implies always (lockIsFree or releaseLockIsPossible) } for 2
+check LockCanBecomeFreeWithStoppedProcess {
+  QueueWithStoppedProcess implies always (lockIsFree or releaseLockIsPossible)
+} for 2
+// A fairness predicate must not exclude the step stopProcess.
+run StopWithWeakFairness { QueueWithStoppedProcess and weakFairness and eventually stopProcess } for 2
+run StopWithLiveness { QueueWithStoppedProcess and liveness and eventually stopProcess } for 2

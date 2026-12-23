@@ -17,3 +17,16 @@ pred RoomSelectedAtBooking {
 }
 
 run RoomSelectedAtBooking for 2
+
+// The same questions in regular Alloy, for traces of at most 10 states.
+check BookingRefinesArrival { RoomSelectedAtBooking implies RoomSelectedAtArrival } for exactly 2 Room
+// This has a counterexample, because reservedRoom is not hidden.
+check ArrivalRefinesBooking { RoomSelectedAtArrival implies RoomSelectedAtBooking } for exactly 2 Room
+// Here a quantified room replaces reservedRoom, which is possible because reservedRoom never changes.
+pred RoomSelectedAtBookingWithoutVariable {
+  no assignedRoom
+  some r: Room | always (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = r))
+}
+check ArrivalRefinesBookingWithoutVariable {
+  RoomSelectedAtArrival implies RoomSelectedAtBookingWithoutVariable
+} for exactly 2 Room

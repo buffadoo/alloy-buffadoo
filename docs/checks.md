@@ -9,6 +9,17 @@ This page explains four features that Java Alloy does not have. The models are i
 | Can every start of a trace go on to a trace that satisfies a fairness predicate? | [Check Machine Closure](#check-machine-closure) |
 | How do I use a combination of values, or a set, as one atom? | [Value sigs](#value-sigs) |
 
+## What you gain over regular Alloy
+
+| Feature | Regular Alloy | With this extension |
+|---|---|---|
+| Check Refinement | A `check` examines traces of at most 10 states, or of the number that you give. You must replace a hidden variable by hand. | All traces of any length are examined. You select the variables to hide. |
+| Check Reachability | There is no formula for "it can still become true". You can check a condition that you write by hand. | You select the predicate, and get the states after which it is impossible. |
+| Check Machine Closure | A `run` for each step shows whether the fairness predicate excludes that step completely. | One check examines every start of every trace. |
+| Value sigs | A relation is enough when each field has one atom. A field with a set needs facts and the right scope. | One word, `value`, gives all values, and a warning when the scope is too small. |
+
+You do not need these features for each model. When the traces are short and no variable is hidden, a regular `check` gives the same answer, often faster. Each section below ends with the solution in regular Alloy, so that you can compare them. Java Alloy gives the same results for these solutions.
+
 ## How the three checks work
 
 A `check` command looks for a counterexample in traces of at most 10 different states, unless you give another number of steps. The three checks on this page look at traces of any length, because they use the tools of [mCRL2](https://www.mcrl2.org/) to make all states of the model.
@@ -160,6 +171,53 @@ This is weak fairness of the step `releaseLock`. When the step is always possibl
 
 `FairQueue` refines `LockWithLiveness`.
 
+### Refinement in regular Alloy
+
+A refinement without hidden variables is an implication. These commands are at the end of [lock.als](../examples/lock.als):
+
+```alloy
+check QueueRefinesLock { Queue implies Lock } for 2
+check QueueWithPreemptionRefinesLock { QueueWithPreemption implies Lock } for 2
+check FairQueueRefinesLockWithLiveness { FairQueue implies LockWithLiveness } for 2
+```
+
+They give the same answers as the checks above. There are two differences.
+
+**The length of the traces.** In [nights.als](../examples/nights.als) a season has 12 nights, and the predicate `LastNightIsNotReached` is false in the last one:
+
+```alloy
+pred NightsInOrder { tonight = first and always (tonight' = tonight or tonight' = tonight.next) }
+pred LastNightIsNotReached { always tonight != last }
+```
+
+| Command | Result |
+|---|---|
+| `check { NightsInOrder implies LastNightIsNotReached } for exactly 12 Night` | No counterexample, because it needs 12 states |
+| The same check with `for exactly 12 Night, 12 steps` | A counterexample |
+| *Check Refinement* of `NightsInOrder` against `LastNightIsNotReached`, for `exactly 12 Night` | A counterexample, with 12 states |
+
+In regular Alloy you must know how long the traces have to be. Alloy 6 can also examine traces of any length with `1.. steps`, but only with the separate program NuSMV or nuXmv.
+
+**Hidden variables.** A `check` cannot hide a variable. This one gives a counterexample, although the guest gets the same rooms:
+
+```alloy
+check ArrivalRefinesBooking { RoomSelectedAtArrival implies RoomSelectedAtBooking } for exactly 2 Room
+```
+
+You can write the abstract predicate again without the variable. In [hotel.als](../examples/hotel.als), a quantified room replaces `reservedRoom`:
+
+```alloy
+pred RoomSelectedAtBookingWithoutVariable {
+  no assignedRoom
+  some r: Room | always (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = r))
+}
+check ArrivalRefinesBookingWithoutVariable {
+  RoomSelectedAtArrival implies RoomSelectedAtBookingWithoutVariable
+} for exactly 2 Room
+```
+
+Alloy finds no counterexample for this check. It is possible because `reservedRoom` never changes. When a hidden variable changes, you must write its value in each state as an expression of the other variables, and such an expression does not always exist.
+
 ## Check Reachability
 
 *Can the predicate still become true from every state of every trace?*
@@ -214,6 +272,22 @@ Reachability is also different from liveness:
 
 A `run` command answers a third question: whether there is one trace in which it is true.
 
+### Reachability in regular Alloy
+
+A formula of Alloy is about one trace. "It can still become true" is about all ways in which a trace can go on, so no formula of Alloy says it. `always eventually lockIsFree` is a stronger requirement, and is false for `Queue`.
+
+You can write by hand when a step is possible, and check that condition:
+
+```alloy
+pred releaseLockIsPossible { some processWithLock - stoppedProcess }
+check LockCanBecomeFree { Queue implies always (lockIsFree or releaseLockIsPossible) } for 2
+check LockCanBecomeFreeWithStoppedProcess {
+  QueueWithStoppedProcess implies always (lockIsFree or releaseLockIsPossible)
+} for 2
+```
+
+Alloy finds no counterexample for the first check, and finds one for the second. This works here because one step is enough to make the lock free. When it takes more steps, you need a condition for each of them. A mistake in such a condition gives a wrong answer.
+
 ## Check Machine Closure
 
 *Can every start of a trace still go on to a trace that satisfies the fairness predicate?*
@@ -260,6 +334,17 @@ After `stopProcess`, the lock cannot become free. The predicate `QueueWithStoppe
 `weakFairness` does not have this problem. After `stopProcess`, the step `releaseLock` is impossible, so weak fairness does not require it. This is why a design gets weak fairness of its steps, and the liveness of the specification is what you check.
 
 Do this check for each fairness predicate that you use in a refinement.
+
+### Machine closure in regular Alloy
+
+Machine closure is also about all ways in which a trace can go on, so no formula of Alloy says it. You can ask whether a step is still possible together with the fairness predicate:
+
+```alloy
+run StopWithWeakFairness { QueueWithStoppedProcess and weakFairness and eventually stopProcess } for 2
+run StopWithLiveness { QueueWithStoppedProcess and liveness and eventually stopProcess } for 2
+```
+
+Alloy finds an instance for the first command and none for the second, so `liveness` excludes the step `stopProcess`. You need such a command for each step. It does not find a step that is excluded in some states and possible in others.
 
 ## Value sigs
 
@@ -337,6 +422,46 @@ Alloy finds no counterexample, although it finds one for the same check with all
 Reservation can have 8 values in this scope, but its scope is 1.
 A formula that uses a value that is not there is false, so that steps and counterexamples can be missing.
 ```
+
+### Reservations in regular Alloy
+
+When each field has one atom, you do not need a value sig. A reservation can be a tuple of a relation, as in [reservationsInRegularAlloy.als](../examples/reservationsInRegularAlloy.als):
+
+```alloy
+one sig Hotel { var booked: Guest -> Room -> Night }
+
+pred book [g: Guest, r: Room, n: Night] {
+  roomIsFree[r, n]
+  booked' = booked + Hotel -> g -> r -> n
+}
+```
+
+The commands give the same answers as with the value sig, and there is no scope for reservations. Use this when a reservation is only a member of `booked`. Use the value sig when a reservation is an atom that other sigs refer to, for example an invoice with a set of reservations.
+
+### Sets in regular Alloy
+
+A tuple cannot contain a set, so for the parties you need a sig and facts. This is [partiesInRegularAlloy.als](../examples/partiesInRegularAlloy.als):
+
+```alloy
+sig Party { guests: some Guest }
+
+// Two parties do not have the same guests.
+fact { all disj a, b: Party | a.guests != b.guests }
+// There is a party of each guest alone, and of each party with one guest more.
+fact { all g: Guest | some p: Party | p.guests = g }
+fact { all p: Party, g: Guest | some q: Party | q.guests = p.guests + g }
+
+run AllParties { #Party = 7 } for exactly 3 Guest, 7 Party, 5 Int
+```
+
+| | Regular Alloy | `value sig Party { guests: some Guest }` |
+|---|---|---|
+| Facts to write | 3 | None |
+| Scope | You calculate it: 7 parties for 3 guests | Calculated for you |
+| Scope that is too small | No instance at all, and no warning. A `check` then finds no counterexample. | A warning with the number of values |
+| The party of `a` and `b` | `{ p: Party \| p.guests = a + b }` | `Party[a + b]` |
+
+The direct fact `all s: set Guest | some p: Party | p.guests = s` is not possible: Alloy answers that it requires higher-order quantification that could not be skolemized.
 
 ### Rules
 

@@ -3,6 +3,7 @@
 ## 0.3.12
 
 - The page about the checks and the README have new examples: a lock with a queue, and the rooms and reservations of a hotel.
+- The page shows how to answer the same questions in regular Alloy, and what these features add.
 
 ## 0.3.11
 

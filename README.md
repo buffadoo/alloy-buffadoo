@@ -16,7 +16,9 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 | *Check Reachability* | Can a predicate still become true from every state of every trace? | The lock can become free from every state, but not in a design in which the process with the lock can stop. |
 | *Check Machine Closure* | Can every start of a trace still go on to a trace that satisfies a fairness predicate? | Weak fairness of the step that releases the lock is machine-closed, also when the process with the lock can stop. |
 
-**[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs.
+**What you gain.** A regular `check` examines traces of at most 10 states, or of the number that you give, and cannot hide a variable. Regular Alloy has no formula for reachability and machine closure.
+
+**[Read the explanation with examples](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md)** of these checks and of value sigs, with the solution in regular Alloy beside each of them.
 
 The card shows the answer, and the states of a counterexample when there is one. The answer is for the scope that you give, and the facts of the model always apply. *Check Refinement* also compares predicates with fairness and liveness, such as `always eventually idle`; a counterexample then says from which state the trace repeats. For *Check Reachability* and *Check Machine Closure*, facts and predicates that need liveness give no verdict, except for the fairness predicate itself. The predicate to reach is about one state, so it has no primes.
 
@@ -29,6 +31,8 @@ pred book [g: Guest, r: Room, n: Night] { booked' = booked + Reservation[g, r, n
 ```
 
 There is one reservation for each guest, room and night, and `Reservation[g, r, n]` is the reservation of guest `g` for room `r` in night `n`. Give one argument for each field, in their order. The fields can have sets, relations and other value sigs, but not a sig that changes.
+
+In regular Alloy, a relation is enough when each field has one atom. For a field with a set you need three facts and must calculate the scope, and a scope that is too small gives no instance and no warning.
 
 Without a scope of its own, a value sig gets an atom for each value when that takes at most 64 atoms. With fewer atoms than values you get a warning, and a formula that uses a missing value is false, so steps and counterexamples can be missing.
 
