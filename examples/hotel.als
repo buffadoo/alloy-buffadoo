@@ -1,19 +1,19 @@
 // A room is assigned to a guest. docs/checks.md explains the checks of this model.
 
 sig Room {}
-var lone sig roomOfGuest in Room {}   // the room of the guest after arrival
-var lone sig reservedRoom in Room {}  // the room that is reserved for the guest
+var lone sig assignedRoom in Room {}  // the room that is assigned at arrival
+var lone sig reservedRoom in Room {}  // the room that is reserved at booking
 
 // The room is selected at arrival.
 pred roomSelectedAtArrival {
-  no roomOfGuest and always (roomOfGuest' = roomOfGuest or no roomOfGuest)
+  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
 }
 
-// The room is selected at booking, and is the room of the guest at arrival.
+// The room is selected at booking, and that room is assigned at arrival.
 pred roomSelectedAtBooking {
-  no roomOfGuest and one reservedRoom
+  no assignedRoom and one reservedRoom
   always (reservedRoom' = reservedRoom
-    and (roomOfGuest' = roomOfGuest or (no roomOfGuest and roomOfGuest' = reservedRoom)))
+    and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
 }
 
 run roomSelectedAtBooking for 2

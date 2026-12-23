@@ -97,16 +97,16 @@ Hide a variable when its value does not matter for the comparison. Two traces ar
 This is necessary when the abstract predicate restricts a variable that the detailed predicate does not have, or uses in another way. In [hotel.als](../examples/hotel.als) a room is assigned to a guest. The room is selected at arrival, or at booking:
 
 ```alloy
-var lone sig roomOfGuest in Room {}   // the room of the guest after arrival
-var lone sig reservedRoom in Room {}  // the room that is reserved for the guest
+var lone sig assignedRoom in Room {}  // the room that is assigned at arrival
+var lone sig reservedRoom in Room {}  // the room that is reserved at booking
 
 pred roomSelectedAtArrival {
-  no roomOfGuest and always (roomOfGuest' = roomOfGuest or no roomOfGuest)
+  no assignedRoom and always (assignedRoom' = assignedRoom or no assignedRoom)
 }
 pred roomSelectedAtBooking {
-  no roomOfGuest and one reservedRoom
+  no assignedRoom and one reservedRoom
   always (reservedRoom' = reservedRoom
-    and (roomOfGuest' = roomOfGuest or (no roomOfGuest and roomOfGuest' = reservedRoom)))
+    and (assignedRoom' = assignedRoom or (no assignedRoom and assignedRoom' = reservedRoom)))
 }
 ```
 
@@ -116,7 +116,7 @@ pred roomSelectedAtBooking {
 | `roomSelectedAtBooking` | `roomSelectedAtArrival` | `reservedRoom` | Yes |
 | `roomSelectedAtArrival` | `roomSelectedAtBooking` | nothing | No: `reservedRoom` can be empty in state 0 |
 
-With `reservedRoom` hidden, each predicate refines the other, so the values of `roomOfGuest` do not show when the room is selected. You do not have to say which value of `reservedRoom` belongs to which state.
+With `reservedRoom` hidden, each predicate refines the other, so the values of `assignedRoom` do not show when the room is selected. You do not have to say which value of `reservedRoom` belongs to which state.
 
 A variable that the abstract predicate does not mention, such as `processesWithRequest` in `Lock`, may have any value. Hiding it does not change the answer, but the counterexample does not list it.
 
