@@ -4,9 +4,9 @@
 
 ## Start a check
 
-Open the model and choose the check in the Command Palette. You then choose the predicates and give a scope, in the same way as after `for` in a command. The answer is only for that scope.
+Open the model and choose the check in the Command Palette. You then choose the predicates and give a scope, in the same way as after `for` in a command. You get an answer for that scope only.
 
-You can only choose predicates without parameters. The facts of the model are always included.
+You can only choose predicates without parameters, and the facts of the model are always included.
 
 ## Check Refinement
 
@@ -16,7 +16,7 @@ Do the same with `LocksWithoutConnection`, and you get the counterexample with t
 
 A detailed model often has extra steps that change only hidden variables. With the first choice for what to compare, you leave out those steps. With *Each state*, you compare the two traces state by state.
 
-You can also hide a variable of the coarse model. In [hotel.als](../examples/hotel.als), a guest reserves a room at booking and gets that room at arrival. In the detailed model, the hotel chooses the room only when the guest arrives. The guest does not notice the difference, so `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` when you hide `Guest.reservedRoom`. When the guest can get another room later, as in `RoomCanChange`, there is a counterexample. The scope is `exactly 2 Room`.
+You can also hide a variable of the coarse model. In [hotel.als](../examples/hotel.als), a guest reserves a room at booking and gets that room at arrival. In the detailed model, the hotel chooses the room only when the guest arrives. The guest does not notice the difference, so `RoomSelectedAtArrival` refines `RoomSelectedAtBooking` when you hide `Guest.reservedRoom`. When the guest can get another room later, as in `RoomCanChange`, there is a counterexample. Use the scope `exactly 2 Room`.
 
 A coarse model can also require that something happens. In [lock.als](../examples/lock.als), processes wait in a queue for a lock. In the coarse model `LockUse`, a process takes the lock and releases it before another process takes it. `QueueUse` refines this model. In `LockWithLiveness`, each process must also release the lock at some time. `FairQueue` refines that model, but `QueueUse` does not, because a process can keep the lock forever. Hide `Queue.firstRequest`, `Queue.secondRequest` and `stoppedProcess`, and use the scope `2`.
 
@@ -26,7 +26,7 @@ In regular Alloy, you can write `check { LocksWithoutConnection implies RoomOccu
 
 Open [room.als](../examples/room.als), and choose `RoomIsFree` as the predicate to reach. Then choose the traces of `HotelWithRepair`. There is no counterexample. With `HotelWithoutRepair`, you get the counterexample in which a guest damages the room. You can leave the scope empty.
 
-The predicate to reach describes one state, so you cannot use `'` or `after` in it. The traces cannot have liveness or fairness.
+You cannot use `'` or `after` in the predicate to reach, because it is about one state. You also cannot use traces with liveness or fairness.
 
 In regular Alloy, `check { HotelWithRepair implies always eventually RoomIsFree }` has a counterexample, although the staff repairs the room: a guest never checks out.
 
@@ -34,7 +34,7 @@ In regular Alloy, `check { HotelWithRepair implies always eventually RoomIsFree 
 
 Open [room.als](../examples/room.als), choose the assumption `NoGuestStaysForever`, and then the traces of `HotelWithoutRepair`. There is no counterexample. With `RoomIsAlwaysFreeAgain`, you get the counterexample in which a guest damages the room. You can leave the scope empty.
 
-The assumption can have liveness and fairness, but the traces cannot.
+You can use liveness and fairness in the assumption, but not in the traces.
 
 In regular Alloy, `check { HotelWithoutRepair and RoomIsAlwaysFreeAgain implies DamagedRoomIsRepaired }` finds no counterexample, although nobody repairs the room. You do not see that the assumption is the reason.
 
@@ -48,7 +48,7 @@ value sig Reservation { guest: one Guest, room: one Room, night: one Night }
 
 You write `Reservation[alice, room, night]`, with one argument for each field and in the same order. When no field has a set, as here, you can often use a relation such as `booked: Guest -> Room -> Night` instead.
 
-The fields can have sets, relations and other value sigs, but not a sig that changes. You cannot declare a value sig as `var`, `one` or `abstract`, let it extend another sig, or give it a fact of its own.
+You can use sets, relations and other value sigs in the fields, but not a sig that changes. You cannot declare a value sig as `var`, `one` or `abstract`, let it extend another sig, or give it a fact of its own.
 
 You do not need to give a scope for a value sig with at most 64 values. With more values, it gets the default scope of the command, and when the command has none, you must give one. An exact scope for the sigs in the fields is then much faster.
 
