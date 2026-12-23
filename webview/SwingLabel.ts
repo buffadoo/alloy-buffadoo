@@ -13,8 +13,9 @@ function copyOf(node: Node): Node[] {
     const children = [...node.childNodes].flatMap(copyOf), tag = node.nodeName.toLowerCase();
     if (tag !== "b" && tag !== "font")
         return children;
-    const copy = document.createElement(tag === "b" ? "b" : "span"), color = (node as Element).getAttribute("color");
-    if (tag === "font" && color && /^#[0-9a-fA-F]{6}$/.test(color))
+    const copy = document.createElement(tag === "b" ? "b" : "span");
+    const color = tag === "font" ? (node as Element).getAttribute("color") ?? "" : "";
+    if (/^#[0-9a-fA-F]{6}$/.test(color))
         copy.style.color = color;
     copy.append(...children);
     return [copy];

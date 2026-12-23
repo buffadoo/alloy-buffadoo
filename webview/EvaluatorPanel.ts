@@ -22,8 +22,8 @@ export class EvaluatorPanel {
         this.input.type = "text";
         this.input.spellcheck = false;
         this.input.addEventListener("keydown", ev => {
-            const action = EvaluatorPanel.actionOfKey[ev.key];
-            if (!action || ev.ctrlKey || ev.metaKey || ev.altKey)
+            const action = EvaluatorPanel.actionOfKey[ev.key], hasModifier = [ev.ctrlKey, ev.metaKey, ev.altKey].includes(true);
+            if (!action || hasModifier)
                 return;
             ev.preventDefault();
             instance.sendAction({ action, text: this.input.value });

@@ -7,10 +7,8 @@ export function parseJavaDouble(text: string): number | null {
 
 // Java's Double.toString.
 export function javaDoubleText(x: number): string {
-    if (Number.isNaN(x))
-        return "NaN";
     if (!Number.isFinite(x))
-        return x > 0 ? "Infinity" : "-Infinity";
+        return String(x);
     if (x === 0)
         return Object.is(x, -0) ? "-0.0" : "0.0";
     const size = Math.abs(x), withPoint = (text: string) => text.includes(".") ? text : text + ".0";

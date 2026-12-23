@@ -67,7 +67,8 @@ export class JavaStates {
         for (const [atom, fields] of Map.groupBy(open.filter(v => !v.isSig), v => v.atom))
             rows.push(treeRow(0, atom), ...fields.map(v => variableRow(v, 1, v.field)));
         if (others.length > 0)
-            rows.push(this.tree.foldedRows(path, 0, "Other changes", others.length, false, () => this.tree.rowsOf(others, path, 1, false)));
+            rows.push(this.tree.foldedRows({ path, depth: 0, text: "Other changes", count: others.length, isOpenAtFirst: false,
+                makeRows: () => this.tree.rowsOf(others, path, 1, false) }));
         return rows;
     }
 
@@ -75,7 +76,7 @@ export class JavaStates {
     private valueRows(trace: Trace, state: number, text: string, isShown: (variable: StateVariable) => boolean): HTMLElement[] {
         const variables = trace.states[state], values = valuesOf(trace, state).filter((_, i) => isShown(variables[i]));
         const isSmall = variables.length <= smallTrace, path = "state" + state;
-        return values.length === 0 ? [] : [this.tree.foldedRows(path, 0, text, values.length, isSmall && state === 0,
-            () => this.tree.rowsOf(values, path, 1, isSmall))];
+        return values.length === 0 ? [] : [this.tree.foldedRows({ path, depth: 0, text, count: values.length, isOpenAtFirst: isSmall && state === 0,
+            makeRows: () => this.tree.rowsOf(values, path, 1, isSmall) })];
     }
 }
