@@ -17,13 +17,13 @@ It is an instance of a trace of the coarse model:
 | Detailed model | Coarse model |
 |---|---|
 | The guest checks in and receives a key card. | The guest checks in. |
-| The guest opens the door with the card and enters. | The guest enters. |
-| The guest leaves. | The guest leaves. |
+| The guest opens the door with the card and enters the room. | The guest enters the room. |
+| The guest leaves the room. | The guest leaves the room. |
 | The guest checks out, and can no longer open the door with the card. | The guest checks out. |
 
 *Check Refinement* finds no counterexample, so this is so for every trace of the detailed model.
 
-In another detailed model, the guest can still open the door with the card after check-out. This model does not refine the coarse model. In the counterexample, a guest enters with the old card:
+In another detailed model, the guest can still open the door with the card after check-out. This model does not refine the coarse model. In the counterexample, a guest enters the room with the old card:
 
 ![The trace of three steps, after which a guest is inside a room that is assigned to nobody](images/roomKeys.png)
 
@@ -37,13 +37,13 @@ In [room.als](../examples/room.als), a room is free, occupied or broken, and no 
 
 > Free → Occupied → Broken
 
-In regular Alloy, `check { always eventually Room.state = Free }` gives a different counterexample: a guest who never leaves. It does not show that a broken room stays broken.
+In regular Alloy, `check { always eventually Room.state = Free }` gives a different counterexample: a guest who never leaves the room. It does not show that a broken room stays broken.
 
 ## Check Machine Closure
 
 With machine closure it is possible to check that a fairness assumption does not make a start of a trace impossible.
 
-In [room.als](../examples/room.als), two predicates exclude a guest who never leaves:
+In [room.als](../examples/room.als), two predicates exclude a guest who never leaves the room:
 
 ```alloy
 pred RoomIsAlwaysFreeLater { always eventually Room.state = Free }
