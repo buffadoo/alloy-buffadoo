@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5
+
+- The Marketplace no longer lists the extension under the tag Java, which it does not need.
+
 ## 0.3.4
 
 - A right click on a box of the graph can show only that atom and its neighbours, hide the atom, or hide all atoms of its sig. A right click on an arrow can hide the arrows of its relation or show only those.
