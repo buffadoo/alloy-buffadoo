@@ -94,7 +94,7 @@ value sig Group { guests: some Guest }
 - *Copy* copies the command, its result, all states, and the graphs of the shown step. *Copy image* copies only the image. *Copy run*, above the cards, copies all commands of a run with all steps of their instances, as text.
 - You can change the theme, project over a sig, use the evaluator, and export to PNG, PDF, Dot and XML.
 
-**See which predicate makes a step.** When you go to a step, the editor highlights its predicate in the model. After each line, it shows the values of the parameters and of the fields and sigs that can change, such as `r = Room1`. Double-click a step to go to its predicate.
+**Follow a trace in the model.** When you click a step, the editor highlights the predicate of that step, such as `checkIn`. The values at that step are shown after each line, such as `r = Room1`. Double-click the step to move the cursor to the predicate.
 
 ![Going through the steps of a trace: the editor highlights the predicates checkIn and checkOut, with the values after each line](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/steps.gif)
 
