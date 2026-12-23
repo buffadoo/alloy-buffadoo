@@ -62,6 +62,15 @@ You can develop a model in steps. You start with a coarse model and add details 
 
 In a coarse model of the hotel, guests can only enter their own room. Later you add the key cards and the locks. If a guest can still enter with an old card after check-out, you see the trace in which this happens.
 
+If you leave out the card, you see the coarse model again:
+
+| Detailed model | Coarse model |
+|---|---|
+| Check in and receive a key card | Check in |
+| Open the door with the card and enter the room | Enter the room |
+| Leave the room | Leave the room |
+| Check out, after which the card no longer works | Check out |
+
 ![Check Refinement for two detailed models: the first has no counterexample, and in the trace of the second a guest enters the room after check-out](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/refinement.gif)
 
 ### Check Reachability
