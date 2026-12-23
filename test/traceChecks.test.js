@@ -17,7 +17,8 @@ pred give (b: Book) { some b.place }
 fun first: Room { Room }`;
     const at = (kind, name) => ({ name, kind: kinds[kind], offset: text.search(new RegExp(`\\b${name}\\b`)) });
     const names = new ModelNames(text, [at("sig", "Room"), at("sig", "Book"),
-        at("pred", "open"), at("pred", "lend"), at("pred", "give"), at("fun", "first"), { name: "$$Default", kind: kinds.pred, offset: 0 }],
+        at("pred", "open"), at("pred", "lend"), at("pred", "give"), at("fun", "first"), { name: "$$Default", kind: kinds.pred, offset: 0 },
+        { name: "run$1", kind: kinds.pred, offset: 0 }],
         ["Book.place"]);
     assert.deepStrictEqual(names.predicates, ["open"]);
     assert.deepStrictEqual(names.variables, ["Book.place"]);

@@ -13,9 +13,9 @@ export class ModelNames {
     /** variables has the variable sigs and fields of the model and of the files that it opens. */
     constructor(private readonly text: string, private readonly names: ListedName[], readonly variables: string[]) { }
 
-    /** The predicates without parameters, and without $$Default, which Alloy adds to a model without commands. */
+    /** The predicates without parameters, and without those that Alloy adds for the commands, such as run$1 and $$Default. */
     get predicates(): string[] {
-        return this.names.filter(name => name.kind === predicateKind && !name.name.startsWith('$') && !this.hasParameters(name)).map(({ name }) => name);
+        return this.names.filter(name => name.kind === predicateKind && !name.name.includes('$') && !this.hasParameters(name)).map(({ name }) => name);
     }
 
     private hasParameters({ name, offset }: ListedName): boolean {

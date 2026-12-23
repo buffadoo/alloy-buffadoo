@@ -9,7 +9,7 @@ function partsOfPredicate(text: string): { name: string, atoms: string } {
 }
 
 function predicateTooltip(text: string): string {
-    return text + "\nThis predicate of the model holds for the step." +
+    return text + "\nThis predicate of the model is true for this step." +
         (text.includes("[") ? " The atoms are its arguments." : "");
 }
 
@@ -69,8 +69,8 @@ export class StepPredicates {
     }
 
     private foldButton(count: number): HTMLButtonElement {
-        return textButton(this.showsUsual ? "Hide the others" : count + (count === 1 ? " other also holds" : " others also hold"),
-            "Other predicates of the model that hold for this step, which the command does not ask for or which tell less about it", (_, ev) => {
+        return textButton(this.showsUsual ? "Hide the others" : count + (count === 1 ? " other is also true" : " others are also true"),
+            "Other predicates of the model that are true for this step, which the command does not ask for or which tell less about it", (_, ev) => {
                 ev.stopPropagation();
                 this.showsUsual = !this.showsUsual;
                 this.onFold();
