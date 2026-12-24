@@ -51,6 +51,17 @@ test("the summary of all commands adds nothing", () => {
     assert.deepStrictEqual(history.runs[0].commands.map(command => command.result.length), [1, 1]);
 });
 
+test("a message about numbers belongs to the result, and the summary does not repeat it", () => {
+    const message = "This answer can depend on a calculation whose result is not one of the numbers -8 to 7.";
+    const history = historyOf(execution("Check a"), output(2, "   No counterexample found. Assertion may be valid. "), output(2, "1ms.\n\n"),
+        output(2, "   " + message + "\n\n"), output(1, "2 commands were executed. The results are:\n", { bold: true }),
+        output(1, "      " + message + "\n"), completed);
+    const [{ outcome, result }] = history.runs[0].commands;
+    assert.strictEqual(outcome, "noCounterexample");
+    assert.strictEqual(result.map(part => part.text.trim()).join(" "), "No counterexample found. Assertion may be valid. 1ms. " + message);
+    assert.deepStrictEqual(history.runs[0].notes, []);
+});
+
 test("errors, a failure and a stop are notes", () => {
     const notes = (...outputs) => historyOf(...outputs).runs[0].notes;
     assert.deepStrictEqual(notes(output(4, "Bad\n"), output(2, "There were errors/warnings!"), completed), ["Bad", "There were errors/warnings!"]);

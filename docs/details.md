@@ -114,6 +114,16 @@ When you point at `frame auto` or at the name of the predicate in the editor, yo
 
 You get a warning when a field has a prime in only one part of an `or` or `implies`, because it can get any value in the other part. Write the value in both parts, or make two steps. If the field can have any value there, write it after `except`.
 
+## Numbers that are not in the scope
+
+A scope also has a smallest and a largest number. With the default scope, the numbers are -8 to 7. A calculation such as 7 + 1 then has no correct result, and this can change the answer. For example, three items with a price of 3 cost 9 together. In the default scope, a check that the total is at most 7 finds no counterexample.
+
+Alloy then says: *This answer can depend on a calculation whose result is not one of the numbers -8 to 7. A larger scope, such as 6 Int, may give another answer.* You choose the larger scope in the command, as in `check TotalAtMost7 for 3 but 6 Int`.
+
+- `run` and `check` give the same answers as regular Alloy, which does not have this message. The message is about the first instance or counterexample, not about the next ones that you ask for.
+- The trace checks leave out the traces with such a calculation, and say so.
+- A division by 0 also has no result in the scope. A larger scope does not help then.
+
 ## When there is no answer
 
 | Message | What to do |
