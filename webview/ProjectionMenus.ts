@@ -24,7 +24,9 @@ export class ProjectionMenus {
         if (!projection)
             return;
         const types = projection.items.map(({ name, on }, index) => this.item(on, name, { action: "projection", index }));
-        this.open(this.projectionMenu, button, [...types, ...this.choices()]);
+        const orders = (projection.orderedSigs ?? []).map(({ name, on }, index) =>
+            this.item(on, "Steps from each " + name + " to the next", { action: "orderedSig", index }));
+        this.open(this.projectionMenu, button, [...types, ...orders, ...this.choices()]);
     }
 
     // The button for the relations whose atoms are drawn inside each other or

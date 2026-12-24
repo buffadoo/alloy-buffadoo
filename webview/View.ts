@@ -38,6 +38,8 @@ export interface InsideItem {
 export interface Projection {
     text: string;
     items: { name: string, on: boolean }[];
+    /** The ordered sigs whose atoms are shown as the states of a trace, or can be. */
+    orderedSigs?: { name: string, on: boolean }[];
     /** The relations whose atoms are drawn inside each other or can be. */
     inside?: InsideItem[];
     changesOnly: boolean | null;
@@ -71,6 +73,8 @@ export interface Trace {
     usualPredicates?: string[][];
     /** The texts that the comments of the model give the steps. */
     stepTexts?: string[];
+    /** The ordered sig whose atoms are the states, or null for a trace of Alloy. */
+    order?: string | null;
     /** The state to which the trace goes back after the last one. */
     loop: number;
     /** The states before and after the shown step. */

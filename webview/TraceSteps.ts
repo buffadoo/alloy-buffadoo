@@ -60,6 +60,8 @@ export function endText(trace: Trace): string {
     const last = lastStateOf(trace);
     if (!isEndOfTrace(trace, last))
         return "The trace repeats from step " + stepNumber(trace, trace.loop);
+    if (trace.order)
+        return "This is the last " + trace.order;
     return last === 0 ? "Nothing changes in this trace" : "Nothing changes after this";
 }
 
@@ -79,8 +81,8 @@ export interface StateTitle {
 // The titles of the states of the step in the modern look: one when
 // nothing changes. The tooltip has the number that Alloy gives the state.
 export function stateTitles(trace: Trace): StateTitle[] {
-    const { before, after } = trace;
-    const titleOf = (text: string, state: number) => ({ text, tooltip: "State " + state + " of Alloy", state });
+    const { before, after, order } = trace;
+    const titleOf = (text: string, state: number) => ({ text, tooltip: order ? order + " " + state : "State " + state + " of Alloy", state });
     if (isEndOfTrace(trace, before))
         return [titleOf("At the end", before)];
     return isStepWithoutChange(trace) ? [titleOf("Before and after", before)] : [titleOf("Before", before), titleOf("After", after)];

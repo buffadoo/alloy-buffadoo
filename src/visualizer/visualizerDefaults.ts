@@ -17,6 +17,7 @@ export class VisualizerDefaults {
         ['predicateChangesOnly', projection => projection.predicateChangesOnly],
         ['changesOnly', projection => projection.changesOnly]
     ]);
+    private hasChosenOrder = false;
     private instanceOpened = false;
     private shownInstanceFile = '';
     private shownThemeFile = '';
@@ -41,6 +42,9 @@ export class VisualizerDefaults {
     requestedInstance(link: string, isModern: boolean): RequestedInstance {
         const isShown = link === `XML: ${this.shownInstanceFile}`;
         const actions: RequestedInstance['actions'] = [{ action: 'layout', on: !isModern }];
+        if (!this.hasChosenOrder)
+            actions.push({ action: 'orderedStates', on: true });
+        this.hasChosenOrder = true;
         for (const action of this.choicesToMake.keys())
             actions.push({ action, on: true });
         this.choicesToMake.clear();

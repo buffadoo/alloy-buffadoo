@@ -33,7 +33,7 @@ test("a new instance starts at its first step, and an instance that is shown kee
 test("the server opens an instance with all the choices at once, and each projection choice once", () => {
     const defaults = new VisualizerDefaults(), layout = { action: "layout", on: false };
     const magicLayout = { action: "magicLayout", withoutProjectionOfTrace: true, withEnumerationValues: true };
-    const choices = ["lightColors", "showSigs", "predicateChangesOnly", "changesOnly"].map(action => ({ action, on: true }));
+    const choices = ["orderedStates", "lightColors", "showSigs", "predicateChangesOnly", "changesOnly"].map(action => ({ action, on: true }));
     assert.deepStrictEqual(defaults.requestedInstance("XML: a", true), { link: "XML: a", state: 0, actions: [layout, ...choices, magicLayout] });
     assert.strictEqual(defaults.actionBefore(view("a", { changesOnly: false })), undefined);
     assert.deepStrictEqual(defaults.requestedInstance("XML: a", true), { link: "XML: a", actions: [layout] });

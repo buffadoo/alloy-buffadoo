@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.19
+
+- The visualizer also shows steps for a model without `var`, when the model orders a sig with `util/ordering`, such as `State` or `Time`. Each atom of the sig is a state. The steps are cards with the names of their predicates, and the graphs show the states before and after a step, with the changes in yellow.
+- The projection menu has a choice for each such sig, as in *Steps from each State to the next*. Click it to choose another sig, or to see the instance without steps.
+
 ## 0.3.18
 
 - The steps of a trace are cards, as the results of the commands are.

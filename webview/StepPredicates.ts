@@ -1,6 +1,6 @@
 import { element, textButton, textSpan } from "./Elements";
 import { isModern } from "./Look";
-import { isStill, lastStateOf, namedPredicates, textOfStep } from "./TraceSteps";
+import { endText, isStill, lastStateOf, namedPredicates, textOfStep } from "./TraceSteps";
 import type { Trace } from "./View";
 
 function partsOfPredicate(text: string): { name: string, atoms: string } {
@@ -23,16 +23,22 @@ function predicateSpan(text: string): HTMLElement {
 
 function noteOfStep(trace: Trace, before: number, names: string[]): HTMLElement[] {
     if (isStill(trace, before))
-        return [stillSpan(before === lastStateOf(trace))];
+        return [before === lastStateOf(trace) ? endSpan(trace) : stillSpan()];
     return names.length === 0 && textOfStep(trace, before).length === 0 ? [textSpan("No predicate describes this step", "unnamed")] : [];
 }
 
 // An Alloy trace never ends, so nothing changes after the last state. A
 // step before it without a change cannot be observed, which is marked.
-function stillSpan(isAfterLastState: boolean): HTMLElement {
-    const span = textSpan(isAfterLastState ? "Nothing changes after this" : "This step changes nothing",
-        isAfterLastState ? "unnamed" : "unobservable");
-    span.title = isAfterLastState ? "The trace stays in the last state" : "The states before and after this step are the same";
+function stillSpan(): HTMLElement {
+    const span = textSpan("This step changes nothing", "unobservable");
+    span.title = "The states before and after this step are the same";
+    return span;
+}
+
+// The atoms of an ordered sig end with the last one.
+function endSpan(trace: Trace): HTMLElement {
+    const span = textSpan(trace.order ? endText(trace) : "Nothing changes after this", "unnamed");
+    span.title = trace.order ? "The order of the model ends here" : "The trace stays in the last state";
     return span;
 }
 
