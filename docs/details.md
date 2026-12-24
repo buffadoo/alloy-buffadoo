@@ -60,7 +60,7 @@ In [groupsInRegularAlloy.als](../examples/groupsInRegularAlloy.als), you see the
 
 ## Possible steps
 
-The formula after `enabled` is about the current state and the next one. You can use `'` and `after` in it, but not `always`, `eventually` or another `enabled`.
+The formula after `enabled` is about the current state and the next one. You can use `'` and `after` in it, but not `always`, `eventually`, `until` or `releases`. It can also look back, with `once`, `before`, `historically`, `since` and `triggered`. Another `enabled` in it is about another possible step from the current state.
 
 The next state must follow the declarations of the sigs and fields. When a field is `lone`, a step that gives it two values is not possible. The facts of the model do not count. A field that the formula does not mention can have any value in the next state.
 
@@ -108,7 +108,7 @@ You write `frame auto` after the name and the parameters of a predicate that des
 - What you write after `except` can change, but need not change. `except p.state` is about the atoms of the current state.
 - `frame auto` is about the `var` sigs and fields of the same file and of the modules that it opens.
 - When an atom leaves a sig, its fields must also be able to change. For example, write `frame auto except f.content` when the step removes the file `f`.
-- The predicate is about one step. You cannot use `always`, `eventually`, `fair`, `within`, `after`, `until`, `releases` or two primes in it.
+- The predicate is about one step, so each prime in it is about that step. You cannot use `after`, `fair` or two primes in it, and you cannot use a prime inside `always`, `eventually`, `within`, `until` and `releases`, or inside an operator about earlier states. Without a prime you can use them: `p.state' = Busy and within 2 no p.state`. They do not add anything that can change.
 
 When you point at `frame auto` or at the name of the predicate in the editor, you see what the step can change, such as *Can change: Room.heater, Room.temperature*.
 
