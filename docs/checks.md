@@ -92,6 +92,21 @@ check CookingContinuesWhenFair { KnifeFirst and fair stepWithKnifeFirst implies 
 
 Without `fair`, there is a counterexample: the cooks can take the knife, but nobody does anything any more. With `fair`, there is no counterexample.
 
+## Within a number of steps
+
+With `within` you can check that something happens soon enough. `within 2 F` means: `F` is true now, or in one of the next 2 states.
+
+In the [kitchen](../examples/kitchen.als), we want to know how long a cook keeps the knife when the cooks take a step each time:
+
+```alloy
+check KnifeIsBackWithinOneStep { NoWaiting implies always within 1 no Knife.usedBy } for exactly 2 Cook
+check KnifeIsBackWithinTwoSteps { NoWaiting implies always within 2 no Knife.usedBy } for exactly 2 Cook
+```
+
+For 1 step, there is a counterexample: the cook who has the knife first takes the board, and then puts both back. For 2 steps, there is no counterexample.
+
+`within` counts steps, not seconds. `fair` does not give a maximum number of steps.
+
 ## What stays the same
 
 In Alloy, a step that does not mention a field leaves it free: the field can get any value. You therefore write in each step what stays the same. With `frame auto`, Alloy does this for you. Only what has a prime can change, and everything else stays the same.

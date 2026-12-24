@@ -42,3 +42,10 @@ check CookingContinues { KnifeFirst implies cookingContinues } for exactly 2 Coo
 
 // "fair" says that the cooks do not wait forever when they can take a step. Now there is no counterexample.
 check CookingContinuesWhenFair { KnifeFirst and fair stepWithKnifeFirst implies cookingContinues } for exactly 2 Cook
+
+// How long does a cook keep the knife, when the cooks take a step each time?
+pred NoWaiting { noToolsUsed and always stepWithKnifeFirst }
+
+// The counterexample: the cook who has the knife first takes the board, and then puts both back.
+check KnifeIsBackWithinOneStep { NoWaiting implies always within 1 no Knife.usedBy } for exactly 2 Cook
+check KnifeIsBackWithinTwoSteps { NoWaiting implies always within 2 no Knife.usedBy } for exactly 2 Cook

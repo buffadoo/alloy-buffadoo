@@ -159,6 +159,10 @@
                     "match": "(?:enabled|fair)(?=\\s*\\(|\\s+(?!(?:in|and|or|implies|iff|else|until|releases|since|triggered)\\s)[\\p{L}#~*^])"
                 },
                 {
+                    "name": "keyword.control.temporal.alloy",
+                    "match": "within(?=\\s+[0-9])"
+                },
+                {
                     "name": "keyword.other.quantifier.alloy",
                     "match": "(?:all|no|some|lone|one|sum|set|seq|disj|let)(?![\\p{L}\\p{Nl}\\p{Sc}\\p{Pc}\\p{M}\\p{Nd}\"])"
                 },

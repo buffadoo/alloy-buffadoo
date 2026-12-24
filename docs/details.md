@@ -84,6 +84,14 @@ In [lock.als](../examples/lock.als), you can then write `QueueUse and fair relea
 
 You cannot use `fair` in the evaluator. When a model has another thing with the name `fair`, the word is that name in the whole file.
 
+## Within a number of steps
+
+`within 2 F` means the same as `F or after (F or after F)`. The number is written as digits, from 0 to 1000, on the same line as `within`. It can be larger than the number of steps in the scope.
+
+The formula ends where it would end after `after`: in `within 2 F and G`, `G` is not a part of it. Write `within 2 (F and G)` to include it.
+
+When a model has another thing with the name `within`, the word is that name in the whole file.
+
 ## What stays the same
 
 You write `frame auto` after the name and the parameters of a predicate that describes a step. To let something change that has no prime, write it after `except`, with commas between them: `frame auto except Room.temperature, Used`. A predicate without `frame auto` keeps its meaning.
@@ -100,7 +108,7 @@ You write `frame auto` after the name and the parameters of a predicate that des
 - What you write after `except` can change, but need not change. `except p.state` is about the atoms of the current state.
 - `frame auto` is about the `var` sigs and fields of the same file and of the modules that it opens.
 - When an atom leaves a sig, its fields must also be able to change. For example, write `frame auto except f.content` when the step removes the file `f`.
-- The predicate is about one step. You cannot use `always`, `eventually`, `fair`, `after`, `until`, `releases` or two primes in it.
+- The predicate is about one step. You cannot use `always`, `eventually`, `fair`, `within`, `after`, `until`, `releases` or two primes in it.
 
 When you point at `frame auto` or at the name of the predicate in the editor, you see what the step can change, such as *Can change: Room.heater, Room.temperature*.
 
