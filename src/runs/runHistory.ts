@@ -86,7 +86,7 @@ export class RunHistory {
     }
 
     startTraceCheck(title: string): void {
-        this.startCommand(this.startRun(), { title }).activity = 'Checking with mCRL2...';
+        this.startCommand(this.startRun(), { title }).activity = 'Checking all traces...';
     }
 
     completeTraceCheck({ outcome, text, states, traceFile, forbiddenStep }: TraceCheckResult): void {

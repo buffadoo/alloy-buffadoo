@@ -27,7 +27,7 @@ fun first: Room { Room }`;
 test("the program lists the variables of the model and of the files that it opens", async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "alloy-test-")), script = path.join(folder, "alloy");
     fs.writeFileSync(script, `#!/bin/sh\n[ "$1 $2" = "variables library.als" ] && printf 'lamp\\nbooks/Book.place\\n'\n`, { mode: 0o755 });
-    const program = new TraceCheckProgram(script, "/tools");
+    const program = new TraceCheckProgram(script);
     assert.deepStrictEqual(await program.listVariables("library.als"), ["lamp", "books/Book.place"]);
     await assert.rejects(program.listVariables("modelWithError.als"));
     fs.rmSync(folder, { recursive: true });
@@ -74,7 +74,7 @@ test("a counterexample with a trace has the step that is not allowed", () => {
 test("the program writes the trace to a file that stays until the end", async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "alloy-test-")), script = path.join(folder, "alloy");
     fs.writeFileSync(script, `#!/bin/sh\n[ "$2" = "--trace" ] && echo trace > "$3"\nexit 2\n`, { mode: 0o755 });
-    const program = new TraceCheckProgram(script, "/tools"), check = { title: "", parameters: ["refine"] };
+    const program = new TraceCheckProgram(script), check = { title: "", parameters: ["refine"] };
     const { traceFile } = await program.run({ ...check, writesTrace: true }, "a.als");
     assert.strictEqual(fs.readFileSync(traceFile, "utf8"), "trace\n");
     assert.strictEqual((await program.run(check, "a.als")).traceFile, undefined);
@@ -93,31 +93,28 @@ test("a trace check is a run of one card", () => {
     assert.deepStrictEqual([card.title, card.outcome, card.states, card.activity], ["a refines b", "counterexample", "State 0", ""]);
 });
 
-test("a stop ends the program and what it started, and removes its folder", async () => {
+test("a stop ends the program", async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "alloy-test-")), notes = path.join(folder, "notes");
     const script = path.join(folder, "alloy");
-    fs.writeFileSync(script, `#!/bin/sh\nsleep 60 &\necho "$! $TMPDIR $ALLOY_MCRL2_BIN" > "$2"\nwait\n`, { mode: 0o755 });
-    delete process.env.ALLOY_MCRL2_BIN;
-    const program = new TraceCheckProgram(script, "/tools");
+    fs.writeFileSync(script, `#!/bin/sh\necho "$$" > "$2"\nexec sleep 60\n`, { mode: 0o755 });
+    const program = new TraceCheckProgram(script);
     const end = program.run({ title: "", parameters: ["reach"] }, notes);
     while (!fs.existsSync(notes) || !fs.readFileSync(notes, "utf8").endsWith("\n"))
         await new Promise(resolve => setTimeout(resolve, 20));
     assert.strictEqual(program.isRunning, true);
     program.stop();
     assert.strictEqual((await end).exitCode, null);
-    const [started, workFolder, tools] = fs.readFileSync(notes, "utf8").trim().split(" ");
+    const started = fs.readFileSync(notes, "utf8").trim();
     // The system can list a stopped process for a moment. This one would run for 60 seconds.
     const isListed = () => { try { return process.kill(Number(started), 0); } catch { return false; } };
     for (let i = 0; i < 250 && isListed(); i++)
         await new Promise(resolve => setTimeout(resolve, 20));
     assert.strictEqual(isListed(), false);
-    assert.strictEqual(fs.existsSync(workFolder), false);
-    assert.strictEqual(tools, "/tools");
     assert.strictEqual(program.isRunning, false);
     fs.rmSync(folder, { recursive: true });
 });
 
 test("a program that is not there gives no verdict", async () => {
-    const end = await new TraceCheckProgram("/no/alloy", "/tools").run({ title: "", parameters: [] }, "a.als");
+    const end = await new TraceCheckProgram("/no/alloy").run({ title: "", parameters: [] }, "a.als");
     assert.strictEqual(resultOf(end).outcome, "noVerdict");
 });

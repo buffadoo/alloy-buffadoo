@@ -32,7 +32,7 @@ export class AlloySession {
         this.java = jar ? new JavaAlloy(jar, message => void vscode.window.showErrorMessage(message)) : undefined;
         this.server = new LanguageServer(context, this.java, this.links.middleware);
         this.commands = new ModelCommands(this.server, this.history, () => this.stopRun());
-        this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context), context.asAbsolutePath('bin/mcrl2'));
+        this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context));
         this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, context.workspaceState,
             modelFile => this.traceCheckProgram.listVariables(modelFile),
             (check, modelFile) => this.checkTraces(check, modelFile));

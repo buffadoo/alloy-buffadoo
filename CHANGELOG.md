@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.20
+
+- The extension no longer includes the mCRL2 tools. Check Refinement, Check Reachability and Check Machine Closure stay, and use the search of the C++ version of Alloy.
+
 ## 0.3.19
 
 - Alloy says when an answer can depend on a number that is not in the scope. With the default scope, the numbers are -8 to 7, and 7 + 1 is not one of them. The answers of `run` and `check` are the same as before, and get a message. The trace checks no longer continue with -8 after 7: they leave out the traces with such a calculation, and say so. [details.md](docs/details.md#numbers-that-are-not-in-the-scope) has more about this.

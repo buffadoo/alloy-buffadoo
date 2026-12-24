@@ -1,4 +1,4 @@
-/** A check of all traces of a model by mCRL2, as the alloy program takes it. */
+/** A check of all traces of a model, as the alloy program takes it. */
 export interface TraceCheck {
     title: string;
     parameters: string[];
