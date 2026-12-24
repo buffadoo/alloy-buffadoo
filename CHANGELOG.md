@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.21
+
+- Find All References, Go to Definition and Rename work again when a model in the same folder has `fair` in the block of a `run` or `check`. The language server stopped at such a model.
+
 ## 0.3.20
 
 - The extension no longer includes the mCRL2 tools. Check Refinement, Check Reachability and Check Machine Closure stay, and use the search of the C++ version of Alloy.

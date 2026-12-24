@@ -302,7 +302,8 @@ async function scenario() {
         const kitchen = await showModel("kitchen.als");
         await command("runAllCommands");
         await finished(18);
-        assert.deepStrictEqual(outcomes(), ["noCounterexample", "counterexample"]);
+        assert.deepStrictEqual(outcomes(),
+            ["noCounterexample", "counterexample", "counterexample", "noCounterexample", "counterexample", "noCounterexample"]);
         const alarm = await showModel("alarm.als");
         await command("runAllCommands");
         await finished(19);
