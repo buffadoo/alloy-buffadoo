@@ -64,16 +64,25 @@ The formula after `enabled` is about the current state and the next one. You can
 
 The next state must follow the declarations of the sigs and fields. When a field is `lone`, a step that gives it two values is not possible. The facts of the model do not count. A field that the formula does not mention can have any value in the next state.
 
-You can also use `enabled` to write fairness. A step is weakly fair when it is taken again and again if it stays possible from some state on. It is strongly fair when it is taken again and again if it is possible again and again:
+You cannot use `enabled` in the evaluator. When a model has another thing with the name `enabled`, the word is that name in the whole file.
+
+## Fair steps
+
+`fair step` means: if the step stays possible from some state on, it is taken again and again. You use it for one step, or for each atom: `all p: Process | fair takeLock[p]`.
+
+A step in which nothing changes does not count. What counts is a change of the `var` sigs and fields of the same file and of the modules that it opens.
+
+Write the step on the same line as `fair`. The rules for the formula after `enabled` also apply to the formula after `fair`.
+
+`fair` is weak fairness. A step is strongly fair when it is taken again and again if it is possible again and again. You can write that with `enabled`:
 
 ```alloy
-let weakFair[step] { (eventually always enabled step) implies always eventually step }
 let strongFair[step] { (always eventually enabled step) implies always eventually step }
 ```
 
-In [lock.als](../examples/lock.als), you can then write `QueueUse and weakFair[releaseLock]` instead of `FairQueue`. You no longer need to write the condition for `releaseLock` yourself.
+In [lock.als](../examples/lock.als), you can then write `QueueUse and fair releaseLock` instead of `FairQueue`. You no longer need to write the condition for `releaseLock` yourself.
 
-You cannot use `enabled` in the evaluator. When a model has another thing with the name `enabled`, the word is that name in the whole file.
+You cannot use `fair` in the evaluator. When a model has another thing with the name `fair`, the word is that name in the whole file.
 
 ## What stays the same
 
@@ -91,7 +100,7 @@ You write `frame auto` after the name and the parameters of a predicate that des
 - What you write after `except` can change, but need not change. `except p.state` is about the atoms of the current state.
 - `frame auto` is about the `var` sigs and fields of the same file and of the modules that it opens.
 - When an atom leaves a sig, its fields must also be able to change. For example, write `frame auto except f.content` when the step removes the file `f`.
-- The predicate is about one step. You cannot use `always`, `eventually`, `after`, `until`, `releases` or two primes in it.
+- The predicate is about one step. You cannot use `always`, `eventually`, `fair`, `after`, `until`, `releases` or two primes in it.
 
 When you point at `frame auto` or at the name of the predicate in the editor, you see what the step can change, such as *Can change: Room.heater, Room.temperature*.
 
@@ -103,7 +112,7 @@ You get a warning when a field has a prime in only one part of an `or` or `impli
 |---|---|
 | `The traces have liveness or fairness, which is not covered.` | Choose traces without fairness, such as `QueueUse` instead of `FairQueue`. |
 | `The predicate to reach has ' or after, which is not covered.` | Choose a predicate about one state. |
-| `The formula after "enabled" has too many possible next states to translate it.` | Use a smaller scope or a simpler formula. |
+| `The formula after "enabled" or "fair" has too many possible next states to translate it.` | Use a smaller scope or a simpler formula. |
 | `… because … has no trace in this scope.` | There was nothing to check. Do a `run` of the predicate first, and correct the model or the scope. |
 
 When a check takes too long, stop it and try a smaller scope.

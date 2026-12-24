@@ -79,6 +79,19 @@ check SomeCookCanActWithKnifeFirst { KnifeFirst implies always enabled stepWithK
 
 When each cook takes the knife first and then the board, there is no counterexample: in every state, some cook can do something. When the cooks take the tools in any order, there is a counterexample. One cook takes the knife and the other takes the board, and both wait for the other tool.
 
+## Fair steps
+
+With `fair` you can check that something always happens in the end. `fair step` means: if the step stays possible from some moment on, it happens again and again. This is weak fairness, `WF` in TLA+.
+
+In the [kitchen](../examples/kitchen.als), we want to know whether the cooking continues:
+
+```alloy
+check CookingContinues { KnifeFirst implies cookingContinues } for exactly 2 Cook
+check CookingContinuesWhenFair { KnifeFirst and fair stepWithKnifeFirst implies cookingContinues } for exactly 2 Cook
+```
+
+Without `fair`, there is a counterexample: the cooks can take the knife, but nobody does anything any more. With `fair`, there is no counterexample.
+
 ## What stays the same
 
 In Alloy, a step that does not mention a field leaves it free: the field can get any value. You therefore write in each step what stays the same. With `frame auto`, Alloy does this for you. Only what has a prime can change, and everything else stays the same.

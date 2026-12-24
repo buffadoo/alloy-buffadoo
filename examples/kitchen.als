@@ -35,3 +35,10 @@ check SomeCookCanActWithKnifeFirst { KnifeFirst implies always enabled stepWithK
 
 // The counterexample: one cook takes the knife and the other the board, and both wait for the other tool.
 check SomeCookCanActInAnyOrder { AnyOrder implies always enabled stepInAnyOrder } for exactly 2 Cook
+
+// Does the cooking continue? The counterexample: the cooks can take the knife, but nobody does anything any more.
+pred cookingContinues { always eventually some Board.usedBy }
+check CookingContinues { KnifeFirst implies cookingContinues } for exactly 2 Cook
+
+// "fair" says that the cooks do not wait forever when they can take a step. Now there is no counterexample.
+check CookingContinuesWhenFair { KnifeFirst and fair stepWithKnifeFirst implies cookingContinues } for exactly 2 Cook

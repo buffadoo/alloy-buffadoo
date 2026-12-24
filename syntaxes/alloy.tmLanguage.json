@@ -156,7 +156,7 @@
                 },
                 {
                     "name": "keyword.control.temporal.alloy",
-                    "match": "enabled(?=\\s*\\(|\\s+(?!(?:in|and|or|implies|iff|else|until|releases|since|triggered)\\s)[\\p{L}#~*^])"
+                    "match": "(?:enabled|fair)(?=\\s*\\(|\\s+(?!(?:in|and|or|implies|iff|else|until|releases|since|triggered)\\s)[\\p{L}#~*^])"
                 },
                 {
                     "name": "keyword.other.quantifier.alloy",
