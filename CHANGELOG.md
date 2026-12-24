@@ -2,6 +2,7 @@
 
 ## 0.3.19
 
+- The new word `enabled` says that a step is possible: `enabled releaseLock` is true in a state from which the step `releaseLock` can be taken. You can use it to find deadlocks and to write fairness, in `run`, `check` and the trace checks. [checks.md](docs/checks.md#possible-steps) has an example. Models that use `enabled` as a name keep working. Java Alloy cannot open a model with this word.
 - The visualizer also shows steps for a model without `var`, when the model orders a sig with `util/ordering`, such as `State` or `Time`. Each atom of the sig is a state. The steps are cards with the names of their predicates, and the graphs show the states before and after a step, with the changes in yellow.
 - The projection menu has a choice for each such sig, as in *Steps from each State to the next*. Click it to choose another sig, or to see the instance without steps.
 - A comment above a predicate, such as `// step: The user turns the lamp on.`, gives the steps of that predicate a text. This replaces the numbered comments such as `// step 2:`, which are no longer read. The first step of a trace always has number 1.

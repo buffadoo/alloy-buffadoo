@@ -58,12 +58,30 @@ To leave out the empty group, write `some Guest` as the type of the field. Do no
 
 In [groupsInRegularAlloy.als](../examples/groupsInRegularAlloy.als), you see the same groups in regular Alloy. You write three facts, and calculate the number of groups for the scope. When you make the scope too small, there are no instances and you get no warning.
 
+## Possible steps
+
+The formula after `enabled` is about the current state and the next one. You can use `'` and `after` in it, but not `always`, `eventually` or another `enabled`.
+
+The next state must follow the declarations of the sigs and fields. When a field is `lone`, a step that gives it two values is not possible. The facts of the model do not count. A field that the formula does not mention can have any value in the next state.
+
+You can also use `enabled` to write fairness. A step is weakly fair when it is taken again and again if it stays possible from some state on. It is strongly fair when it is taken again and again if it is possible again and again:
+
+```alloy
+let weakFair[step] { (eventually always enabled step) implies always eventually step }
+let strongFair[step] { (always eventually enabled step) implies always eventually step }
+```
+
+In [lock.als](../examples/lock.als), you can then write `QueueUse and weakFair[releaseLock]` instead of `FairQueue`. You no longer need to write the condition for `releaseLock` yourself.
+
+You cannot use `enabled` in the evaluator. When a model has another thing with the name `enabled`, the word is that name in the whole file.
+
 ## When there is no answer
 
 | Message | What to do |
 |---|---|
 | `The traces have liveness or fairness, which is not covered.` | Choose traces without fairness, such as `QueueUse` instead of `FairQueue`. |
 | `The predicate to reach has ' or after, which is not covered.` | Choose a predicate about one state. |
+| `The formula after "enabled" has too many possible next states to translate it.` | Use a smaller scope or a simpler formula. |
 | `… because … has no trace in this scope.` | There was nothing to check. Do a `run` of the predicate first, and correct the model or the scope. |
 
 When a check takes too long, stop it and try a smaller scope.

@@ -67,6 +67,18 @@ With an ordinary sig, this is not so. There can be two groups of Alice and Bob, 
 
 A value sig can also have more than one field. There is then one atom for each combination of values.
 
+## Possible steps
+
+With `enabled` you can say that a step is possible. `enabled takeKnife[cook]` is true in a state when the cook can take the knife there, also when something else happens in the trace.
+
+Let's take a [kitchen](../examples/kitchen.als) as an example. Two cooks share one knife and one cutting board. A cook needs both to prepare a meal, and then puts both back. We want to know whether the cooks can wait for each other forever:
+
+```alloy
+check SomeCookCanActWithKnifeFirst { KnifeFirst implies always enabled stepWithKnifeFirst } for exactly 2 Cook
+```
+
+When each cook takes the knife first and then the board, there is no counterexample: in every state, some cook can do something. When the cooks take the tools in any order, there is a counterexample. One cook takes the knife and the other takes the board, and both wait for the other tool.
+
 ## More
 
 You can run all these examples yourself. [details.md](details.md) describes how, and has more examples.
