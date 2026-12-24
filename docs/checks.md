@@ -105,7 +105,7 @@ check KnifeIsBackWithinTwoSteps { NoWaiting implies always within 2 no Knife.use
 
 For 1 step, there is a counterexample: the cook who has the knife first takes the board, and then puts both back. For 2 steps, there is no counterexample.
 
-`within` counts steps, not seconds. `fair` does not give a maximum number of steps.
+Within enables you to specify a temporal constraint, expressed in model steps. `fair` does not give a maximum number of steps.
 
 ## What stays the same
 
