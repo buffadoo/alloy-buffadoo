@@ -51,7 +51,19 @@ export class ModelPlace {
 
     /** A new column is beside the active one, so only an active panel gets one. */
     private newColumn(): vscode.ViewColumn | undefined {
-        return this.canOpenNewColumn && this.panel?.active ? vscode.ViewColumn.Beside : undefined;
+        if (!this.canOpenNewColumn)
+            return undefined;
+        return this.panel?.active ? vscode.ViewColumn.Beside : this.columnAfterOwnWindow();
+    }
+
+    /**
+     * While another program has the focus, VS Code reports a panel in its own window as not active.
+     * VS Code adds the column after the last one to the window of that last one.
+     */
+    private columnAfterOwnWindow(): vscode.ViewColumn | undefined {
+        const panelColumn = this.panel?.viewColumn;
+        const isLastColumn = panelColumn === vscode.window.tabGroups.all.length;
+        return this.panelHasOwnWindow && !vscode.window.state.focused && isLastColumn ? panelColumn + 1 : undefined;
     }
 
     /** VS Code numbers the columns of its main window first. */

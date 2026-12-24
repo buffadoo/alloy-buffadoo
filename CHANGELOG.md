@@ -7,6 +7,7 @@
 - The projection menu has a choice for each such sig, as in *Steps from each State to the next*. Click it to choose another sig, or to see the instance without steps.
 - A comment above a predicate, such as `// step: The user turns the lamp on.`, gives the steps of that predicate a text. This replaces the numbered comments such as `// step 2:`, which are no longer read. The first step of a trace always has number 1.
 - A step also shows the changes in the sigs of one atom that its predicate names, such as `Network` in `Network.packets' = Network.packets - p`. Before, these changes were under *Other changes* and not in the graph.
+- After *Move Results to New Window*, the extension also opens the model next to the visualizer when another program is in front of VS Code.
 
 ## 0.3.18
 

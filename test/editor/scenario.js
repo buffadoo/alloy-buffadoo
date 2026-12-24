@@ -293,6 +293,36 @@ async function scenario() {
         await choose("checkRefinement", [place("oneBookIsLent"), place("lentBookHasBorrower", "oneBookIsLent")], 2, 0);
         await checked(17, "oneBookIsLent refines lentBookHasBorrower hiding books/Book.borrower", "noCounterexample");
     });
+    await step("find possible steps with enabled", async () => {
+        const showModel = async fileName => {
+            const model = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, fileName));
+            await vscode.window.showTextDocument(model, vscode.ViewColumn.One);
+            return model;
+        };
+        const kitchen = await showModel("kitchen.als");
+        await command("runAllCommands");
+        await finished(18);
+        assert.deepStrictEqual(outcomes(), ["noCounterexample", "counterexample"]);
+        const alarm = await showModel("alarm.als");
+        await command("runAllCommands");
+        await finished(19);
+        assert.deepStrictEqual(outcomes(), ["instance"]);
+        const place = await placeIn("door.als");
+        await choose("checkReachability", [place("doorCanOpen"), 1 + place("doorOpensAndCloses", "doorCanOpen")]);
+        await checked(20, "doorCanOpen stays reachable within doorOpensAndCloses", "noCounterexample");
+        await choose("checkReachability", [0, 1 + place("doorOnlyOpens", "doorCanOpen")]);
+        await checked(21, "doorCanOpen stays reachable within doorOnlyOpens", "counterexample");
+        await choose("checkClosure", [place("doorOpensWhenPossible"), 1 + place("doorOpensAndCloses", "doorOpensWhenPossible")]);
+        await checked(22, "doorOpensWhenPossible is machine-closed within doorOpensAndCloses", "noCounterexample");
+        await choose("checkRefinement", [place("doorOpensAndCloses"), place("someStepIsPossible", "doorOpensAndCloses"), 0, 0]);
+        await checked(23, "doorOpensAndCloses refines someStepIsPossible", "noCounterexample");
+        for (const model of [kitchen, alarm, vscode.window.activeTextEditor.document.uri])
+            assert.deepStrictEqual(vscode.languages.getDiagnostics(model), []);
+        const wordsWithScope = async model => (await vscode.commands.executeCommand("_workbench.captureSyntaxTokens", model))
+            .filter(({ t }) => t.includes("keyword.control.temporal")).map(({ c }) => c);
+        assert.strictEqual((await wordsWithScope(kitchen)).filter(word => word === "enabled").length, 2);
+        assert.deepStrictEqual(await wordsWithScope(alarm), []);
+    });
 }
 
 exports.run = async () => {
