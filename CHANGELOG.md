@@ -125,7 +125,7 @@
 
 - A step shows the text that a comment in the model gives it, as in `// step 2: The user turns the lamp on.`. The first text is about the state in which the trace starts, and the steps get the numbers of the comments.
 - The end of a trace has a list of the values that a step set and that no later step changed. A click on the number of a step shows the step.
-- The button "others also hold" works again.
+- The button "others are also true" works again.
 
 ## 0.2.0
 
@@ -170,7 +170,7 @@
 
 ## 0.1.11
 
-- Each step of a trace has the name of the predicate that the `run` command requires at that step, written as words, as in "switch light" for `switchLight`. Its arguments are in brackets. Other predicates that also hold for the step are behind "N others also hold".
+- Each step of a trace has the name of the predicate that the `run` command requires at that step, written as words, as in "switch light" for `switchLight`. Its arguments are in brackets. Other predicates that are also true for the step are behind "N others are also true".
 - In the trace on the left a state is a box with its values, and a step is an arrow between two states with its name and what it changes.
 - A step for which the model has no predicate says so, and a step that changes nothing is marked.
 - The magic layout of a trace no longer projects over a type, which hid the atoms that change.
@@ -223,7 +223,7 @@
 ## 0.1.2
 
 - The visualizer shows a trace in a column on the left: the variables of each state, with what changed since the state before. The graphs on the right show the states before and after the step.
-- Each step of the trace shows the predicates of the model that hold for it, with their arguments, such as `delete[File2]`. These are the predicates that refer to the next state with `'` or `after`.
+- Each step of the trace shows the predicates of the model that are true for it, with their arguments, such as `delete[File2]`. These are the predicates that refer to the next state with `'` or `after`.
 - The arrow keys walk through the steps of the trace; Home and End go to the first and the last one.
 - "Only what changed" in the projection menu hides the atoms and the arrows that are the same in both states. It is on at first; turn it off to see the full instance.
 

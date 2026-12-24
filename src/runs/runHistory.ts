@@ -2,7 +2,7 @@ import { ForbiddenStep, TraceCheckOutcome, TraceCheckResult } from '../traceChec
 import { CommandTitle, CommandTitles } from './commandTitles';
 import { OutputKind, OutputMessage } from './outputMessage';
 
-export type Outcome = 'running' | 'instance' | 'counterexample' | 'noInstance' | 'noCounterexample' | 'done' | TraceCheckOutcome;
+export type Outcome = 'running' | 'instance' | 'noInstance' | 'done' | TraceCheckOutcome;
 
 export interface ResultPart {
     text: string;

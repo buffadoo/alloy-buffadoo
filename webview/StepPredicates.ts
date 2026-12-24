@@ -73,7 +73,7 @@ function textRows(texts: string[]): HTMLElement[] {
 }
 
 /**
- * The predicates of the model that hold for a step, as TLA+ names the
+ * The predicates of the model that are true for a step, as TLA+ names the
  * action of each step. In the modern look those that tell least about the step
  * are folded, and a step without a name says so.
  */

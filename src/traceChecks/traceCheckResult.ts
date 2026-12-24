@@ -1,4 +1,4 @@
-export type TraceCheckOutcome = 'holds' | 'doesNotHold' | 'noVerdict' | 'stopped';
+export type TraceCheckOutcome = 'noCounterexample' | 'counterexample' | 'noVerdict' | 'stopped';
 
 /** The step of a counterexample that the coarse model does not allow. */
 export interface ForbiddenStep {
@@ -26,14 +26,14 @@ export interface ProgramEnd {
     traceFile?: string;
 }
 
-/** The program ends with 0 when the check holds, with 2 when it does not, and with 1 when it has no verdict. */
+/** The program ends with 0 when it finds no counterexample, with 2 when it finds one, and with 1 when it has no verdict. */
 export function resultOf({ exitCode, output, errors, traceFile }: ProgramEnd): TraceCheckResult {
     if (exitCode === null)
         return { outcome: 'stopped', text: '', states: '' };
     if (exitCode !== 0 && exitCode !== 2)
         return { outcome: 'noVerdict', text: errorText(errors), states: '' };
     const [verdict, ...states] = output.trimEnd().split('\n');
-    const result: TraceCheckResult = { outcome: exitCode === 0 ? 'holds' : 'doesNotHold', text: verdict + warningText(errors), states: states.join('\n') };
+    const result: TraceCheckResult = { outcome: exitCode === 0 ? 'noCounterexample' : 'counterexample', text: verdict + warningText(errors), states: states.join('\n') };
     return traceFile ? { ...result, traceFile, forbiddenStep: forbiddenStepIn(verdict) } : result;
 }
 

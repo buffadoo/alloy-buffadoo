@@ -202,7 +202,7 @@ async function scenario() {
     await step("check a refinement and a reachability", async () => {
         const place = await placeIn("lamp.als");
         await choose("checkRefinement", [place("colourChangesInEachStep"), place("colourSelectedAtStart", "colourChangesInEachStep"), 0, 1]);
-        const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart state by state", "doesNotHold");
+        const failed = await checked(7, "colourChangesInEachStep refines colourSelectedAtStart state by state", "counterexample");
         assert.match(failed.result[0].text, /^colourSelectedAtStart does not allow the state in which this trace of colourChangesInEachStep starts\.$/);
         const [link] = history.instanceLinks, { results, actionsOfPage } = visualizer;
         assert.strictEqual(link, "XML: " + failed.result[0].link.slice(5));
@@ -217,19 +217,19 @@ async function scenario() {
         await until(() => results.shownFile === fs.realpathSync(link.slice(5)), "the shown instance after the copy");
         // The previous choices are now the first ones.
         await choose("checkRefinement", [1 + place("colourSelectedInStep", "colourChangesInEachStep"), 0], 2, 1);
-        await checked(8, "colourSelectedInStep refines colourSelectedAtStart hiding selectedColour", "holds");
+        await checked(8, "colourSelectedInStep refines colourSelectedAtStart hiding selectedColour", "noCounterexample");
         await choose("checkReachability", [place("isOff"), 0]);
-        await checked(9, "isOff stays reachable", "holds");
+        await checked(9, "isOff stays reachable", "noCounterexample");
         await choose("checkReachability", [0, 1 + place("colourSelectedInStep", "isOff")]);
-        const late = await checked(10, "isOff stays reachable within colourSelectedInStep", "doesNotHold");
+        const late = await checked(10, "isOff stays reachable within colourSelectedInStep", "counterexample");
         assert.match(late.states, /State 1/);
     });
     await step("check a machine closure", async () => {
         const place = await placeIn("lamp.als");
         await choose("checkClosure", [place("eventuallyRed"), 0]);
-        await checked(11, "eventuallyRed is machine-closed", "holds");
+        await checked(11, "eventuallyRed is machine-closed", "noCounterexample");
         await choose("checkClosure", [0, 1 + place("colourSelectedInStep", "eventuallyRed")]);
-        const green = await checked(12, "eventuallyRed is machine-closed within colourSelectedInStep", "doesNotHold");
+        const green = await checked(12, "eventuallyRed is machine-closed within colourSelectedInStep", "counterexample");
         assert.match(green.states, /State 1\n  shown = \{Green/);
     });
     if (process.env.ALLOY_TEST_WAIT) {
@@ -291,7 +291,7 @@ async function scenario() {
     await step("hide a variable of an opened file", async () => {
         const place = await placeIn("library.als");
         await choose("checkRefinement", [place("oneBookIsLent"), place("lentBookHasBorrower", "oneBookIsLent")], 2, 0);
-        await checked(17, "oneBookIsLent refines lentBookHasBorrower hiding books/Book.borrower", "holds");
+        await checked(17, "oneBookIsLent refines lentBookHasBorrower hiding books/Book.borrower", "noCounterexample");
     });
 }
 

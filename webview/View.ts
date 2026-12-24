@@ -68,7 +68,7 @@ export interface StateVariable extends TraceVariable {
 
 export interface Trace {
     states: StateVariable[][];
-    /** The predicates that hold for the step from each state, and those of them that tell least about it. */
+    /** The predicates that are true for the step from each state, and those of them that tell least about it. */
     predicates: string[][];
     usualPredicates?: string[][];
     /** For each of the predicates, the text that a comment such as "// step: The user turns the lamp on." gives its steps, or "". */

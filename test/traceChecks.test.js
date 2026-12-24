@@ -48,11 +48,11 @@ test("the choices become the parameters of the program", () => {
 });
 
 test("the exit code gives the outcome", () => {
-    assert.deepStrictEqual(resultOf({ exitCode: 0, output: "It holds.\n", errors: "" }), { outcome: "holds", text: "It holds.", states: "" });
-    assert.deepStrictEqual(resultOf({ exitCode: 2, output: "It fails:\nState 0\n  x = {}\n", errors: "" }),
-        { outcome: "doesNotHold", text: "It fails:", states: "State 0\n  x = {}" });
-    assert.strictEqual(resultOf({ exitCode: 0, output: "It holds.\n", errors: "Warning\n  0. Snapshot can have 4 values.\n" }).text,
-        "It holds.\nWarning: Snapshot can have 4 values.");
+    assert.deepStrictEqual(resultOf({ exitCode: 0, output: "Alloy finds no counterexample.\n", errors: "" }), { outcome: "noCounterexample", text: "Alloy finds no counterexample.", states: "" });
+    assert.deepStrictEqual(resultOf({ exitCode: 2, output: "Alloy finds a counterexample:\nState 0\n  x = {}\n", errors: "" }),
+        { outcome: "counterexample", text: "Alloy finds a counterexample:", states: "State 0\n  x = {}" });
+    assert.strictEqual(resultOf({ exitCode: 0, output: "Alloy finds no counterexample.\n", errors: "Warning\n  0. Snapshot can have 4 values.\n" }).text,
+        "Alloy finds no counterexample.\nWarning: Snapshot can have 4 values.");
     assert.deepStrictEqual(resultOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: There is no predicate p\n" }),
         { outcome: "noVerdict", text: "There is no predicate p", states: "" });
     assert.strictEqual(resultOf({ exitCode: null, output: "", errors: "" }).outcome, "stopped");
@@ -87,10 +87,10 @@ test("a trace check is a run of one card", () => {
     const history = new RunHistory();
     history.startTraceCheck("a refines b");
     assert.strictEqual(history.isRunning, true);
-    history.completeTraceCheck({ outcome: "doesNotHold", text: "It fails:", states: "State 0" });
+    history.completeTraceCheck({ outcome: "counterexample", text: "Alloy finds a counterexample:", states: "State 0" });
     const [{ running, commands: [card] }] = history.runs;
     assert.strictEqual(running, false);
-    assert.deepStrictEqual([card.title, card.outcome, card.states, card.activity], ["a refines b", "doesNotHold", "State 0", ""]);
+    assert.deepStrictEqual([card.title, card.outcome, card.states, card.activity], ["a refines b", "counterexample", "State 0", ""]);
 });
 
 test("a stop ends the program and what it started, and removes its folder", async () => {
