@@ -18,6 +18,12 @@ test("a later state has only what its step changes", () => {
         "After state 1 the trace goes back to state 0: switch[Lamp0]"].join("\n"));
 });
 
+test("a step has the text that the model gives its predicate", () => {
+    const step = ["switch[Lamp0]", "switch[Lamp1]", "isLit"], texts = ["The user switches the lamp.", "The user switches the lamp.", ""];
+    const trace = { states: [[variable([], [])], [variable(["Green0"], ["Red0"])]], predicates: [step, []], stepTexts: [texts, []], loop: 0, before: 0, after: 1 };
+    assert.match(statesText([state("Red$0"), state("Green$0")], trace), /Step 1 to state 1: The user switches the lamp\., switch\[Lamp0\], switch\[Lamp1\], isLit\n/);
+});
+
 test("a trace of one state says that nothing changes", () => {
     const trace = { states: [[variable([], [])]], predicates: [[]], loop: 0, before: 0, after: 0 };
     assert.match(statesText([state("Red$0")], trace), /\n\nNothing changes after state 0\.$/);

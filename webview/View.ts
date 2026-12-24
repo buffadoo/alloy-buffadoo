@@ -71,8 +71,8 @@ export interface Trace {
     /** The predicates that hold for the step from each state, and those of them that tell least about it. */
     predicates: string[][];
     usualPredicates?: string[][];
-    /** The texts that the comments of the model give the steps. */
-    stepTexts?: string[];
+    /** For each of the predicates, the text that a comment such as "// step: The user turns the lamp on." gives its steps, or "". */
+    stepTexts?: string[][];
     /** The ordered sig whose atoms are the states, or null for a trace of Alloy. */
     order?: string | null;
     /** The state to which the trace goes back after the last one. */

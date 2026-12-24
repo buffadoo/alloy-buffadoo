@@ -5,7 +5,7 @@ import type { ProjectionMenus } from "./ProjectionMenus";
 import type { ShownInstance } from "./ShownInstance";
 import type { Toolbar } from "./Toolbar";
 import { toolbarButtons } from "./ToolbarButtons";
-import { isEndOfTrace, lastStateOf, stepCount, stepNumber } from "./TraceSteps";
+import { isEndOfTrace, lastStateOf, stepCount } from "./TraceSteps";
 import type { ActionItem, Trace, View } from "./View";
 import { withoutModulePaths } from "./ModelNames";
 
@@ -61,7 +61,7 @@ export class ModernToolbar {
         previous.disabled = before <= 0;
         next.disabled = before >= lastStateOf(trace);
         const text = isEndOfTrace(trace, before) ? "End" :
-            "Step " + stepNumber(trace, before) + " of " + stepNumber(trace, stepCount(trace) - 1);
+            "Step " + (before + 1) + " of " + stepCount(trace);
         return [previous, textSpan(text, "step"), next];
     }
 

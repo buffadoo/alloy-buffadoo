@@ -8,7 +8,7 @@ import type { RunResults } from "./RunResults";
 import type { ShownInstance } from "./ShownInstance";
 import type { StepChanges } from "./StepChanges";
 import { stepNames } from "./StepPredicates";
-import { endText, isEndOfTrace, lastStateOf, stepCount, stepNumber, stepTextsOf } from "./TraceSteps";
+import { endText, isEndOfTrace, lastStateOf, stepCount } from "./TraceSteps";
 import type { OpenedParts } from "./VariableTree";
 import type { Trace } from "./View";
 import type { VizCards } from "./VizCards";
@@ -72,15 +72,13 @@ export class StepsColumn {
 
     private entriesOf(trace: Trace): HTMLElement[] {
         const steps = Array.from({ length: stepCount(trace) }, (_, before) => this.stepEntry(trace, before));
-        const [startText] = stepTextsOf(trace);
-        const start = startText === undefined ? [] : [this.entry("1", "numbered start", [element("div", "stepText", startText)])];
-        return [...start, ...steps, this.endEntry(trace)];
+        return [...steps, this.endEntry(trace)];
     }
 
     private stepEntry(trace: Trace, before: number): HTMLElement {
         const isShown = trace.before === before, isLast = before === lastStateOf(trace);
         const changes = isShown && !isLast ? this.changes.ofStep(trace, before + 1) : [];
-        const entry = this.entry(String(stepNumber(trace, before)), "numbered", [...stepNames(trace, before), ...this.noteOfForbiddenStep(before), ...changes]);
+        const entry = this.entry(String(before + 1), "numbered", [...stepNames(trace, before), ...this.noteOfForbiddenStep(before), ...changes]);
         entry.classList.toggle("shown", isShown);
         entry.addEventListener("click", () => this.instance.showStep(before));
         return entry;

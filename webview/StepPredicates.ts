@@ -1,21 +1,28 @@
 import { element, textButton, textSpan } from "./Elements";
 import { isModern } from "./Look";
-import { endText, isStill, lastStateOf, namedPredicates, textOfStep } from "./TraceSteps";
+import { endText, isStill, lastStateOf, namedPredicates, stepTexts } from "./TraceSteps";
 import type { Trace } from "./View";
 
-function partsOfPredicate(text: string): { name: string, atoms: string } {
+/** A predicate with the atoms that are its arguments, as in "switch[Lamp0]". */
+interface PredicateCall {
+    text: string;
+    name: string;
+    atoms: string;
+}
+
+function callOf(text: string): PredicateCall {
     const at = text.indexOf("[");
-    return at < 0 ? { name: text, atoms: "" } : { name: text.slice(0, at), atoms: text.slice(at + 1, -1) };
+    return at < 0 ? { text, name: text, atoms: "" } : { text, name: text.slice(0, at), atoms: text.slice(at + 1, -1) };
 }
 
-function predicateTooltip(text: string): string {
+function predicateTooltip({ text, atoms }: PredicateCall): string {
     return text + "\nThis predicate of the model is true for this step." +
-        (text.includes("[") ? " The atoms are its arguments." : "");
+        (atoms ? " The atoms are its arguments." : "");
 }
 
-function predicateSpan(text: string): HTMLElement {
-    const { name, atoms } = partsOfPredicate(text), predicate = textSpan(isModern() ? "" : text, "predicate");
-    predicate.title = predicateTooltip(text);
+function predicateSpan(call: PredicateCall): HTMLElement {
+    const { text, name, atoms } = call, predicate = textSpan(isModern() ? "" : text, "predicate");
+    predicate.title = predicateTooltip(call);
     if (isModern())
         predicate.append(textSpan(name, "action"), atoms ? "[" + atoms + "]" : "");
     return predicate;
@@ -24,7 +31,7 @@ function predicateSpan(text: string): HTMLElement {
 function noteOfStep(trace: Trace, before: number, names: string[]): HTMLElement[] {
     if (isStill(trace, before))
         return [before === lastStateOf(trace) ? endSpan(trace) : stillSpan()];
-    return names.length === 0 && textOfStep(trace, before).length === 0 ? [textSpan("No predicate describes this step", "unnamed")] : [];
+    return names.length === 0 ? [textSpan("No predicate describes this step", "unnamed")] : [];
 }
 
 // An Alloy trace never ends, so nothing changes after the last state. A
@@ -42,16 +49,27 @@ function endSpan(trace: Trace): HTMLElement {
     return span;
 }
 
-// The names of a step, each with its arguments below it.
+// The names of a step, each with its arguments and the text of the model below it.
 export function stepNames(trace: Trace, before: number): HTMLElement[] {
     const { names } = namedPredicates(trace, before);
-    return [...names.map(text => {
-        const { name, atoms } = partsOfPredicate(text), div = document.createElement("div");
-        div.className = "stepName";
-        div.title = predicateTooltip(text) + "\nDouble-click to go to it in the model.";
-        div.append(textSpan(name, "action"), ...(atoms ? [textSpan(atoms, "atoms")] : []));
-        return div;
-    }), ...textOfStep(trace, before).map(text => element("div", "stepText", text)), ...noteOfStep(trace, before, names)];
+    const shownTexts = new Set<string>();
+    return [...names.flatMap(predicate => {
+        const texts = stepTexts(trace, before, [predicate]).filter(text => !shownTexts.has(text));
+        texts.forEach(text => shownTexts.add(text));
+        return [stepName(callOf(predicate)), ...textRows(texts)];
+    }), ...noteOfStep(trace, before, names)];
+}
+
+function stepName(call: PredicateCall): HTMLElement {
+    const { name, atoms } = call, div = document.createElement("div");
+    div.className = "stepName";
+    div.title = predicateTooltip(call) + "\nDouble-click to go to it in the model.";
+    div.append(textSpan(name, "action"), ...(atoms ? [textSpan(atoms, "atoms")] : []));
+    return div;
+}
+
+function textRows(texts: string[]): HTMLElement[] {
+    return texts.map(text => element("div", "stepText", text));
 }
 
 /**
@@ -68,9 +86,9 @@ export class StepPredicates {
         if (before < 0)
             return [];
         if (!isModern())
-            return trace.predicates[before].map(predicateSpan);
+            return trace.predicates[before].map(callOf).map(predicateSpan);
         const { names, folded } = namedPredicates(trace, before);
-        return [...(this.showsUsual ? [...names, ...folded] : names).map(predicateSpan), ...textOfStep(trace, before).map(text => element("div", "stepText", text)),
+        return [...(this.showsUsual ? [...names, ...folded] : names).map(callOf).map(predicateSpan), ...textRows(stepTexts(trace, before, names)),
             ...noteOfStep(trace, before, names), ...(folded.length > 0 ? [this.foldButton(folded.length)] : [])];
     }
 

@@ -37,29 +37,21 @@ export function stepCount(trace: Trace): number {
     return isEndOfTrace(trace, count - 1) ? count - 1 : count;
 }
 
-// The texts that the comments of the model give the steps, as in
-// "// step 2: The user turns the lamp on.". The first one is about the
-// state in which the trace starts, so that the first step has number 2.
-export function stepTextsOf(trace: Trace): string[] {
-    return trace.stepTexts ?? [];
-}
-
-export function stepNumber(trace: Trace, before: number): number {
-    return before + (stepTextsOf(trace).length > 0 ? 2 : 1);
-}
-
-export function textOfStep(trace: Trace, before: number): string[] {
-    return stepTextsOf(trace).slice(before + 1, before + 2);
+// The texts that the comments of the model give the predicates at the step,
+// each once.
+export function stepTexts(trace: Trace, before: number, predicates: string[]): string[] {
+    const texts = trace.stepTexts?.[before] ?? [];
+    return [...new Set(predicates.map(predicate => texts[trace.predicates[before].indexOf(predicate)]))].filter(text => text);
 }
 
 export function stepTitle(trace: Trace): string {
-    return isEndOfTrace(trace, trace.before) ? "End:" : "Step " + stepNumber(trace, trace.before) + ":";
+    return isEndOfTrace(trace, trace.before) ? "End:" : "Step " + (trace.before + 1) + ":";
 }
 
 export function endText(trace: Trace): string {
     const last = lastStateOf(trace);
     if (!isEndOfTrace(trace, last))
-        return "The trace repeats from step " + stepNumber(trace, trace.loop);
+        return "The trace repeats from step " + (trace.loop + 1);
     if (trace.order)
         return "This is the last " + trace.order;
     return last === 0 ? "Nothing changes in this trace" : "Nothing changes after this";

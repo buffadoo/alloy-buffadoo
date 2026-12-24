@@ -80,7 +80,7 @@ Java Alloy cannot open a model with a value sig.
 
 **Run commands.** Each `run` and `check` has a link above it. The results are in a window beside the model, with a card for each command. Click a card to see its instance or counterexample. <kbd>←</kbd> and <kbd>→</kbd> choose between the column with the cards and the column with the steps of a trace. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next card or step in that column, which has a blue border. *Move Results to a New Window* gives the results a window of their own.
 
-**Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace, it lists the steps with the name of their predicate. The table and the text show in yellow what a step changes. You can give the first state and the steps a text with comments such as `// step 1: The lamp is off.`
+**Look at instances.** The visualizer shows an instance as a graph, a table, a tree or text. For a trace, it lists the steps with the name of their predicate. The table and the text show in yellow what a step changes. You can give the steps of a predicate a text with a comment above it, such as `// step: The user turns the lamp on.`
 
 - *Only what changed* shows or hides the rows of the table that a step does not change.
 - *Copy* copies the command, its result, all states, and the graphs of the shown step. *Copy image* copies only the image. *Copy run*, above the cards, copies all commands of a run with all steps of their instances, as text.

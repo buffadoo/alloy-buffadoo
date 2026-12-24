@@ -1,7 +1,7 @@
 import { BoxContent } from "./BoxContent";
 import type { Box, Graph } from "./Graph";
 import type { Relation } from "./InstanceStates";
-import { isStill, namedPredicates, stepNumber, textOfStep } from "./TraceSteps";
+import { isStill, namedPredicates, stepTexts } from "./TraceSteps";
 import type { Trace } from "./View";
 
 function setText(tuples: string[]): string {
@@ -19,14 +19,15 @@ function changeLines(before: Relation[], after: Relation[]): string[] {
 }
 
 function stepText(trace: Trace, before: number): string {
-    return [...textOfStep(trace, before), ...namedPredicates(trace, before).names].join(", ") || "no predicate describes this step";
+    const { names } = namedPredicates(trace, before);
+    return [...stepTexts(trace, before, names), ...names].join(", ") || "no predicate describes this step";
 }
 
 /** The first state in full, and of each later state what its step changes. */
 export function statesText(states: Relation[][], trace: Trace | null): string {
     const last = states.length - 1, parts = [(trace ? "State 0\n" : "") + states[0].map(({ name, tuples }) => name + " = " + setText(tuples)).join("\n")];
     for (let state = 1; state <= last; state++) {
-        const step = trace && trace.states.length > state ? "Step " + stepNumber(trace, state - 1) + " to state " + state + ": " + stepText(trace, state - 1) :
+        const step = trace && trace.states.length > state ? "Step " + state + " to state " + state + ": " + stepText(trace, state - 1) :
             "State " + state, changes = changeLines(states[state - 1], states[state]);
         parts.push([step, ...(changes.length > 0 ? changes : ["Nothing changes."])].join("\n"));
     }
