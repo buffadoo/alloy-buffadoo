@@ -5,6 +5,7 @@
 - The visualizer also shows steps for a model without `var`, when the model orders a sig with `util/ordering`, such as `State` or `Time`. Each atom of the sig is a state. The steps are cards with the names of their predicates, and the graphs show the states before and after a step, with the changes in yellow.
 - The projection menu has a choice for each such sig, as in *Steps from each State to the next*. Click it to choose another sig, or to see the instance without steps.
 - A comment above a predicate, such as `// step: The user turns the lamp on.`, gives the steps of that predicate a text. This replaces the numbered comments such as `// step 2:`, which are no longer read. The first step of a trace always has number 1.
+- A step also shows the changes in the sigs of one atom that its predicate names, such as `Network` in `Network.packets' = Network.packets - p`. Before, these changes were under *Other changes* and not in the graph.
 
 ## 0.3.18
 
