@@ -109,22 +109,22 @@ For 1 step, there is a counterexample: the cook who has the knife first takes th
 
 ### Timing a scenario
 
-With `within` you can time a scenario. It counts steps. When each step in your model stands for the same time, such as an hour, it is a time limit.
+With `within` you can time a scenario. It counts steps. When each step in your model stands for the same time, such as a second, it is a time limit.
 
-Let's take a [stay in a hotel](../examples/timedStay.als) as an example, in which each step stands for one hour. A guest checks in, and checks out at most 4 hours later. The room is cleaned at most 2 hours after that:
-
-```alloy
-run ShortStay { checkIn and within 4 (checkOut and within 2 clean) } for 3 but 8 steps
-```
-
-You can also ask for a stay of more than 4 hours:
+Let's take a [pedestrian crossing](../examples/crossing.als) as an example, in which each step takes one second. A pedestrian presses the button, and the light turns green at most 4 seconds later. The light turns red again at most 3 seconds after that:
 
 ```alloy
-run LongStay { checkIn and not within 4 checkOut and eventually checkOut } for 3 but 8 steps
+run ShortWait { pressButton and within 4 (turnGreen and within 3 turnRed) } for 10 steps
 ```
 
-- Every step takes the same time, so checking in also takes an hour. The model has a step in which an hour passes and nothing changes.
-- Choose the longest time for a step that still shows the difference that you want to see. A day in hours needs 24 steps, and a day in minutes needs 1440 steps, which is too many in practice.
+You can also ask for a pedestrian who waits for more than 4 seconds:
+
+```alloy
+run LongWait { pressButton and not within 4 turnGreen and eventually turnGreen } for 10 steps
+```
+
+- The model has a step in which a second passes and nothing changes.
+- Choose the longest time for a step that still shows the difference that you want to see. Alloy needs a step for each second, so a scenario of an hour is too long for this model.
 - You need a clock in the model when the steps take different amounts of time.
 
 ## What stays the same
