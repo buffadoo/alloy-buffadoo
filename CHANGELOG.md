@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.23
+
+- Internal changes only: the parser of the C++ version of Alloy is simpler. All answers are the same.
+
 ## 0.3.22
 
 - The parse tree shows the step after `fair` as you wrote it, as one formula. Before, it showed the parts of an `and` directly under `fair`.
