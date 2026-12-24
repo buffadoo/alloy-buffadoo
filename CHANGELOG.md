@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.22
+
+- The parse tree shows the step after `fair` as you wrote it, as one formula. Before, it showed the parts of an `and` directly under `fair`.
+
 ## 0.3.21
 
 - Find All References, Go to Definition and Rename work again when a model in the same folder has `fair` in the block of a `run` or `check`. The language server stopped at such a model.
