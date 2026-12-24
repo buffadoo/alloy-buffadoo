@@ -107,6 +107,26 @@ For 1 step, there is a counterexample: the cook who has the knife first takes th
 
 `within` counts steps, not seconds. `fair` does not give a maximum number of steps.
 
+### Timing a scenario
+
+With `within` you can time a scenario. It counts steps. When each step in your model stands for the same time, such as an hour, it is a time limit.
+
+Let's take a [stay in a hotel](../examples/timedStay.als) as an example, in which each step stands for one hour. A guest checks in, and checks out at most 4 hours later. The room is cleaned at most 2 hours after that:
+
+```alloy
+run ShortStay { checkIn and within 4 (checkOut and within 2 clean) } for 3 but 8 steps
+```
+
+You can also ask for a stay of more than 4 hours:
+
+```alloy
+run LongStay { checkIn and not within 4 checkOut and eventually checkOut } for 3 but 8 steps
+```
+
+- Every step takes the same time, so checking in also takes an hour. The model has a step in which an hour passes and nothing changes.
+- Choose the longest time for a step that still shows the difference that you want to see. A day in hours needs 24 steps, and a day in minutes needs 1440 steps, which is too many in practice.
+- You need a clock in the model when the steps take different amounts of time.
+
 ## What stays the same
 
 In Alloy, a step that does not mention a field leaves it free: the field can get any value. You therefore write in each step what stays the same. With `frame auto`, Alloy does this for you. Only what has a prime can change, and everything else stays the same.
