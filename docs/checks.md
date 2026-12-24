@@ -107,13 +107,6 @@ For 1 step, there is a counterexample: the cook who has the knife first takes th
 
 `within` counts steps, not seconds. `fair` does not give a maximum number of steps.
 
-### Timing a scenario
-
-With `within` you can time a scenario. It counts steps. When each step in your model stands for the same time, it is a time limit.
-
-- Choose the longest time for a step that still shows the difference that you want to see. A scenario with many steps takes Alloy longer.
-- You need a clock in the model when the steps take different amounts of time.
-
 ## What stays the same
 
 In Alloy, a step that does not mention a field leaves it free: the field can get any value. You therefore write in each step what stays the same. With `frame auto`, Alloy does this for you. Only what has a prime can change, and everything else stays the same.
