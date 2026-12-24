@@ -75,6 +75,28 @@ In [lock.als](../examples/lock.als), you can then write `QueueUse and weakFair[r
 
 You cannot use `enabled` in the evaluator. When a model has another thing with the name `enabled`, the word is that name in the whole file.
 
+## What stays the same
+
+You write `frame auto` after the name and the parameters of a predicate that describes a step. To let something change that has no prime, write it after `except`, with commas between them: `frame auto except Room.temperature, Used`. A predicate without `frame auto` keeps its meaning.
+
+| You write | What can change |
+|---|---|
+| `p.state' = Busy` | The state of `p` |
+| `all q: s \| q.state' = Idle` | The state of the atoms in `s` |
+| `state' = state ++ p->Busy` | The state of all atoms |
+| `Open' = Open - f` | The atoms of the sig `Open` |
+| `pred noChange frame auto {}` | Nothing |
+
+- A prime in a predicate or function that the step uses also counts. A prime after `enabled` does not count.
+- What you write after `except` can change, but need not change. `except p.state` is about the atoms of the current state.
+- `frame auto` is about the `var` sigs and fields of the same file and of the modules that it opens.
+- When an atom leaves a sig, its fields must also be able to change. For example, write `frame auto except f.content` when the step removes the file `f`.
+- The predicate is about one step. You cannot use `always`, `eventually`, `after`, `until`, `releases` or two primes in it.
+
+When you point at `frame auto` or at the name of the predicate in the editor, you see what the step can change, such as *Can change: Room.heater, Room.temperature*.
+
+You get a warning when a field has a prime in only one part of an `or` or `implies`, because it can get any value in the other part. Write the value in both parts, or make two steps. If the field can have any value there, write it after `except`.
+
 ## When there is no answer
 
 | Message | What to do |

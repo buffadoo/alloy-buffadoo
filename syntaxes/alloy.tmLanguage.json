@@ -132,6 +132,10 @@
                 },
                 {
                     "name": "storage.modifier.alloy",
+                    "match": "frame\\s+auto(?=\\s*(?:\\{|$|//|--|/\\*)|\\s+except\\s)(?:\\s+except)?"
+                },
+                {
+                    "name": "storage.modifier.alloy",
                     "match": "value(?=\\s+(?:(?:abstract|private|var|lone|one|some)\\s+)*sig\\s)"
                 },
                 {

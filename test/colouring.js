@@ -41,6 +41,8 @@ function placesOf(tokens) {
 function expectedScopes(kind, text) {
     // To the lexer the keyword of a value sig is a name.
     if (/^value\s+(\w+\s+)*sig\s/.test(text)) return keyword;
+    // So are the words of "frame auto except".
+    if (/^(frame\s+)?auto\s*(except\s|\{)|^except\s/.test(text)) return keyword;
     return scopeOfKind[kind] || (/^[A-Za-z]/.test(text) ? keyword : /^(keyword\.operator|punctuation|source)\b/);
 }
 

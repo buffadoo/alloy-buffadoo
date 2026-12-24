@@ -79,6 +79,27 @@ check SomeCookCanActWithKnifeFirst { KnifeFirst implies always enabled stepWithK
 
 When each cook takes the knife first and then the board, there is no counterexample: in every state, some cook can do something. When the cooks take the tools in any order, there is a counterexample. One cook takes the knife and the other takes the board, and both wait for the other tool.
 
+## What stays the same
+
+In Alloy, a step that does not mention a field leaves it free: the field can get any value. You therefore write in each step what stays the same. With `frame auto`, Alloy does this for you. Only what has a prime can change, and everything else stays the same.
+
+Let's take a [room with a heater](../examples/heating.als) as an example. The guest switches the heater on and off, and chooses the temperature that they want. We want to know whether the chosen temperature changes only when the guest chooses another one:
+
+```alloy
+pred switchOn frame auto except Room.temperature {
+  Room.heater = Off
+  Room.heater' = On
+}
+```
+
+| Variable | In the step `switchOn` |
+|---|---|
+| `heater` | It has a prime, so it can change. The step says that it becomes `On`. |
+| `temperature` | It is after `except`, so it can change. The temperature in the room also depends on the weather. |
+| `setting` | It stays the same. |
+
+With `frame auto`, there is no counterexample. Without `frame auto`, there is a counterexample: the chosen temperature changes when the guest switches the heater on.
+
 ## More
 
 You can run all these examples yourself. [details.md](details.md) describes how, and has more examples.
