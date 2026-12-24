@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.24
+
+- Internal changes only: the C++ version of Alloy keeps the position of an expression in one place. All answers are the same.
+
 ## 0.3.23
 
 - Internal changes only: the parser of the C++ version of Alloy is simpler. All answers are the same.
