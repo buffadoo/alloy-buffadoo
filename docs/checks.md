@@ -111,7 +111,6 @@ For 1 step, there is a counterexample: the cook who has the knife first takes th
 
 With `within` you can time a scenario. It counts steps. When each step in your model stands for the same time, it is a time limit.
 
-- The model needs a step in which time passes and nothing changes.
 - Choose the longest time for a step that still shows the difference that you want to see. A scenario with many steps takes Alloy longer.
 - You need a clock in the model when the steps take different amounts of time.
 
