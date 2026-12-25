@@ -1,9 +1,6 @@
-import { existsSync, realpathSync } from 'fs';
+import { existsSync } from 'fs';
 import * as vscode from 'vscode';
-
-function realPath(file: string): string {
-    return existsSync(file) ? realpathSync(file) : file;
-}
+import { realPath } from '../realPath';
 
 export function isFileOf(uri: vscode.Uri, file: string): boolean {
     return uri.scheme === 'file' && realPath(uri.fsPath) === realPath(file);

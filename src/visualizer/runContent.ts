@@ -1,4 +1,5 @@
 import { readFile } from 'fs/promises';
+import { realPath } from '../realPath';
 import { RunHistory } from '../runs/runHistory';
 import { fileOf } from '../runs/runResultsColumn';
 import { VisualizerView } from './visualizerView';
@@ -43,7 +44,7 @@ export class RunContent {
     take(view: VisualizerView): boolean {
         if (!this.onView)
             return false;
-        if (view.file === this.expectedFile)
+        if (realPath(view.file) === this.expectedFile)
             this.onView(view);
         return true;
     }

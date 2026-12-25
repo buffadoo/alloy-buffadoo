@@ -141,7 +141,13 @@ The extension saves changed models before it runs a command.
 
 ## Requirements
 
-A Mac with a processor of Apple and macOS 14 or later.
+One of these systems:
+
+- macOS 14 or later, on a Mac with a processor of Apple or Intel.
+- Linux, on a processor of ARM or Intel (64 bits).
+- Windows 10 version 1903 or later, on a processor of Intel (64 bits).
+
+Export to PDF works only on a Mac.
 
 ## Other Alloy extensions
 

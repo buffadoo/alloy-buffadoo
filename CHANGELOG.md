@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.26
+
+- The extension also works on Windows, on Linux and on Macs with a processor of Intel. There is one package for each system, and VS Code chooses the right one. Export to PDF works only on a Mac, and the other systems have export to PNG.
+
 ## 0.3.25
 
 - Three new settings for `run` and `check`: `alloy.solver` chooses the solver, `alloy.preventOverflow` leaves out instances with a calculation whose result is not in the scope, and `alloy.recursionDepth` says how many times a predicate or function can call itself. The next run uses a changed setting. These settings replace the ones that you saved in Java Alloy. The trace checks do not use them.

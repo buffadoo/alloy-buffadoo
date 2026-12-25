@@ -1,10 +1,15 @@
-// Builds the package of the extension for the platform of this machine, with
-// the alloy program of a build of alloy-cpp and the licenses of its solvers:
-//   node scripts/package.js <build folder of alloy-cpp>
+// Builds the package of the extension for one platform, with the alloy program
+// of a build of alloy-cpp and the licenses of its solvers:
+//   node scripts/package.js <build folder of alloy-cpp> [<platform> <alloy program>]
+// Without a platform, it takes the platform of this machine and the program in
+// the build folder.
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
 
 const buildFolder = path.resolve(process.argv[2] || '');
+const platform = process.argv[3] || `${process.platform}-${process.arch}`;
+const programName = platform.startsWith('win32') ? 'alloy.exe' : 'alloy';
+const program = path.resolve(process.argv[4] || path.join(buildFolder, programName));
 const extensionFolder = path.join(__dirname, '..');
 const programFolder = path.join(extensionFolder, 'bin');
 const dependencies = path.join(buildFolder, '_deps');
@@ -20,7 +25,7 @@ function sourceFolder(solver) {
 
 // The oldest macOS on which the programs must run.
 const oldestMacOS = 14;
-function requireOldestMacOS(program) {
+function requireOldestMacOS() {
     const loadCommands = execFileSync('otool', ['-l', program], { encoding: 'utf8' });
     const [, version] = loadCommands.match(/minos (\S+)/) || [];
     if (!(parseFloat(version) <= oldestMacOS))
@@ -28,12 +33,12 @@ function requireOldestMacOS(program) {
     if (loadCommands.includes('@rpath/'))
         throw new Error(`${program} needs libraries that are not in the package. Build it as Build.md describes.`);
 }
-if (process.platform === 'darwin')
-    requireOldestMacOS(path.join(buildFolder, 'alloy'));
+if (platform.startsWith('darwin'))
+    requireOldestMacOS();
 
 fs.rmSync(programFolder, { recursive: true, force: true });
 fs.mkdirSync(path.join(programFolder, 'licenses'), { recursive: true });
-fs.copyFileSync(path.join(buildFolder, 'alloy'), path.join(programFolder, 'alloy'));
+fs.copyFileSync(program, path.join(programFolder, programName));
 fs.copyFileSync(path.join(sourceOf(cache), 'LICENSE'), path.join(programFolder, 'licenses', 'alloy-cpp.txt'));
 for (const solver of ['cadical', 'glucose', 'minisat', 'minisatprover'])
     fs.copyFileSync(path.join(sourceFolder(solver), 'LICENSE'), path.join(programFolder, 'licenses', solver + '.txt'));
@@ -49,5 +54,5 @@ for (const folder of libraries) {
 }
 
 const vsce = path.join(extensionFolder, 'node_modules', '@vscode', 'vsce', 'vsce');
-execFileSync(process.execPath, [vsce, 'package', '--no-dependencies', '--target', `${process.platform}-${process.arch}`],
+execFileSync(process.execPath, [vsce, 'package', '--no-dependencies', '--target', platform],
     { cwd: extensionFolder, stdio: 'inherit' });

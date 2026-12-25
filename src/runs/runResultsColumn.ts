@@ -1,5 +1,5 @@
-import { realpathSync } from 'fs';
 import * as vscode from 'vscode';
+import { realPath } from '../realPath';
 import { RunHistory } from './runHistory';
 
 interface RunActions {
@@ -58,7 +58,7 @@ export class RunResultsColumn {
         if (file === this.shownFile)
             return;
         this.shownFile = file;
-        const link = this.history.instanceLinks.find(candidate => fileOf(candidate) === file);
+        const link = this.history.instanceLinks.find(candidate => fileOf(candidate) === realPath(file));
         if (link && link !== this.shownLink) {
             this.shownLink = link;
             this.update();
@@ -66,12 +66,7 @@ export class RunResultsColumn {
     }
 }
 
-/** The file of a link without symbolic links, as the server names it. */
+/** The file of a link without symbolic links. */
 export function fileOf(link: string): string {
-    const file = link.slice(RunHistory.instanceLinkStart.length);
-    try {
-        return realpathSync(file);
-    } catch {
-        return file;
-    }
+    return realPath(link.slice(RunHistory.instanceLinkStart.length));
 }
