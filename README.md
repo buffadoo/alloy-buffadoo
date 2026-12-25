@@ -132,6 +132,9 @@ The extension saves changed models before it runs a command.
 |---|---|
 | `alloy.runLinkPlace` | Show the run links above the commands or on the words `run` and `check`. |
 | `alloy.modernTheme` | Show the visualizer in the colours of VS Code, or as in Java Alloy. |
+| `alloy.solver` | The solver for `run` and `check`: MiniSat, MiniSat with unsat cores, Glucose or CaDiCaL. |
+| `alloy.preventOverflow` | Leave out instances with a calculation whose result is not one of the numbers in the scope. |
+| `alloy.recursionDepth` | How many times a predicate or function can call itself. With -1, it cannot call itself. |
 | `alloy.languageServerPath` | Use another `alloy` program than the one in the extension. |
 | `alloy.javaAlloyJar` | The jar of Java Alloy, for *Open Java Alloy* and for comparing the two versions. |
 | `alloy.useJavaLanguageServer` | Run the language server of that jar. |

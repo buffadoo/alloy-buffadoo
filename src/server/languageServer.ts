@@ -27,6 +27,8 @@ export class LanguageServer {
             documentSelector: ['alloy', 'markdown'].map(language => ({ scheme: 'file', language })),
             // A model that a command can run then has no errors in the editor. Java's server ignores the option.
             initializationOptions: { resolvesNamesAsCommands: true },
+            // The server uses the settings of a run, such as alloy.solver. Java's server ignores them.
+            synchronize: { configurationSection: 'alloy' },
             middleware
         };
         this.client = new LanguageClient('alloy', 'Alloy', serverOptions, clientOptions);

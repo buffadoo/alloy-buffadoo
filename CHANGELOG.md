@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.25
+
+- Three new settings for `run` and `check`: `alloy.solver` chooses the solver, `alloy.preventOverflow` leaves out instances with a calculation whose result is not in the scope, and `alloy.recursionDepth` says how many times a predicate or function can call itself. The next run uses a changed setting. These settings replace the ones that you saved in Java Alloy. The trace checks do not use them.
+
 ## 0.3.24
 
 - Internal changes only: the C++ version of Alloy keeps the position of an expression in one place. All answers are the same.

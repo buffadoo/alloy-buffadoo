@@ -2,7 +2,7 @@
   "name": "alloy-buffadoo",
   "displayName": "Alloy (Buffadoo)",
   "description": "Write, run and visualize Alloy 6 models. Browse instances with the arrow keys and filter their graphs. Includes the analyzer.",
-  "version": "0.3.24",
+  "version": "0.3.25",
   "publisher": "Buffadoo",
   "license": "SEE LICENSE IN LICENCE",
   "icon": "images/icon.png",
@@ -271,6 +271,47 @@
           "type": "boolean",
           "default": true,
           "description": "Show the visualizer with a modern look, in the colours of VS Code. When off, it looks as in Java's Alloy. The Theme menu of the visualizer changes this too."
+        },
+        "alloy.solver": {
+          "type": "string",
+          "enum": [
+            "minisat",
+            "minisat.prover",
+            "glucose",
+            "cadical"
+          ],
+          "enumDescriptions": [
+            "MiniSat.",
+            "MiniSat, which also finds the parts of the model that together exclude every instance.",
+            "Glucose.",
+            "CaDiCaL."
+          ],
+          "default": "minisat",
+          "description": "The solver that searches for instances and counterexamples of run and check. Another solver can be faster for a large model, and can find another instance first."
+        },
+        "alloy.preventOverflow": {
+          "type": "boolean",
+          "default": true,
+          "description": "Leave out the instances of run and check with a calculation whose result is not one of the numbers in the scope. When off, the calculation continues with the lowest number, such as -8 after 7."
+        },
+        "alloy.recursionDepth": {
+          "type": "integer",
+          "enum": [
+            -1,
+            0,
+            1,
+            2,
+            3
+          ],
+          "enumDescriptions": [
+            "A predicate or function cannot call itself.",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "default": -1,
+          "description": "How many times a predicate or function can call itself in run and check. With -1, a model with such a call gives an error."
         },
         "alloy.languageServerPath": {
           "type": "string",

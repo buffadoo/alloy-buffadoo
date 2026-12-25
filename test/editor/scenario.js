@@ -324,6 +324,31 @@ async function scenario() {
         assert.strictEqual((await wordsWithScope(kitchen)).filter(word => word === "enabled").length, 2);
         assert.deepStrictEqual(await wordsWithScope(alarm), []);
     });
+    await step("run with the settings for the solver, overflow and recursion", async () => {
+        const settings = vscode.workspace.getConfiguration("alloy");
+        const numbers = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "numbers.als"));
+        const runAll = async () => {
+            const before = history.runs[0].number;
+            await vscode.window.showTextDocument(numbers);
+            await command("runAllCommands");
+            await until(() => history.runs[0].number > before && !history.isRunning, "run of numbers.als");
+        };
+        await runAll();
+        // With the default settings, a predicate that calls itself is an error.
+        assert.deepStrictEqual(outcomes(), ["stopped", "noInstance"]);
+        for (const solver of ["minisat", "minisat.prover", "glucose", "cadical"]) {
+            await settings.update("solver", solver, true);
+            await settings.update("recursionDepth", 1, true);
+            await settings.update("preventOverflow", true, true);
+            await runAll();
+            assert.deepStrictEqual(outcomes(), ["instance", "noInstance"], solver);
+            await settings.update("preventOverflow", false, true);
+            await runAll();
+            assert.deepStrictEqual(outcomes(), ["instance", "instance"], solver);
+        }
+        for (const name of ["solver", "recursionDepth", "preventOverflow"])
+            await settings.update(name, undefined, true);
+    });
 }
 
 exports.run = async () => {
