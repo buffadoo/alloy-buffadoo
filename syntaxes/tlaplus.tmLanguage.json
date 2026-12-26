@@ -1,0 +1,77 @@
+{
+    "name": "TLA+",
+    "scopeName": "source.tlaplus.alloy",
+    "patterns": [
+        { "include": "#comments" },
+        { "include": "#header" },
+        { "include": "#strings" },
+        { "include": "#definitions" },
+        { "include": "#keywords" },
+        { "include": "#numbers" },
+        { "include": "#operators" }
+    ],
+    "repository": {
+        "comments": {
+            "patterns": [
+                { "name": "comment.line.tlaplus", "match": "\\\\\\*.*$" },
+                {
+                    "name": "comment.block.tlaplus",
+                    "begin": "\\(\\*",
+                    "end": "\\*\\)",
+                    "patterns": [{ "include": "#nestedComment" }]
+                }
+            ]
+        },
+        "nestedComment": {
+            "begin": "\\(\\*",
+            "end": "\\*\\)",
+            "patterns": [{ "include": "#nestedComment" }]
+        },
+        "header": {
+            "match": "-{4,}\\s*(MODULE)\\s+(\\w+)\\s*-{4,}",
+            "captures": {
+                "1": { "name": "keyword.control.tlaplus" },
+                "2": { "name": "entity.name.type.module.tlaplus" }
+            }
+        },
+        "strings": {
+            "name": "string.quoted.double.tlaplus",
+            "begin": "\"",
+            "end": "\"|$",
+            "patterns": [{ "name": "constant.character.escape.tlaplus", "match": "\\\\." }]
+        },
+        "definitions": {
+            "match": "\\b(?!(?:LET|IN|LOCAL|THEN|ELSE)\\b)(\\w*[A-Za-z]\\w*)(?=\\s*(?:\\([^()]*(?:\\([^()]*\\)[^()]*)*\\)|\\[[^\\]]*\\])?\\s*==)",
+            "captures": { "1": { "name": "entity.name.function.tlaplus" } }
+        },
+        "keywords": {
+            "patterns": [
+                {
+                    "name": "keyword.control.tlaplus",
+                    "match": "\\b(?:EXTENDS|INSTANCE|WITH|LOCAL|LET|IN|IF|THEN|ELSE|CASE|OTHER|CHOOSE|LAMBDA|EXCEPT|RECURSIVE)\\b"
+                },
+                {
+                    "name": "storage.type.tlaplus",
+                    "match": "\\b(?:CONSTANTS?|VARIABLES?|ASSUME|ASSUMPTION|AXIOM|THEOREM|LEMMA|PROPOSITION|COROLLARY)\\b"
+                },
+                {
+                    "name": "keyword.control.proof.tlaplus",
+                    "match": "\\b(?:PROOF|BY|OBVIOUS|OMITTED|QED|DEFS?|DEFINE|USE|HIDE|HAVE|TAKE|WITNESS|PICK|SUFFICES|PROVE|NEW|STATE|ACTION|TEMPORAL|ONLY)\\b"
+                },
+                {
+                    "name": "keyword.operator.word.tlaplus",
+                    "match": "\\b(?:ENABLED|UNCHANGED|DOMAIN|SUBSET|UNION|WF_|SF_)|\\b(?:WF|SF)(?=_)"
+                },
+                { "name": "constant.language.tlaplus", "match": "\\b(?:TRUE|FALSE|BOOLEAN|STRING|Nat|Int|Real)\\b" }
+            ]
+        },
+        "numbers": {
+            "name": "constant.numeric.tlaplus",
+            "match": "\\\\[bBoOhH][0-9a-fA-F]+\\b|\\b[0-9]+(?:\\.[0-9]+)?\\b"
+        },
+        "operators": {
+            "name": "keyword.operator.tlaplus",
+            "match": "\\\\[A-Za-z]+|/\\\\|\\\\/|\\[\\]|<>|==|=>|<=>|\\|->|->|<-|~>|\\.\\.|[~'#=<>+*/%^\\\\-]+"
+        }
+    }
+}

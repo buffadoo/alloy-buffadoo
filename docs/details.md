@@ -124,6 +124,26 @@ Alloy then says: *This answer can depend on a calculation whose result is not on
 - The trace checks leave out the traces with such a calculation, and say so.
 - A division by 0 also has no result in the scope. A larger scope does not help then.
 
+## TLA+ models
+
+A TLA+ model has two files with the same name. The module, such as [Lamp.tla](../examples/Lamp.tla), describes the design. The configuration file, such as [Lamp.cfg](../examples/Lamp.cfg), names the specification, the values of the constants and the formulas to check. It is the file that the TLC model checker also uses. When there is no configuration file with the name of the module, you choose one in the same folder.
+
+Open the module and click *Check* above its first line. The card shows whether there is a counterexample, and the states of the counterexample as text. The visualizer does not show these states.
+
+For *Check Reachability*, you choose a definition of the module. In the example, choose `IsOff`. You get a counterexample of two states: the lamp breaks, and then it cannot be off again.
+
+*Simulate TLA+ Model* makes 10000 random traces of at most 100 states. When it finds no counterexample, there can still be one in another trace.
+
+A module can extend the standard modules and most of the TLA+ Community Modules without a copy of them in the folder.
+
+These parts of TLA+ are not supported:
+
+- Proofs are read, but not checked.
+- PlusCal algorithms are not translated. A module with a translation in it can be checked.
+- The modules `Json`, `CSV`, `Apalache` and `Toolbox`, and the parts of `IOUtils` that use files or start programs, are not there.
+
+When you also use the TLA+ extension of the TLA+ Foundation, both extensions show the outline and the definitions of a module.
+
 ## When there is no answer
 
 | Message | What to do |

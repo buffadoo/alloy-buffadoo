@@ -7,7 +7,8 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const program = process.env.VSCODE_PROGRAM || "/Applications/Visual Studio Code.app/Contents/MacOS/Code";
 const extension = path.join(__dirname, "../.."), folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "alloy-"));
 fs.cpSync(path.join(__dirname, "../models"), path.join(folder, "models"), { recursive: true });
-fs.copyFileSync(path.join(extension, "examples/kitchen.als"), path.join(folder, "models/kitchen.als"));
+for (const name of ["kitchen.als", "Lamp.tla", "Lamp.cfg"])
+    fs.copyFileSync(path.join(extension, "examples", name), path.join(folder, "models", name));
 const settings = { "chat.disableAIFeatures": true, "telemetry.telemetryLevel": "off", "extensions.autoUpdate": false,
     "git.enabled": false, "workbench.secondarySideBar.defaultVisibility": "hidden", "editor.minimap.enabled": false, "typescript.disableAutomaticTypeAcquisition": true,
 };

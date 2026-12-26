@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { ModelCommands } from '../runs/modelCommands';
 import { LanguageServer } from '../server/languageServer';
+import { TlaCommands } from '../tla/tlaCommands';
 import { ModelNames } from './modelNames';
 import { TraceCheck, checkOfClosure, checkOfReachability, checkOfRefinement } from './traceCheck';
 import { TraceCheckQuestions } from './traceCheckQuestions';
@@ -13,6 +14,7 @@ export class TraceCheckCommands {
     constructor(
         private readonly server: LanguageServer,
         private readonly models: ModelCommands,
+        private readonly tla: TlaCommands,
         private readonly choices: vscode.Memento,
         private readonly listVariables: (modelFile: string) => Promise<string[]>,
         private readonly runCheck: (check: TraceCheck, modelFile: string) => Promise<void>
@@ -22,9 +24,9 @@ export class TraceCheckCommands {
         return [
             vscode.commands.registerCommand('alloyBuffadoo.checkRefinement', () => this.check('refinement',
                 (questions, previous) => questions.askRefinement(previous), checkOfRefinement)),
-            vscode.commands.registerCommand('alloyBuffadoo.checkReachability', () => this.check('reachability',
+            vscode.commands.registerCommand('alloyBuffadoo.checkReachability', () => this.tla.isShown ? this.tla.checkReachability() : this.check('reachability',
                 (questions, previous) => questions.askReachability(previous), checkOfReachability)),
-            vscode.commands.registerCommand('alloyBuffadoo.checkClosure', () => this.check('closure',
+            vscode.commands.registerCommand('alloyBuffadoo.checkClosure', () => this.tla.isShown ? this.tla.checkClosure() : this.check('closure',
                 (questions, previous) => questions.askClosure(previous), checkOfClosure))
         ];
     }

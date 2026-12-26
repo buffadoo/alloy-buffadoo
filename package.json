@@ -2,7 +2,7 @@
   "name": "alloy-buffadoo",
   "displayName": "Alloy (Buffadoo)",
   "description": "Write, run and visualize Alloy 6 models. Browse instances with the arrow keys and filter their graphs. Includes the analyzer.",
-  "version": "0.3.26",
+  "version": "0.3.27",
   "publisher": "Buffadoo",
   "license": "SEE LICENSE IN LICENCE",
   "icon": "images/icon.png",
@@ -26,7 +26,8 @@
     "formal methods",
     "model checking",
     "counterexample",
-    "specification"
+    "specification",
+    "tla+"
   ],
   "main": "./out/extension.js",
   "activationEvents": [
@@ -44,6 +45,17 @@
           ".als"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "tlaplus",
+        "aliases": [
+          "TLA+",
+          "tlaplus"
+        ],
+        "extensions": [
+          ".tla"
+        ],
+        "configuration": "./tlaplus-language-configuration.json"
       }
     ],
     "grammars": [
@@ -51,6 +63,11 @@
         "language": "alloy",
         "scopeName": "source.alloy",
         "path": "./syntaxes/alloy.tmLanguage.json"
+      },
+      {
+        "language": "tlaplus",
+        "scopeName": "source.tlaplus.alloy",
+        "path": "./syntaxes/tlaplus.tmLanguage.json"
       },
       {
         "scopeName": "markdown.alloy.codeblock",
@@ -104,6 +121,17 @@
       {
         "command": "alloyBuffadoo.checkClosure",
         "title": "Check Machine Closure",
+        "category": "Alloy"
+      },
+      {
+        "command": "alloyBuffadoo.checkTlaModel",
+        "title": "Check TLA+ Model",
+        "category": "Alloy",
+        "icon": "$(play)"
+      },
+      {
+        "command": "alloyBuffadoo.simulateTlaModel",
+        "title": "Simulate TLA+ Model",
         "category": "Alloy"
       },
       {
@@ -162,7 +190,7 @@
       {
         "command": "alloyBuffadoo.stopRun",
         "key": "ctrl+alt+a s",
-        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown|tlaplus)$/"
       },
       {
         "command": "alloyBuffadoo.checkRefinement",
@@ -172,12 +200,22 @@
       {
         "command": "alloyBuffadoo.checkReachability",
         "key": "ctrl+alt+a h",
-        "when": "editorTextFocus && editorLangId == alloy"
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|tlaplus)$/"
       },
       {
         "command": "alloyBuffadoo.checkClosure",
         "key": "ctrl+alt+a o",
-        "when": "editorTextFocus && editorLangId == alloy"
+        "when": "editorTextFocus && editorLangId =~ /^(alloy|tlaplus)$/"
+      },
+      {
+        "command": "alloyBuffadoo.checkTlaModel",
+        "key": "ctrl+alt+a k",
+        "when": "editorTextFocus && editorLangId == tlaplus"
+      },
+      {
+        "command": "alloyBuffadoo.simulateTlaModel",
+        "key": "ctrl+alt+a u",
+        "when": "editorTextFocus && editorLangId == tlaplus"
       },
       {
         "command": "alloyBuffadoo.openLatestInstance",
@@ -210,6 +248,11 @@
           "command": "alloyBuffadoo.runAllCommands",
           "when": "resourceLangId == alloy",
           "group": "navigation@2"
+        },
+        {
+          "command": "alloyBuffadoo.checkTlaModel",
+          "when": "resourceLangId == tlaplus",
+          "group": "navigation@1"
         }
       ],
       "editor/context": [
@@ -231,6 +274,26 @@
         {
           "command": "alloyBuffadoo.checkClosure",
           "when": "resourceLangId == alloy",
+          "group": "1_run@4"
+        },
+        {
+          "command": "alloyBuffadoo.checkTlaModel",
+          "when": "resourceLangId == tlaplus",
+          "group": "1_run@1"
+        },
+        {
+          "command": "alloyBuffadoo.simulateTlaModel",
+          "when": "resourceLangId == tlaplus",
+          "group": "1_run@2"
+        },
+        {
+          "command": "alloyBuffadoo.checkReachability",
+          "when": "resourceLangId == tlaplus",
+          "group": "1_run@3"
+        },
+        {
+          "command": "alloyBuffadoo.checkClosure",
+          "when": "resourceLangId == tlaplus",
           "group": "1_run@4"
         }
       ],
@@ -342,7 +405,7 @@
     "vscode:prepublish": "npm run check && npm run build:page -- --minify && npm run build:extension -- --minify",
     "package-extension": "node scripts/package.js",
     "package-all": "node scripts/package-all.js",
-    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceQueue.ts src/visualizer/serverLayout.ts src/visualizer/stepSource.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts --bundle --platform=node --format=cjs --outdir=out/test && esbuild webview/ChangedRows.ts webview/InstanceText.ts webview/GraphFilter.ts webview/LastingValues.ts webview/RunResults.ts webview/VizLayout.ts --bundle --platform=node --format=cjs --outdir=out/test/webview && node --test test/*.test.js",
+    "test": "npm run check && esbuild src/runs/commandTitles.ts src/runs/runHistory.ts src/parseTree/parseTreeLabel.ts src/visualizer/visualizerDefaults.ts src/visualizer/instanceQueue.ts src/visualizer/serverLayout.ts src/visualizer/stepSource.ts src/traceChecks/modelNames.ts src/traceChecks/traceCheck.ts src/traceChecks/traceCheckResult.ts src/traceChecks/traceCheckProgram.ts src/tla/tlaChecks.ts --bundle --platform=node --format=cjs --outdir=out/test && esbuild webview/ChangedRows.ts webview/InstanceText.ts webview/GraphFilter.ts webview/LastingValues.ts webview/RunResults.ts webview/VizLayout.ts --bundle --platform=node --format=cjs --outdir=out/test/webview && node --test test/*.test.js",
     "test:editor": "npm run build && node test/editor/start.js"
   },
   "devDependencies": {

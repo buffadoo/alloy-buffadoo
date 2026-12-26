@@ -349,6 +349,49 @@ async function scenario() {
         for (const name of ["solver", "recursionDepth", "preventOverflow"])
             await settings.update(name, undefined, true);
     });
+    await step("check a TLA+ module", async () => {
+        const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
+        const lampEditor = await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
+        assert.strictEqual(lampEditor.document.languageId, "tlaplus");
+        const before = history.runs[0].number;
+        const lenses = await until(async () => {
+            const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", lamp);
+            return found.length === 2 && found;
+        }, "links of the module");
+        await vscode.commands.executeCommand(lenses[0].command.command);
+        const all = await checked(before + 1, "Check Lamp", "noCounterexample");
+        assert.match(all.result[0].text, /^OnAfterPress has no counterexample\.[^]*\n8 different states/);
+        await command("simulateTlaModel");
+        await checked(before + 2, "Simulate Lamp", "noCounterexample");
+        const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", lamp);
+        const names = symbols.filter(({ kind }) => kind === vscode.SymbolKind.Function).map(({ name }) => name);
+        await choose("checkReachability", [names.indexOf("IsOff")]);
+        const off = await checked(before + 3, "IsOff stays reachable", "counterexample");
+        assert.match(off.states, /status = "broken"/);
+        await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
+        await command("checkClosure");
+        await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
+    });
+    await step("errors and definitions in a TLA+ module", async () => {
+        const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
+        const lampEditor = await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
+        assert.deepStrictEqual(vscode.languages.getDiagnostics(lamp), []);
+        const tokens = await vscode.commands.executeCommand("_workbench.captureSyntaxTokens", lamp);
+        const wordsWith = scope => tokens.filter(({ t }) => t.includes(scope)).map(({ c }) => c.trim());
+        assert.deepStrictEqual(wordsWith("entity.name.function"), ["Init", "Press", "Break", "Spec", "OnAfterPress", "IsOff"]);
+        assert.deepStrictEqual(wordsWith("storage.type"), ["CONSTANT", "VARIABLES"]);
+        assert.deepStrictEqual(wordsWith("constant.numeric"), ["0", "1", "0"]);
+        assert.ok(wordsWith("comment.line").some(text => /it stays dark/.test(text)));
+        const [place] = await vscode.commands.executeCommand("vscode.executeDefinitionProvider", lamp, new vscode.Position(6, 9));
+        assert.strictEqual((place.range ?? place.targetRange).start.line, 4);
+        await lampEditor.edit(edit => edit.insert(new vscode.Position(6, 0), "Dark == lamp\n"));
+        const [error] = await until(() => {
+            const found = vscode.languages.getDiagnostics(lamp);
+            return found.length && found;
+        }, "error in the module");
+        assert.strictEqual(error.message, "The name lamp is not known");
+        await vscode.commands.executeCommand("workbench.action.files.revert");
+    });
 }
 
 exports.run = async () => {

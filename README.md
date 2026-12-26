@@ -103,6 +103,19 @@ A line above the graph names the filters. Click one to remove it, or choose *Sho
 
 **Edit models.** You get errors while you type, colours, definitions, references, renaming over files, and an outline. In a Markdown file with a header between two lines `---`, Alloy reads the code blocks that start with ```` ```alloy ````.
 
+## Check TLA+ models
+
+Is something true in every state that a design can reach? [TLA+](https://lamport.azurewebsites.net/tla/tla.html) is another language for such questions, and this extension also checks its models, without Java. For example, [Lamp.tla](https://github.com/buffadoo/alloy-buffadoo/blob/main/examples/Lamp.tla) describes a lamp with a button. *Check TLA+ Model* finds no state in which the lamp is on before somebody pressed the button.
+
+| Command | What it checks |
+|---|---|
+| *Check TLA+ Model* | The formulas in the configuration file, in all states of the model. |
+| *Simulate TLA+ Model* | The same formulas, in random traces. Use it when the model has too many states. |
+| *Check Reachability* | Something can always happen again. In the example, the lamp can break, and then it is never off again. |
+| *Check Machine Closure* | The fairness in the specification does not leave out more traces than you want. |
+
+You get errors while you type, colours, definitions, references and an outline. [How to check a TLA+ model, and what is not supported](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md#tla-models).
+
 ## Commands and keys
 
 Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
@@ -117,6 +130,8 @@ Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
 | Alloy: Check Refinement | <kbd>F</kbd> |
 | Alloy: Check Reachability | <kbd>H</kbd> |
 | Alloy: Check Machine Closure | <kbd>O</kbd> |
+| Alloy: Check TLA+ Model | <kbd>K</kbd> |
+| Alloy: Simulate TLA+ Model | <kbd>U</kbd> |
 | Alloy: Open Latest Instance | <kbd>I</kbd> |
 | Alloy: Show Results | <kbd>W</kbd> |
 | Alloy: Move Results to a New Window | |

@@ -24,7 +24,11 @@ export class LanguageServer {
         this.usesJava = Settings.useJavaLanguageServer && java !== undefined;
         const serverOptions: ServerOptions = this.usesJava && java ? () => java.startLanguageServer() : { command: alloyProgram(context), args: ['ls'] };
         const clientOptions: LanguageClientOptions = {
-            documentSelector: ['alloy', 'markdown'].map(language => ({ scheme: 'file', language })),
+            documentSelector: [
+                ...['alloy', 'markdown'].map(language => ({ scheme: 'file', language })),
+                // Java's server does not know TLA+. Other programs also have files with the extension cfg.
+                ...(this.usesJava ? [] : ['**/*.tla', '**/*.cfg'].map(pattern => ({ scheme: 'file', pattern })))
+            ],
             // A model that a command can run then has no errors in the editor. Java's server ignores the option.
             initializationOptions: { resolvesNamesAsCommands: true },
             // The server uses the settings of a run, such as alloy.solver. Java's server ignores them.

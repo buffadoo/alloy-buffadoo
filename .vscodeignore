@@ -4,6 +4,7 @@
 !CHANGELOG.md
 !LICENCE
 !language-configuration.json
+!tlaplus-language-configuration.json
 !syntaxes/**
 !webview/*.html
 !webview/*.css

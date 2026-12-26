@@ -2,6 +2,8 @@
 export interface TraceCheck {
     title: string;
     parameters: string[];
+    /** What the program does during the check, for the card. */
+    activity?: string;
     /** Whether the program can write a counterexample as a trace for the visualizer. */
     writesTrace?: boolean;
 }

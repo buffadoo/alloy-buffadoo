@@ -43,6 +43,10 @@ fs.copyFileSync(path.join(sourceOf(cache), 'LICENSE'), path.join(programFolder, 
 for (const solver of ['cadical', 'glucose', 'minisat', 'minisatprover'])
     fs.copyFileSync(path.join(sourceFolder(solver), 'LICENSE'), path.join(programFolder, 'licenses', solver + '.txt'));
 
+// The published TLA+ modules that the program contains.
+for (const modules of ['community', 'proofs'])
+    fs.copyFileSync(path.join(sourceOf(cache), 'modules', modules, 'LICENSE'), path.join(programFolder, 'licenses', `tla-${modules}-modules.txt`));
+
 // The licenses of the libraries that the build puts into the program of the extension.
 const libraries = Object.entries(JSON.parse(fs.readFileSync(path.join(extensionFolder, 'package-lock.json'), 'utf8')).packages)
     .filter(([folder, { dev }]) => folder && !dev).map(([folder]) => folder);

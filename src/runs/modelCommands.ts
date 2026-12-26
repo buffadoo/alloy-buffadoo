@@ -6,6 +6,7 @@ import { CommandTitles } from './commandTitles';
 import { RunHistory } from './runHistory';
 
 const modelLanguages = ['alloy', 'markdown'];
+const tlaFile = /\.(tla|cfg)$/;
 
 function isModelFile({ languageId, isUntitled }: vscode.TextDocument): boolean {
     return modelLanguages.includes(languageId) && !isUntitled;
@@ -86,7 +87,7 @@ export class ModelCommands {
     /** Alloy reads the models from their files. */
     async saveModels(): Promise<void> {
         for (const document of vscode.workspace.textDocuments)
-            if (document.isDirty && isModelFile(document))
+            if (document.isDirty && (isModelFile(document) || !document.isUntitled && tlaFile.test(document.fileName)))
                 await document.save();
     }
 

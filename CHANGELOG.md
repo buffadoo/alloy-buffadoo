@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.27
+
+- The extension also checks TLA+ models. *Check TLA+ Model* examines all states of the module in the editor with its configuration file, and *Simulate TLA+ Model* examines random traces. *Check Reachability* and *Check Machine Closure* also work for a TLA+ module. The editor shows errors while you type, colours, definitions, references and an outline. Proofs are not checked, and PlusCal is not translated.
+
 ## 0.3.26
 
 - The extension also works on Windows, on Linux and on Macs with a processor of Intel. There is one package for each system, and VS Code chooses the right one. Export to PDF works only on a Mac, and the other systems have export to PNG.
