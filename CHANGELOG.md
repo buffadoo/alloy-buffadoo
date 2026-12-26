@@ -3,6 +3,7 @@
 ## 0.3.32
 
 - The evaluator also works for the trace of a TLA+ model. You type an expression, which can use the names of the module, and see its value in the shown state. `x'` is the value of the variable `x` in the next state.
+- A TLA+ module cannot give a name a second meaning, as in the official TLA+ tools. An example is `\A x \in S : P` in a module with the variable `x`. The error tells where the name got its first meaning. A module that uses numbers must extend `Naturals`, `Integers` or `Reals`; it is not enough to extend `Sequences`, `TLC` or `Bags`.
 
 ## 0.3.31
 
