@@ -10,8 +10,8 @@ import { ParseTreeNode } from './parseTreeNode';
  * on a node selects its place in the model.
  */
 export class ParseTreeView implements vscode.TreeDataProvider<ParseTreeNode> {
-    private static readonly viewName = 'alloyBuffadoo.parseTree';
-    private static readonly selectName = 'alloyBuffadoo.selectParseTreeNode';
+    private static readonly viewName = 'vet.parseTree';
+    private static readonly selectName = 'vet.selectParseTreeNode';
     private readonly changed = new vscode.EventEmitter<void>();
     readonly onDidChangeTreeData = this.changed.event;
     private root: ParseTreeNode | undefined;
@@ -31,7 +31,7 @@ export class ParseTreeView implements vscode.TreeDataProvider<ParseTreeNode> {
             return;
         this.root = root;
         this.changed.fire();
-        await vscode.commands.executeCommand('setContext', 'alloyBuffadoo.parseTreeShown', true);
+        await vscode.commands.executeCommand('setContext', 'vet.parseTreeShown', true);
         await vscode.commands.executeCommand(`${ParseTreeView.viewName}.focus`);
     }
 

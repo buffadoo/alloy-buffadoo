@@ -23,8 +23,8 @@ export class TlaCommands {
     register(): vscode.Disposable[] {
         return [
             vscode.languages.registerCodeLensProvider({ scheme: 'file', language: TlaCommands.languageId }, new TlaLinks()),
-            vscode.commands.registerCommand('alloyBuffadoo.checkTlaModel', () => this.check(async model => checkOfModel(model))),
-            vscode.commands.registerCommand('alloyBuffadoo.simulateTlaModel', () => this.check(async model => checkOfRandomTraces(model)))
+            vscode.commands.registerCommand('vet.checkTlaModel', () => this.check(async model => checkOfModel(model))),
+            vscode.commands.registerCommand('vet.simulateTlaModel', () => this.check(async model => checkOfRandomTraces(model)))
         ];
     }
 

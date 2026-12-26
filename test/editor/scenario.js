@@ -17,9 +17,9 @@ const report = line => fs.appendFileSync(process.env.ALLOY_TEST_REPORT, `${line}
 async function scenario() {
     const file = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "lights.als"));
     const editor = await vscode.window.showTextDocument(file);
-    const session = await vscode.extensions.getExtension("Buffadoo.alloy-buffadoo").activate();
+    const session = await vscode.extensions.getExtension("Buffadoo.vet").activate();
     const { history, visualizer } = session;
-    const command = (name, ...parameters) => vscode.commands.executeCommand("alloyBuffadoo." + name, ...parameters);
+    const command = (name, ...parameters) => vscode.commands.executeCommand("vet." + name, ...parameters);
     const outcomes = () => history.runs[0].commands.map(({ outcome }) => outcome);
     const finished = number => until(() => history.runs[0]?.number === number && !history.isRunning, "run " + number);
     const step = async (name, action) => { await action(); report("ok: " + name); };
@@ -60,10 +60,10 @@ async function scenario() {
         await editor.document.save();
     });
     await step("links on the keywords", async () => {
-        const settings = vscode.workspace.getConfiguration("alloy");
+        const settings = vscode.workspace.getConfiguration("vet");
         await settings.update("runLinkPlace", "onKeyword", true);
         const links = await vscode.commands.executeCommand("vscode.executeLinkProvider", file);
-        assert.ok(links.some(link => link.target?.toString(true).startsWith("command:alloyBuffadoo.runCommand?[")), JSON.stringify(links));
+        assert.ok(links.some(link => link.target?.toString(true).startsWith("command:vet.runCommand?[")), JSON.stringify(links));
         assert.strictEqual((await vscode.commands.executeCommand("vscode.executeCodeLensProvider", file)).length, 0);
         await settings.update("runLinkPlace", undefined, true);
     });
@@ -140,7 +140,7 @@ async function scenario() {
         assert.ok(isDrawn());
         await open(other);
         assert.ok(!isDrawn());
-        const settings = vscode.workspace.getConfiguration("alloy");
+        const settings = vscode.workspace.getConfiguration("vet");
         await settings.update("modernTheme", false, vscode.ConfigurationTarget.Global);
         await until(isDrawn, "drawing after the change of the theme");
         await open(link);
@@ -325,7 +325,7 @@ async function scenario() {
         assert.deepStrictEqual(await wordsWithScope(alarm), []);
     });
     await step("run with the settings for the solver, overflow and recursion", async () => {
-        const settings = vscode.workspace.getConfiguration("alloy");
+        const settings = vscode.workspace.getConfiguration("vet");
         const numbers = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "numbers.als"));
         const runAll = async () => {
             const before = history.runs[0].number;

@@ -26,7 +26,7 @@ interface PageMessage {
 
 /** The window with the results of the runs at the left and the visualizer of the C++ language server at the right. */
 export class VisualizerPanel {
-    private static readonly modeName = 'alloy.vizMode';
+    private static readonly modeName = 'vet.vizMode';
     private static readonly titleWithoutInstance = 'Alloy Visualizer';
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
@@ -238,7 +238,7 @@ export class VisualizerPanel {
                 this.panel.reveal(this.panel.viewColumn, true);
             return this.panel;
         }
-        const panel = vscode.window.createWebviewPanel('alloyVisualizer', VisualizerPanel.titleWithoutInstance,
+        const panel = vscode.window.createWebviewPanel('vetVisualizer', VisualizerPanel.titleWithoutInstance,
             { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
             { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] });
         this.pageIsReady = false;

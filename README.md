@@ -124,22 +124,22 @@ Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
 
 | Command | Second key |
 |---|---|
-| Alloy: Run Command at Cursor | <kbd>R</kbd> |
-| Alloy: Run All Commands | <kbd>A</kbd> |
-| Alloy: Choose a Command to Run | <kbd>C</kbd> |
-| Alloy: Run Latest Command Again | <kbd>L</kbd> |
-| Alloy: Stop the Run | <kbd>S</kbd> |
-| Alloy: Check Refinement | <kbd>F</kbd> |
-| Alloy: Check Reachability | <kbd>H</kbd> |
-| Alloy: Check Machine Closure | <kbd>O</kbd> |
-| Alloy: Check TLA+ Model | <kbd>K</kbd> |
-| Alloy: Simulate TLA+ Model | <kbd>U</kbd> |
-| Alloy: Open Latest Instance | <kbd>I</kbd> |
-| Alloy: Show Results | <kbd>W</kbd> |
-| Alloy: Move Results to a New Window | |
-| Alloy: Show Metamodel | <kbd>M</kbd> |
-| Alloy: Show Parse Tree | <kbd>T</kbd> |
-| Alloy: Open Java Alloy | |
+| Vet: Run Command at Cursor | <kbd>R</kbd> |
+| Vet: Run All Commands | <kbd>A</kbd> |
+| Vet: Choose a Command to Run | <kbd>C</kbd> |
+| Vet: Run Latest Command Again | <kbd>L</kbd> |
+| Vet: Stop the Run | <kbd>S</kbd> |
+| Vet: Check Refinement | <kbd>F</kbd> |
+| Vet: Check Reachability | <kbd>H</kbd> |
+| Vet: Check Machine Closure | <kbd>O</kbd> |
+| Vet: Check TLA+ Model | <kbd>K</kbd> |
+| Vet: Simulate TLA+ Model | <kbd>U</kbd> |
+| Vet: Open Latest Instance | <kbd>I</kbd> |
+| Vet: Show Results | <kbd>W</kbd> |
+| Vet: Move Results to a New Window | |
+| Vet: Show Metamodel | <kbd>M</kbd> |
+| Vet: Show Parse Tree | <kbd>T</kbd> |
+| Vet: Open Java Alloy | |
 
 The extension saves changed models before it runs a command.
 
@@ -147,14 +147,14 @@ The extension saves changed models before it runs a command.
 
 | Setting | Meaning |
 |---|---|
-| `alloy.runLinkPlace` | Show the run links above the commands or on the words `run` and `check`. |
-| `alloy.modernTheme` | Show the visualizer in the colours of VS Code, or as in Java Alloy. |
-| `alloy.solver` | The solver for `run` and `check`: MiniSat, MiniSat with unsat cores, Glucose or CaDiCaL. |
-| `alloy.preventOverflow` | Leave out instances with a calculation whose result is not one of the numbers in the scope. |
-| `alloy.recursionDepth` | How many times a predicate or function can call itself. With -1, it cannot call itself. |
-| `alloy.languageServerPath` | Use another `vet` program than the one in the extension. |
-| `alloy.javaAlloyJar` | The jar of Java Alloy, for *Open Java Alloy* and for comparing the two versions. |
-| `alloy.useJavaLanguageServer` | Run the language server of that jar. |
+| `vet.runLinkPlace` | Show the run links above the commands or on the words `run` and `check`. |
+| `vet.modernTheme` | Show the visualizer in the colours of VS Code, or as in Java Alloy. |
+| `vet.solver` | The solver for `run` and `check`: MiniSat, MiniSat with unsat cores, Glucose or CaDiCaL. |
+| `vet.preventOverflow` | Leave out instances with a calculation whose result is not one of the numbers in the scope. |
+| `vet.recursionDepth` | How many times a predicate or function can call itself. With -1, it cannot call itself. |
+| `vet.languageServerPath` | Use another `vet` program than the one in the extension. |
+| `vet.javaAlloyJar` | The jar of Java Alloy, for *Open Java Alloy* and for comparing the two versions. |
+| `vet.useJavaLanguageServer` | Run the language server of that jar. |
 
 ## Requirements
 

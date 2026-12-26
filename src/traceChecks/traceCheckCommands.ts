@@ -22,11 +22,11 @@ export class TraceCheckCommands {
 
     register(): vscode.Disposable[] {
         return [
-            vscode.commands.registerCommand('alloyBuffadoo.checkRefinement', () => this.check('refinement',
+            vscode.commands.registerCommand('vet.checkRefinement', () => this.check('refinement',
                 (questions, previous) => questions.askRefinement(previous), checkOfRefinement)),
-            vscode.commands.registerCommand('alloyBuffadoo.checkReachability', () => this.tla.isShown ? this.tla.checkReachability() : this.check('reachability',
+            vscode.commands.registerCommand('vet.checkReachability', () => this.tla.isShown ? this.tla.checkReachability() : this.check('reachability',
                 (questions, previous) => questions.askReachability(previous), checkOfReachability)),
-            vscode.commands.registerCommand('alloyBuffadoo.checkClosure', () => this.tla.isShown ? this.tla.checkClosure() : this.check('closure',
+            vscode.commands.registerCommand('vet.checkClosure', () => this.tla.isShown ? this.tla.checkClosure() : this.check('closure',
                 (questions, previous) => questions.askClosure(previous), checkOfClosure))
         ];
     }

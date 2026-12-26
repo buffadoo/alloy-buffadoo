@@ -20,15 +20,15 @@ export class ModelCommands {
     register(): vscode.Disposable[] {
         const actions: { [name: string]: (...parameters: any[]) => unknown } = {
             [RunLinks.commandName]: (...target: RunTarget) => this.runTarget(target),
-            'alloyBuffadoo.runCommandAtCursor': () => this.runAtCursor(),
-            'alloyBuffadoo.runAllCommands': () => this.withModel(({ document }) =>
+            'vet.runCommandAtCursor': () => this.runAtCursor(),
+            'vet.runAllCommands': () => this.withModel(({ document }) =>
                 this.runTarget(allCommandsOf(document.uri.toString()))),
-            'alloyBuffadoo.chooseCommandToRun': () => this.chooseAndRun(),
-            'alloyBuffadoo.runLatestCommandAgain': () => this.withModel(({ document }) =>
+            'vet.chooseCommandToRun': () => this.chooseAndRun(),
+            'vet.runLatestCommandAgain': () => this.withModel(({ document }) =>
                 this.runCommands(document.uri, () => this.server.runLatest(document.uri))),
-            'alloyBuffadoo.showMetamodel': () => this.withModel(({ document }) =>
+            'vet.showMetamodel': () => this.withModel(({ document }) =>
                 this.run(() => this.server.showMetamodel(document.uri))),
-            'alloyBuffadoo.stopRun': () => this.stop()
+            'vet.stopRun': () => this.stop()
         };
         return Object.entries(actions).map(([name, action]) => vscode.commands.registerCommand(name, action, this));
     }

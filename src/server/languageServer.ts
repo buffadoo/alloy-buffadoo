@@ -31,11 +31,11 @@ export class LanguageServer {
             ],
             // A model that a command can run then has no errors in the editor. Java's server ignores the option.
             initializationOptions: { resolvesNamesAsCommands: true },
-            // The server uses the settings of a run, such as alloy.solver. Java's server ignores them.
-            synchronize: { configurationSection: 'alloy' },
+            // The server uses the settings of a run, such as vet.solver. Java's server ignores them.
+            synchronize: { configurationSection: 'vet' },
             middleware
         };
-        this.client = new LanguageClient('alloy', 'Alloy', serverOptions, clientOptions);
+        this.client = new LanguageClient('vet', 'Vet', serverOptions, clientOptions);
         this.client.onNotification('alloy/commandsListResult', (list: { commands: ListedCommand[] }) => {
             this.listedCommands = list.commands;
         });

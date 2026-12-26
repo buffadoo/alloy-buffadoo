@@ -5,8 +5,8 @@ export type RunLinkPlace = 'aboveCommand' | 'onKeyword';
 
 /** The settings of the extension, read each time they are used. */
 export class Settings {
-    static readonly runLinkPlaceName = 'alloy.runLinkPlace';
-    static readonly modernThemeName = 'alloy.modernTheme';
+    static readonly runLinkPlaceName = 'vet.runLinkPlace';
+    static readonly modernThemeName = 'vet.modernTheme';
 
     static get runLinkPlace(): RunLinkPlace {
         return this.values.get<RunLinkPlace>('runLinkPlace', 'aboveCommand');
@@ -35,6 +35,6 @@ export class Settings {
     }
 
     private static get values(): vscode.WorkspaceConfiguration {
-        return vscode.workspace.getConfiguration('alloy');
+        return vscode.workspace.getConfiguration('vet');
     }
 }

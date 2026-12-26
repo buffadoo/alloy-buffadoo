@@ -59,12 +59,12 @@ export class AlloySession {
             ...this.traceCheckCommands.register(),
             ...this.tlaCommands.register(),
             ...this.parseTree.register(),
-            vscode.commands.registerCommand('alloyBuffadoo.showResults', () => this.visualizer.showResults()),
-            vscode.commands.registerCommand('alloyBuffadoo.moveResultsToNewWindow', () => this.visualizer.moveToNewWindow()),
-            vscode.commands.registerCommand('alloyBuffadoo.openLatestInstance', () => this.openLatestInstance()),
-            vscode.commands.registerCommand('alloyBuffadoo.showParseTree', () =>
+            vscode.commands.registerCommand('vet.showResults', () => this.visualizer.showResults()),
+            vscode.commands.registerCommand('vet.moveResultsToNewWindow', () => this.visualizer.moveToNewWindow()),
+            vscode.commands.registerCommand('vet.openLatestInstance', () => this.openLatestInstance()),
+            vscode.commands.registerCommand('vet.showParseTree', () =>
                 this.commands.withModel(({ document }) => this.parseTree.show(document.uri.toString()))),
-            vscode.commands.registerCommand('alloyBuffadoo.openJavaAlloy', () => this.openJavaAlloy()));
+            vscode.commands.registerCommand('vet.openJavaAlloy', () => this.openJavaAlloy()));
         await client.start();
     }
 
@@ -128,8 +128,8 @@ export class AlloySession {
         if (this.java)
             this.java.openEditor(document?.languageId === 'alloy' ? document.fileName : undefined);
         else
-            void vscode.window.showInformationMessage(jar ? 'Reload the window to use the setting alloy.javaAlloyJar.'
-                : 'Set alloy.javaAlloyJar to the jar of Java Alloy first.');
+            void vscode.window.showInformationMessage(jar ? 'Reload the window to use the setting vet.javaAlloyJar.'
+                : 'Set vet.javaAlloyJar to the jar of Java Alloy first.');
     }
 
     private applySettings(change: vscode.ConfigurationChangeEvent): void {

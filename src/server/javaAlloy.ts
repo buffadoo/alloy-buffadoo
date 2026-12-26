@@ -2,7 +2,7 @@ import { ChildProcess, spawn } from 'child_process';
 import { AddressInfo, createServer } from 'net';
 import { StreamInfo } from 'vscode-languageclient/node';
 
-/** The programs of the Java Alloy jar that the setting alloy.javaAlloyJar names. */
+/** The programs of the Java Alloy jar that the setting vet.javaAlloyJar names. */
 export class JavaAlloy {
     private readonly processes = new Map<string, ChildProcess>();
 

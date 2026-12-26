@@ -1,5 +1,5 @@
 {
-  "name": "alloy-buffadoo",
+  "name": "vet",
   "displayName": "Vet: Alloy and TLA+",
   "description": "Write, run and visualize Alloy 6 models. Browse instances with the arrow keys and filter their graphs. Includes the analyzer.",
   "version": "0.3.35",
@@ -82,157 +82,157 @@
     ],
     "commands": [
       {
-        "command": "alloyBuffadoo.runCommandAtCursor",
+        "command": "vet.runCommandAtCursor",
         "title": "Run Command at Cursor",
-        "category": "Alloy",
+        "category": "Vet",
         "icon": "$(play)"
       },
       {
-        "command": "alloyBuffadoo.runAllCommands",
+        "command": "vet.runAllCommands",
         "title": "Run All Commands",
-        "category": "Alloy",
+        "category": "Vet",
         "icon": "$(run-all)"
       },
       {
-        "command": "alloyBuffadoo.chooseCommandToRun",
+        "command": "vet.chooseCommandToRun",
         "title": "Choose a Command to Run",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.runLatestCommandAgain",
+        "command": "vet.runLatestCommandAgain",
         "title": "Run Latest Command Again",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.stopRun",
+        "command": "vet.stopRun",
         "title": "Stop the Run",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.checkRefinement",
+        "command": "vet.checkRefinement",
         "title": "Check Refinement",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.checkReachability",
+        "command": "vet.checkReachability",
         "title": "Check Reachability",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.checkClosure",
+        "command": "vet.checkClosure",
         "title": "Check Machine Closure",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.checkTlaModel",
+        "command": "vet.checkTlaModel",
         "title": "Check TLA+ Model",
-        "category": "Alloy",
+        "category": "Vet",
         "icon": "$(play)"
       },
       {
-        "command": "alloyBuffadoo.simulateTlaModel",
+        "command": "vet.simulateTlaModel",
         "title": "Simulate TLA+ Model",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.openLatestInstance",
+        "command": "vet.openLatestInstance",
         "title": "Open Latest Instance",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.showResults",
+        "command": "vet.showResults",
         "title": "Show Results",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.moveResultsToNewWindow",
+        "command": "vet.moveResultsToNewWindow",
         "title": "Move Results to a New Window",
-        "category": "Alloy",
+        "category": "Vet",
         "icon": "$(empty-window)"
       },
       {
-        "command": "alloyBuffadoo.showMetamodel",
+        "command": "vet.showMetamodel",
         "title": "Show Metamodel",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.showParseTree",
+        "command": "vet.showParseTree",
         "title": "Show Parse Tree",
-        "category": "Alloy"
+        "category": "Vet"
       },
       {
-        "command": "alloyBuffadoo.openJavaAlloy",
+        "command": "vet.openJavaAlloy",
         "title": "Open Java Alloy",
-        "category": "Alloy"
+        "category": "Vet"
       }
     ],
     "keybindings": [
       {
-        "command": "alloyBuffadoo.runCommandAtCursor",
+        "command": "vet.runCommandAtCursor",
         "key": "ctrl+alt+a r",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
-        "command": "alloyBuffadoo.runAllCommands",
+        "command": "vet.runAllCommands",
         "key": "ctrl+alt+a a",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
-        "command": "alloyBuffadoo.chooseCommandToRun",
+        "command": "vet.chooseCommandToRun",
         "key": "ctrl+alt+a c",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
-        "command": "alloyBuffadoo.runLatestCommandAgain",
+        "command": "vet.runLatestCommandAgain",
         "key": "ctrl+alt+a l",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
-        "command": "alloyBuffadoo.stopRun",
+        "command": "vet.stopRun",
         "key": "ctrl+alt+a s",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown|tlaplus)$/"
       },
       {
-        "command": "alloyBuffadoo.checkRefinement",
+        "command": "vet.checkRefinement",
         "key": "ctrl+alt+a f",
         "when": "editorTextFocus && editorLangId == alloy"
       },
       {
-        "command": "alloyBuffadoo.checkReachability",
+        "command": "vet.checkReachability",
         "key": "ctrl+alt+a h",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|tlaplus)$/"
       },
       {
-        "command": "alloyBuffadoo.checkClosure",
+        "command": "vet.checkClosure",
         "key": "ctrl+alt+a o",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|tlaplus)$/"
       },
       {
-        "command": "alloyBuffadoo.checkTlaModel",
+        "command": "vet.checkTlaModel",
         "key": "ctrl+alt+a k",
         "when": "editorTextFocus && editorLangId == tlaplus"
       },
       {
-        "command": "alloyBuffadoo.simulateTlaModel",
+        "command": "vet.simulateTlaModel",
         "key": "ctrl+alt+a u",
         "when": "editorTextFocus && editorLangId == tlaplus"
       },
       {
-        "command": "alloyBuffadoo.openLatestInstance",
+        "command": "vet.openLatestInstance",
         "key": "ctrl+alt+a i",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
-        "command": "alloyBuffadoo.showResults",
+        "command": "vet.showResults",
         "key": "ctrl+alt+a w"
       },
       {
-        "command": "alloyBuffadoo.showMetamodel",
+        "command": "vet.showMetamodel",
         "key": "ctrl+alt+a m",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       },
       {
-        "command": "alloyBuffadoo.showParseTree",
+        "command": "vet.showParseTree",
         "key": "ctrl+alt+a t",
         "when": "editorTextFocus && editorLangId =~ /^(alloy|markdown)$/"
       }
@@ -240,67 +240,67 @@
     "menus": {
       "editor/title/run": [
         {
-          "command": "alloyBuffadoo.runCommandAtCursor",
+          "command": "vet.runCommandAtCursor",
           "when": "resourceLangId == alloy",
           "group": "navigation@1"
         },
         {
-          "command": "alloyBuffadoo.runAllCommands",
+          "command": "vet.runAllCommands",
           "when": "resourceLangId == alloy",
           "group": "navigation@2"
         },
         {
-          "command": "alloyBuffadoo.checkTlaModel",
+          "command": "vet.checkTlaModel",
           "when": "resourceLangId == tlaplus",
           "group": "navigation@1"
         }
       ],
       "editor/context": [
         {
-          "command": "alloyBuffadoo.runCommandAtCursor",
+          "command": "vet.runCommandAtCursor",
           "when": "resourceLangId == alloy",
           "group": "1_run@1"
         },
         {
-          "command": "alloyBuffadoo.checkRefinement",
+          "command": "vet.checkRefinement",
           "when": "resourceLangId == alloy",
           "group": "1_run@2"
         },
         {
-          "command": "alloyBuffadoo.checkReachability",
+          "command": "vet.checkReachability",
           "when": "resourceLangId == alloy",
           "group": "1_run@3"
         },
         {
-          "command": "alloyBuffadoo.checkClosure",
+          "command": "vet.checkClosure",
           "when": "resourceLangId == alloy",
           "group": "1_run@4"
         },
         {
-          "command": "alloyBuffadoo.checkTlaModel",
+          "command": "vet.checkTlaModel",
           "when": "resourceLangId == tlaplus",
           "group": "1_run@1"
         },
         {
-          "command": "alloyBuffadoo.simulateTlaModel",
+          "command": "vet.simulateTlaModel",
           "when": "resourceLangId == tlaplus",
           "group": "1_run@2"
         },
         {
-          "command": "alloyBuffadoo.checkReachability",
+          "command": "vet.checkReachability",
           "when": "resourceLangId == tlaplus",
           "group": "1_run@3"
         },
         {
-          "command": "alloyBuffadoo.checkClosure",
+          "command": "vet.checkClosure",
           "when": "resourceLangId == tlaplus",
           "group": "1_run@4"
         }
       ],
       "editor/title": [
         {
-          "command": "alloyBuffadoo.moveResultsToNewWindow",
-          "when": "activeWebviewPanelId == alloyVisualizer && !isAuxiliaryWindow",
+          "command": "vet.moveResultsToNewWindow",
+          "when": "activeWebviewPanelId == vetVisualizer && !isAuxiliaryWindow",
           "group": "navigation@1"
         }
       ]
@@ -308,16 +308,16 @@
     "views": {
       "explorer": [
         {
-          "id": "alloyBuffadoo.parseTree",
+          "id": "vet.parseTree",
           "name": "Alloy Parse Tree",
-          "when": "alloyBuffadoo.parseTreeShown"
+          "when": "vet.parseTreeShown"
         }
       ]
     },
     "configuration": {
-      "title": "Alloy",
+      "title": "Vet",
       "properties": {
-        "alloy.runLinkPlace": {
+        "vet.runLinkPlace": {
           "type": "string",
           "enum": [
             "aboveCommand",
@@ -330,12 +330,12 @@
           "default": "aboveCommand",
           "description": "Where the editor shows the link that runs a command."
         },
-        "alloy.modernTheme": {
+        "vet.modernTheme": {
           "type": "boolean",
           "default": true,
           "description": "Show the visualizer with a modern look, in the colours of VS Code. When off, it looks as in Java's Alloy. The Theme menu of the visualizer changes this too."
         },
-        "alloy.solver": {
+        "vet.solver": {
           "type": "string",
           "enum": [
             "minisat",
@@ -352,12 +352,12 @@
           "default": "minisat",
           "description": "The solver that searches for instances and counterexamples of run and check. Another solver can be faster for a large model, and can find another instance first."
         },
-        "alloy.preventOverflow": {
+        "vet.preventOverflow": {
           "type": "boolean",
           "default": true,
           "description": "Leave out the instances of run and check with a calculation whose result is not one of the numbers in the scope. When off, the calculation continues with the lowest number, such as -8 after 7."
         },
-        "alloy.recursionDepth": {
+        "vet.recursionDepth": {
           "type": "integer",
           "enum": [
             -1,
@@ -376,23 +376,23 @@
           "default": -1,
           "description": "How many times a predicate or function can call itself in run and check. With -1, a model with such a call gives an error."
         },
-        "alloy.languageServerPath": {
+        "vet.languageServerPath": {
           "type": "string",
           "default": "",
           "scope": "machine",
           "description": "Path of another vet program, the C++ version of Alloy (alloy-cpp), to run the language server. When empty, the program in the extension runs it. Reload the window after a change."
         },
-        "alloy.javaAlloyJar": {
+        "vet.javaAlloyJar": {
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Path of a Java Alloy jar with a language server, for the command Open Java Alloy and the setting alloy.useJavaLanguageServer. Needs Java. Reload the window after a change."
+          "description": "Path of a Java Alloy jar with a language server, for the command Open Java Alloy and the setting vet.useJavaLanguageServer. Needs Java. Reload the window after a change."
         },
-        "alloy.useJavaLanguageServer": {
+        "vet.useJavaLanguageServer": {
           "type": "boolean",
           "default": false,
           "scope": "machine",
-          "description": "For testing: run the language server and the visualizer of the jar in alloy.javaAlloyJar instead of the C++ version. Reload the window after a change."
+          "description": "For testing: run the language server and the visualizer of the jar in vet.javaAlloyJar instead of the C++ version. Reload the window after a change."
         }
       }
     }

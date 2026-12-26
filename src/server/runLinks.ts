@@ -4,7 +4,7 @@ import { Settings } from '../settings';
 
 /** The links in the editor that run the commands of a model, above each command or on its keyword. */
 export class RunLinks {
-    static readonly commandName = 'alloyBuffadoo.runCommand';
+    static readonly commandName = 'vet.runCommand';
 
     readonly middleware: Middleware = {
         provideCodeLenses: async (document, token, askServer) => {

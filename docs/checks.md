@@ -1,6 +1,6 @@
 # Refinement, reachability, machine closure and value sigs
 
-Start a check from the Command Palette, for example with *Alloy: Check Refinement*.
+Start a check from the Command Palette, for example with *Vet: Check Refinement*.
 
 ## Check Refinement
 
