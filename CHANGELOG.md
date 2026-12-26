@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.32
+
+- The evaluator also works for the trace of a TLA+ model. You type an expression, which can use the names of the module, and see its value in the shown state. `x'` is the value of the variable `x` in the next state.
+
 ## 0.3.31
 
 - A TLA+ property can use `\EE` inside another `\EE`, and in combination with `/\`, `\/`, `=>`, `~`, `IF`, `\A` and `\E`. *Check Reachability* and *Check Machine Closure* also work for a specification with `\EE`.
