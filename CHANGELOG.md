@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.34
+
+- A TLA+ property can use `\EE` and `\AA` inside `[]`, `<>` and `~>`. For example, `[] \EE h : F` says that from every state on, there are values of the hidden variable `h` that make `F` true.
+
 ## 0.3.33
 
 - A TLA+ property can use `\AA`. `\AA h : F` is true when `F` is true for all values of the hidden variable `h`.
