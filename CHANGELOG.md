@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.33
+
+- A TLA+ property can use `\AA`. `\AA h : F` is true when `F` is true for all values of the hidden variable `h`.
+- A TLA+ property can use `CASE` with temporal formulas, also with `\EE` and `\AA`.
+
 ## 0.3.32
 
 - The evaluator also works for the trace of a TLA+ model. You type an expression, which can use the names of the module, and see its value in the shown state. `x'` is the value of the variable `x` in the next state.
