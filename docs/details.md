@@ -142,11 +142,15 @@ A module can extend the standard modules and most of the TLA+ Community Modules 
 
 With the modules `Json` and `CSV`, a model reads and writes files. For example, `JsonDeserialize("books.json")` is the value in the file `books.json`, and `CSVWrite("%1$s", <<x>>, "log.csv")` adds a line with the value of `x`. A file name without a folder is a file in the folder of the module. A check of such a model can change your files, so look at the module first when you did not write it. The fields of a record are written in the order of their names, while TLC can write them in another order.
 
+With the module `IOUtils`, a model can run a program and use what it writes. For example, `IOExec(<<"echo", "hello">>).stdout` is the text `hello` with the end of the line. The model waits until the program ends. A check of such a model can do everything that you can do on your computer, so look at the module first when you did not write it. Opening a module never runs a program. With `--trace`, and in the editor, the steps of a counterexample are evaluated again to find their names, so a program in a step then runs again.
+
+`IOSerialize` and `IODeserialize` use the file format of TLC, so that both can read the files of the other. That format has no names of model values, so a value with a model value in it cannot be written.
+
 These parts of TLA+ are not supported:
 
 - Proofs are read, but not checked.
 - PlusCal algorithms are not translated. A module with a translation in it can be checked.
-- The modules `Apalache` and `Toolbox`, and the parts of `IOUtils` that use files or start programs, are not there.
+- The modules `Apalache` and `Toolbox` are not there.
 
 When you also use the TLA+ extension of the TLA+ Foundation, both extensions show the outline and the definitions of a module.
 

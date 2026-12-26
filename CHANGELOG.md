@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.30
+
+- A TLA+ model can run programs, and can read and write values and texts in files, with the module `IOUtils`. `IOSerialize` and `IODeserialize` use the file format of TLC.
+
 ## 0.3.29
 
 - A TLA+ model can read and write files with the modules `Json` and `CSV`. The results are those of TLC, except that the fields of a record are written in the order of their names.

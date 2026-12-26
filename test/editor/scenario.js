@@ -351,7 +351,7 @@ async function scenario() {
     });
     await step("read and write files in the folder of a TLA+ module", async () => {
         const pathOf = name => path.join(process.env.ALLOY_TEST_MODELS, name);
-        fs.writeFileSync(pathOf("Books.tla"), '---- MODULE Books ----\nEXTENDS Json, CSV\nASSUME CSVWrite("%1$s", <<JsonDeserialize("books.json").count>>, "books.csv")\n====\n');
+        fs.writeFileSync(pathOf("Books.tla"), '---- MODULE Books ----\nEXTENDS Json, CSV, IOUtils\nASSUME CSVWrite("%1$s %2$s", <<JsonDeserialize("books.json").count, IOExec(<<"cat", "books.json">>).exitValue>>, "books.csv")\n====\n');
         fs.writeFileSync(pathOf("Books.cfg"), "");
         fs.writeFileSync(pathOf("books.json"), '{"count": 3}');
         await vscode.window.showTextDocument(vscode.Uri.file(pathOf("Books.tla")), vscode.ViewColumn.One);
@@ -359,7 +359,7 @@ async function scenario() {
         const before = history.runs[0].number;
         await command("checkTlaModel");
         await checked(before + 1, "Deadlock", "noCounterexample");
-        assert.strictEqual(fs.readFileSync(pathOf("books.csv"), "utf8"), "3\n");
+        assert.strictEqual(fs.readFileSync(pathOf("books.csv"), "utf8"), "3 0\n");
     });
     await step("check a TLA+ module", async () => {
         const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
