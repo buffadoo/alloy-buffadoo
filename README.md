@@ -124,21 +124,21 @@ Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
 
 | Command | Second key |
 |---|---|
-| Vet: Run Command at Cursor | <kbd>R</kbd> |
-| Vet: Run All Commands | <kbd>A</kbd> |
-| Vet: Choose a Command to Run | <kbd>C</kbd> |
-| Vet: Run Latest Command Again | <kbd>L</kbd> |
-| Vet: Stop the Run | <kbd>S</kbd> |
-| Vet: Check Refinement | <kbd>F</kbd> |
-| Vet: Check Reachability | <kbd>H</kbd> |
-| Vet: Check Machine Closure | <kbd>O</kbd> |
-| Vet: Check TLA+ Model | <kbd>K</kbd> |
-| Vet: Simulate TLA+ Model | <kbd>U</kbd> |
-| Vet: Open Latest Instance | <kbd>I</kbd> |
-| Vet: Show Results | <kbd>W</kbd> |
-| Vet: Move Results to a New Window | |
-| Vet: Show Metamodel | <kbd>M</kbd> |
-| Vet: Show Parse Tree | <kbd>T</kbd> |
+| Run Command at Cursor | <kbd>R</kbd> |
+| Run All Commands | <kbd>A</kbd> |
+| Choose a Command to Run | <kbd>C</kbd> |
+| Run Latest Command Again | <kbd>L</kbd> |
+| Stop the Run | <kbd>S</kbd> |
+| Check Refinement | <kbd>F</kbd> |
+| Check Reachability | <kbd>H</kbd> |
+| Check Machine Closure | <kbd>O</kbd> |
+| Check TLA+ Model | <kbd>K</kbd> |
+| Simulate TLA+ Model | <kbd>U</kbd> |
+| Open Latest Instance | <kbd>I</kbd> |
+| Show Results | <kbd>W</kbd> |
+| Move Results to a New Window | |
+| Show Metamodel | <kbd>M</kbd> |
+| Show Parse Tree | <kbd>T</kbd> |
 | Open Java Alloy | |
 
 The extension saves changed models before it runs a command.

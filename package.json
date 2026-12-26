@@ -84,81 +84,66 @@
       {
         "command": "vet.runCommandAtCursor",
         "title": "Run Command at Cursor",
-        "category": "Vet",
         "icon": "$(play)"
       },
       {
         "command": "vet.runAllCommands",
         "title": "Run All Commands",
-        "category": "Vet",
         "icon": "$(run-all)"
       },
       {
         "command": "vet.chooseCommandToRun",
-        "title": "Choose a Command to Run",
-        "category": "Vet"
+        "title": "Choose a Command to Run"
       },
       {
         "command": "vet.runLatestCommandAgain",
-        "title": "Run Latest Command Again",
-        "category": "Vet"
+        "title": "Run Latest Command Again"
       },
       {
         "command": "vet.stopRun",
-        "title": "Stop the Run",
-        "category": "Vet"
+        "title": "Stop the Run"
       },
       {
         "command": "vet.checkRefinement",
-        "title": "Check Refinement",
-        "category": "Vet"
+        "title": "Check Refinement"
       },
       {
         "command": "vet.checkReachability",
-        "title": "Check Reachability",
-        "category": "Vet"
+        "title": "Check Reachability"
       },
       {
         "command": "vet.checkClosure",
-        "title": "Check Machine Closure",
-        "category": "Vet"
+        "title": "Check Machine Closure"
       },
       {
         "command": "vet.checkTlaModel",
         "title": "Check TLA+ Model",
-        "category": "Vet",
         "icon": "$(play)"
       },
       {
         "command": "vet.simulateTlaModel",
-        "title": "Simulate TLA+ Model",
-        "category": "Vet"
+        "title": "Simulate TLA+ Model"
       },
       {
         "command": "vet.openLatestInstance",
-        "title": "Open Latest Instance",
-        "category": "Vet"
+        "title": "Open Latest Instance"
       },
       {
         "command": "vet.showResults",
-        "title": "Show Results",
-        "category": "Vet"
+        "title": "Show Results"
       },
       {
         "command": "vet.moveResultsToNewWindow",
         "title": "Move Results to a New Window",
-        "category": "Vet",
         "icon": "$(empty-window)"
       },
       {
         "command": "vet.showMetamodel",
-        "title": "Show Metamodel",
-        "category": "Vet"
+        "title": "Show Metamodel"
       },
       {
         "command": "vet.showParseTree",
-        "title": "Show Parse Tree",
-        "category": "Vet"
+        "title": "Show Parse Tree"
       },
       {
         "command": "vet.openJavaAlloy",
@@ -237,6 +222,68 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "vet.runCommandAtCursor",
+          "when": "editorLangId =~ /^(alloy|markdown)$/"
+        },
+        {
+          "command": "vet.runAllCommands",
+          "when": "editorLangId =~ /^(alloy|markdown)$/"
+        },
+        {
+          "command": "vet.chooseCommandToRun",
+          "when": "editorLangId =~ /^(alloy|markdown)$/"
+        },
+        {
+          "command": "vet.runLatestCommandAgain",
+          "when": "editorLangId =~ /^(alloy|markdown)$/"
+        },
+        {
+          "command": "vet.stopRun",
+          "when": "editorLangId =~ /^(alloy|markdown|tlaplus)$/ || activeWebviewPanelId == vetVisualizer"
+        },
+        {
+          "command": "vet.checkRefinement",
+          "when": "editorLangId == alloy"
+        },
+        {
+          "command": "vet.checkReachability",
+          "when": "editorLangId =~ /^(alloy|tlaplus)$/"
+        },
+        {
+          "command": "vet.checkClosure",
+          "when": "editorLangId =~ /^(alloy|tlaplus)$/"
+        },
+        {
+          "command": "vet.checkTlaModel",
+          "when": "editorLangId == tlaplus"
+        },
+        {
+          "command": "vet.simulateTlaModel",
+          "when": "editorLangId == tlaplus"
+        },
+        {
+          "command": "vet.openLatestInstance",
+          "when": "editorLangId =~ /^(alloy|markdown|tlaplus)$/ || activeWebviewPanelId == vetVisualizer"
+        },
+        {
+          "command": "vet.showResults",
+          "when": "editorLangId =~ /^(alloy|markdown|tlaplus)$/ || activeWebviewPanelId == vetVisualizer"
+        },
+        {
+          "command": "vet.moveResultsToNewWindow",
+          "when": "editorLangId =~ /^(alloy|markdown|tlaplus)$/ || activeWebviewPanelId == vetVisualizer"
+        },
+        {
+          "command": "vet.showMetamodel",
+          "when": "editorLangId =~ /^(alloy|markdown)$/"
+        },
+        {
+          "command": "vet.showParseTree",
+          "when": "editorLangId =~ /^(alloy|markdown)$/"
+        }
+      ],
       "editor/title/run": [
         {
           "command": "vet.runCommandAtCursor",
