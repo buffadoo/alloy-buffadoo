@@ -15,6 +15,10 @@ test("the Command Palette shows a command only for its own language", () => {
             assert.strictEqual(pattern.test(conditions.get(command)), language === category, command);
 });
 
+test("Open Model in Java Alloy is only for an Alloy file and needs a jar", () => {
+    assert.strictEqual(conditions.get("vet.openModelInJavaAlloy"), "editorLangId == alloy && config.vet.javaAlloyJar");
+});
+
 test("the keys and the menus name existing commands", () => {
     const names = new Set(commands.map(({ command }) => command));
     for (const { command } of [...keybindings, ...Object.values(menus).flat()])

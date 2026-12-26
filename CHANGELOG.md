@@ -6,6 +6,7 @@
 - `\EE` can be used inside `F -+-> G`.
 - The extension is now called Vet: Alloy and TLA+, and its program is called `vet`. The settings start with `vet` instead of `alloy`.
 - The commands start with the language of the model, such as *Alloy: Run All Commands* and *TLA+: Check Model*. The Command Palette shows only the commands for the open file.
+- When Java Alloy stops with an error, for example because the setting `vet.javaAlloyJar` names a file that does not exist, the extension shows the error.
 
 ## 0.3.34
 

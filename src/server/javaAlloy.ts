@@ -28,12 +28,12 @@ export class JavaAlloy {
     }
 
     openEditor(modelFile?: string): void {
-        this.start('gui', ...(modelFile ? [modelFile] : []));
+        this.openWindow('gui', ...(modelFile ? [modelFile] : []));
     }
 
     openVisualizer(instanceFile: string): void {
         this.processes.get('viz')?.kill();
-        this.start('viz', instanceFile);
+        this.openWindow('viz', instanceFile);
     }
 
     /** Stops the language server and the visualizer. The editor window stays open. */
@@ -42,8 +42,19 @@ export class JavaAlloy {
         this.processes.get('viz')?.kill();
     }
 
+    /** Reports the last line of the errors when the program stops by itself with an error. */
+    private openWindow(program: string, ...parameters: string[]): void {
+        const child = this.start(program, ...parameters);
+        let errors = '';
+        child.stderr?.on('data', text => errors = (errors + text).slice(-1000));
+        child.on('close', code => {
+            if (code && !child.killed)
+                this.reportError(`Java Alloy stopped with exit code ${code}. ${errors.trim().split('\n').pop()}`.trim());
+        });
+    }
+
     private start(program: string, ...parameters: string[]): ChildProcess {
-        const child = spawn('java', ['-jar', this.jar, program, ...parameters], { stdio: 'ignore' });
+        const child = spawn('java', ['-jar', this.jar, program, ...parameters], { stdio: ['ignore', 'ignore', program === 'ls' ? 'ignore' : 'pipe'] });
         child.on('error', error => this.reportError(`Java Alloy did not start: ${error.message}`));
         this.processes.set(program, child);
         return child;
