@@ -140,11 +140,13 @@ For *Check Reachability*, you choose a definition of the module. In the example,
 
 A module can extend the standard modules and most of the TLA+ Community Modules without a copy of them in the folder.
 
+With the modules `Json` and `CSV`, a model reads and writes files. For example, `JsonDeserialize("books.json")` is the value in the file `books.json`, and `CSVWrite("%1$s", <<x>>, "log.csv")` adds a line with the value of `x`. A file name without a folder is a file in the folder of the module. A check of such a model can change your files, so look at the module first when you did not write it. The fields of a record are written in the order of their names, while TLC can write them in another order.
+
 These parts of TLA+ are not supported:
 
 - Proofs are read, but not checked.
 - PlusCal algorithms are not translated. A module with a translation in it can be checked.
-- The modules `Json`, `CSV`, `Apalache` and `Toolbox`, and the parts of `IOUtils` that use files or start programs, are not there.
+- The modules `Apalache` and `Toolbox`, and the parts of `IOUtils` that use files or start programs, are not there.
 
 When you also use the TLA+ extension of the TLA+ Foundation, both extensions show the outline and the definitions of a module.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.29
+
+- A TLA+ model can read and write files with the modules `Json` and `CSV`. The results are those of TLC, except that the fields of a record are written in the order of their names.
+
 ## 0.3.28
 
 - The window shows the results for a TLA+ model as it does for Alloy. There is a card for each formula, and a click on a counterexample shows its trace, with a card for each step and the graph before and after it.

@@ -50,7 +50,7 @@ export class TraceCheckProgram {
     }
 
     private async start(parameters: string[]): Promise<ProgramEnd> {
-        const child = spawn(this.program, parameters, { stdio: ['ignore', 'pipe', 'pipe'] });
+        const child = spawn(this.program, parameters, { stdio: ['ignore', 'pipe', 'pipe'], cwd: path.dirname(parameters[parameters.length - 1]) });
         this.process = child;
         const end: ProgramEnd = { exitCode: null, output: '', errors: '' };
         child.stdout.setEncoding('utf8').on('data', text => end.output += text);
