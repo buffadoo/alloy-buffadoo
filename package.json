@@ -162,8 +162,7 @@
       },
       {
         "command": "vet.openJavaAlloy",
-        "title": "Open Java Alloy",
-        "category": "Vet"
+        "title": "Open Java Alloy"
       }
     ],
     "keybindings": [

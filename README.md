@@ -139,7 +139,7 @@ Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
 | Vet: Move Results to a New Window | |
 | Vet: Show Metamodel | <kbd>M</kbd> |
 | Vet: Show Parse Tree | <kbd>T</kbd> |
-| Vet: Open Java Alloy | |
+| Open Java Alloy | |
 
 The extension saves changed models before it runs a command.
 
