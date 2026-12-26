@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.31
+
+- A TLA+ property can use `\EE` inside another `\EE`, and in combination with `/\`, `\/`, `=>`, `~`, `IF`, `\A` and `\E`. *Check Reachability* and *Check Machine Closure* also work for a specification with `\EE`.
+- The check of a TLA+ model with infinitely many states also finds behaviours that make a property such as `<>IsOn` false.
+- `SYMMETRY` also reduces the number of states for a TLA+ model with fairness for each process.
+
 ## 0.3.30
 
 - A TLA+ model can run programs, and can read and write values and texts in files, with the module `IOUtils`. `IOSerialize` and `IODeserialize` use the file format of TLC.

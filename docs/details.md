@@ -138,6 +138,10 @@ For *Check Reachability*, you choose a definition of the module. In the example,
 
 *Simulate TLA+ Model* makes 10000 random traces of at most 100 states. When it finds no counterexample, there can still be one in another trace.
 
+The model can have infinitely many states, for example when it counts without an end. A search of such a model does not end by itself, but it stops when it finds a counterexample. The properties about behaviours, such as `<>IsOn`, are therefore also checked during the search, for all states that were examined up to then.
+
+A property can hide variables with `\EE`, for example to compare a model with a more detailed one. You can combine such formulas with `/\`, `\/`, `=>`, `~`, `IF`, `\A` and `\E`, and use `\EE` inside another `\EE`. It cannot be inside `[]`, `<>` or `~>`. *Check Reachability* and *Check Machine Closure* also work for a specification with `\EE`, and their counterexamples leave out the hidden variables.
+
 A module can extend the standard modules and most of the TLA+ Community Modules without a copy of them in the folder.
 
 With the modules `Json` and `CSV`, a model reads and writes files. For example, `JsonDeserialize("books.json")` is the value in the file `books.json`, and `CSVWrite("%1$s", <<x>>, "log.csv")` adds a line with the value of `x`. A file name without a folder is a file in the folder of the module. A check of such a model can change your files, so look at the module first when you did not write it. The fields of a record are written in the order of their names, while TLC can write them in another order.
