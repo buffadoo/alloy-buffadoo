@@ -1,6 +1,6 @@
 import { ListedName } from '../traceChecks/modelNames';
 import { TraceCheck } from '../traceChecks/traceCheck';
-import { ProgramEnd, TraceCheckOutcome, TraceCheckResults, resultOf, warningsIn } from '../traceChecks/traceCheckResult';
+import { ProgramEnd, TraceCheckOutcome, TraceCheckResult, TraceCheckResults, resultOf, warningsIn } from '../traceChecks/traceCheckResult';
 
 /** A TLA+ module and the configuration file that says what to check. */
 export interface TlaModel {
@@ -28,11 +28,11 @@ function checkWith(command: string[], { configurationFile }: TlaModel): Pick<Tra
 }
 
 export function checkOfModel(model: TlaModel): TraceCheck {
-    return { title: `Check ${model.module}`, activity: 'Exploring all states...', hasCardPerFormula: true, ...checkWith(['exec'], model) };
+    return { title: `Check ${model.module}`, activity: 'Exploring all states...', hasCardPerFormula: true, writesExample: true, ...checkWith(['exec'], model) };
 }
 
 export function checkOfRandomTraces(model: TlaModel): TraceCheck {
-    return { title: `Simulate ${model.module}`, activity: 'Making random traces...', hasCardPerFormula: true, ...checkWith(['simulate'], model) };
+    return { title: `Simulate ${model.module}`, activity: 'Making random traces...', hasCardPerFormula: true, writesExample: true, ...checkWith(['simulate'], model) };
 }
 
 export function checkOfTlaReachability(model: TlaModel, predicate: string): TraceCheck {
@@ -53,16 +53,21 @@ function linesOf(text: string): string[] {
     return text.split('\n').filter(line => line);
 }
 
-/** The result for each formula. The counterexample is with the formula that it makes false. */
+/** The card with a behaviour that the model allows, when there is one. */
+function exampleIn({ exampleFile }: ProgramEnd): TraceCheckResult[] {
+    return exampleFile ? [{ formula: 'What the model can do', outcome: 'example', text: 'Click to walk through the steps.', states: '', traceFile: exampleFile }] : [];
+}
+
+/** The result for each formula, and an example. The counterexample is with the formula that it makes false. */
 export function tlaResultsOf(end: ProgramEnd): TraceCheckResults {
     if (end.exitCode !== 0 && end.exitCode !== 2)
         return { results: [resultOf(end)], notes: [] };
     const { formulas, introduction, states, summary }: TlaVerdict = JSON.parse(end.output), warnings = warningsIn(end.errors);
     return {
-        results: formulas.map(({ name, outcome, text }) => ({
+        results: [...formulas.map(({ name, outcome, text }) => ({
             formula: name, outcome: outcomes[outcome], text: text.trimEnd(),
             ...(outcome === 'counterexample' ? { states: states.trimEnd(), traceFile: end.traceFile } : { states: '' })
-        })),
+        })), ...exampleIn(end)],
         notes: [...linesOf(introduction), ...linesOf(summary), ...(warnings ? [`Warning: ${warnings}`] : [])]
     };
 }

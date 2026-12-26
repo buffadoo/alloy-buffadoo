@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.36
+
+- When a TLA+ model has no counterexample, *Check Model* and *Simulate Model* also show an example of what the model can do. Click its card to walk through the steps in the visualizer.
+- For a TLA+ model with a `VIEW`, the extension shows only counterexamples that the model allows. Before it says that there is no counterexample, it explores all states without the `VIEW`. This can take longer, and it does not end when the model has infinitely many states without the `VIEW`.
+- The tab of the visualizer is called *Visualizer* instead of *Alloy Visualizer*.
+
 ## 0.3.35
 
 - In a TLA+ property, `\EE` and `\AA` can be inside each other at any place, also with `~`, `[]`, `<>` and `~>` between them. For example, `\EE h : F /\ [] \EE k : G` is possible, where `G` uses both `h` and `k`.

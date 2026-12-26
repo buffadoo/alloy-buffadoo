@@ -10,7 +10,7 @@ import { ProgramEnd } from './traceCheckResult';
 /** The alloy program that does a trace check, one check at a time. */
 export class TraceCheckProgram {
     private process: ChildProcess | undefined;
-    /** The folder with the traces of the counterexamples, which the visualizer shows after the check. */
+    /** The folder with the traces of the counterexamples and examples, which the visualizer shows after the check. */
     private traceFolder: string | undefined;
     private traceCount = 0;
 
@@ -26,10 +26,15 @@ export class TraceCheckProgram {
         return stdout.split('\n').filter(name => name !== '');
     }
 
-    async run({ parameters, writesTrace }: TraceCheck, modelFile: string): Promise<ProgramEnd> {
-        const traceFile = writesTrace ? await this.newTraceFile() : undefined;
-        const end = await this.start([...parameters, ...(traceFile ? ['--trace', traceFile] : []), modelFile]);
-        return traceFile && existsSync(traceFile) ? { ...end, traceFile } : end;
+    async run({ parameters, writesTrace, writesExample }: TraceCheck, modelFile: string): Promise<ProgramEnd> {
+        const traceFile = writesTrace ? await this.newTraceFile('counterexample') : undefined;
+        const exampleFile = writesExample ? await this.newTraceFile('example') : undefined;
+        const end = await this.start([...parameters, ...(traceFile ? ['--trace', traceFile] : []),
+            ...(exampleFile ? ['--example', exampleFile] : []), modelFile]);
+        return {
+            ...end, ...(traceFile && existsSync(traceFile) ? { traceFile } : {}),
+            ...(exampleFile && existsSync(exampleFile) ? { exampleFile } : {})
+        };
     }
 
     /** Removes the traces. */
@@ -39,9 +44,9 @@ export class TraceCheckProgram {
             await rm(this.traceFolder, { recursive: true, force: true });
     }
 
-    private async newTraceFile(): Promise<string> {
+    private async newTraceFile(name: 'counterexample' | 'example'): Promise<string> {
         this.traceFolder ??= await mkdtemp(path.join(tmpdir(), 'alloy-traces-'));
-        return path.join(this.traceFolder, `counterexample${++this.traceCount}.xml`);
+        return path.join(this.traceFolder, `${name}${++this.traceCount}.xml`);
     }
 
     /** Stops the program. */

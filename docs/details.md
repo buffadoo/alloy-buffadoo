@@ -132,6 +132,8 @@ Open the module and click *Check* above its first line. The window shows a card 
 
 Click the card of a counterexample to see its trace. Each step has a card with the name of the action and the variables that it changes. The graph shows the variables in one box with the name of the module. When a variable is a function from the elements of a constant, such as a set of processes, each element has its own box with its value. A set shows its elements without braces, so a set with one element looks the same as that element. The text of the states, on the card, has the braces.
 
+When there is no counterexample, the card *What the model can do* opens an example in the same way. *Check Model* shows a shortest path to a state that is farthest from the first states. *Simulate Model* shows one of its random traces.
+
 In the evaluator, you type a TLA+ expression and see its value in the shown state. The expression can use the names of the module and the model values of the configuration file. In the example, `IsOff` tells whether the lamp is off. `x'` is the value of the variable `x` in the next state. You cannot use temporal formulas, such as `<>IsOff`, in the evaluator.
 
 You cannot ask for another trace of a TLA+ model.

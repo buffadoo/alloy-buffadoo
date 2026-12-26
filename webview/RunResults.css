@@ -24,7 +24,7 @@ body { display: flex; }
     & header { display: grid; gap: 5px; justify-items: start; }
     & .badge { color: var(--outcome); border: 1px solid currentColor; border-radius: 9px; padding: 0 7px; font-size: .85em; line-height: 1.6; white-space: nowrap; }
     & .running { --outcome: var(--vscode-charts-blue); }
-    & :is(.instance, .noCounterexample) { --outcome: var(--vscode-charts-green); }
+    & :is(.instance, .noCounterexample, .example) { --outcome: var(--vscode-charts-green); }
     & .counterexample { --outcome: var(--vscode-charts-red); }
     & :is(.noInstance, .stopped, .noVerdict) { --outcome: var(--vscode-charts-orange); }
     & :is(.message, .hint) { color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }

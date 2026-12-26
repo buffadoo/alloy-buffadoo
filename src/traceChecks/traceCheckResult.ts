@@ -1,4 +1,4 @@
-export type TraceCheckOutcome = 'noCounterexample' | 'counterexample' | 'noVerdict' | 'stopped';
+export type TraceCheckOutcome = 'noCounterexample' | 'counterexample' | 'example' | 'noVerdict' | 'stopped';
 
 /** The step of a counterexample that the coarse model does not allow. */
 export interface ForbiddenStep {
@@ -13,7 +13,7 @@ export interface TraceCheckResult {
     formula?: string;
     outcome: TraceCheckOutcome;
     text: string;
-    /** The file with the counterexample as a trace for the visualizer. */
+    /** The file with the counterexample or the example as a trace for the visualizer. */
     traceFile?: string;
     forbiddenStep?: ForbiddenStep;
     /** The states of the counterexample, or an empty text. */
@@ -26,6 +26,8 @@ export interface ProgramEnd {
     output: string;
     errors: string;
     traceFile?: string;
+    /** The file with a behaviour of a model without a counterexample. */
+    exampleFile?: string;
 }
 
 /** The program ends with 0 when it finds no counterexample, with 2 when it finds one, and with 1 when it has no verdict. */

@@ -40,6 +40,12 @@ test("a run says first what is not checked, and last the warnings", () => {
     assert.deepStrictEqual(notes, ["Traces that were not made can have one.", "8 traces.", "Warning: SYMMETRY is not used."]);
 });
 
+test("a model without a counterexample has a card with an example", () => {
+    const { results } = resultsOf(0, { formulas: [["Small", "noCounterexample", "Small has no counterexample.\n"]] }, { exampleFile: "/tmp/example.xml" });
+    assert.deepStrictEqual(results.map(({ outcome, traceFile }) => [outcome, traceFile]), [["noCounterexample", undefined], ["example", "/tmp/example.xml"]]);
+    assert.deepStrictEqual([checkOfModel(lamp), checkOfRandomTraces(lamp), checkOfTlaClosure(lamp)].map(check => !!check.writesExample), [true, true, false]);
+});
+
 test("an error has its place", () => {
     assert.deepStrictEqual(tlaResultsOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: Lamp.tla:3:4: The name x is not known\n" }),
         { results: [{ outcome: "noVerdict", text: "Lamp.tla:3:4: The name x is not known", states: "" }], notes: [] });

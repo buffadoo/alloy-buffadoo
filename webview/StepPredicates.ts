@@ -47,7 +47,7 @@ function stillSpan(): HTMLElement {
 // The atoms of an ordered sig end with the last one.
 function endSpan(trace: Trace): HTMLElement {
     const span = textSpan(trace.order || trace.hasEnd ? endText(trace) : "Nothing changes after this", "unnamed");
-    span.title = trace.hasEnd ? "The counterexample needs no more steps" : trace.order ? "The order of the model ends here" : "The trace stays in the last state";
+    span.title = trace.hasEnd ? "The trace has no more steps" : trace.order ? "The order of the model ends here" : "The trace stays in the last state";
     return span;
 }
 

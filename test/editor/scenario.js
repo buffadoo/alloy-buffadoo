@@ -81,7 +81,7 @@ async function scenario() {
         await command("openLatestInstance");
         await until(() => visualizer.isShown, "visualizer");
         await until(() => vscode.window.tabGroups.all.some(group =>
-            group.tabs.some(tab => /^Alloy Visualizer: /.test(tab.label))), "title of the visualizer");
+            group.tabs.some(tab => /^Visualizer: /.test(tab.label))), "title of the visualizer");
     });
     await step("walk through the instances", async () => {
         const links = history.instanceLinks.slice(0, 2), { results, actionsOfPage } = visualizer;
@@ -374,8 +374,12 @@ async function scenario() {
         const all = await checked(before + 1, "OnAfterPress", "noCounterexample");
         assert.strictEqual(all.result[0].text, "OnAfterPress has no counterexample.");
         const [{ title, commands, notes }] = history.runs;
-        assert.deepStrictEqual([title, commands.map(card => card.title)], ["Check Lamp", ["OnAfterPress", "Deadlock"]]);
+        assert.deepStrictEqual([title, commands.map(card => card.title)], ["Check Lamp", ["OnAfterPress", "Deadlock", "What the model can do"]]);
         assert.match(notes[0], /^8 different states/);
+        await command("tla.openLatestInstance");
+        await until(() => /example\d+\.xml$/.test(visualizer.results.shownFile), "example of the TLA+ model");
+        const { variables: example } = await until(() => visualizer.viewMessages.find(({ method }) => method === "showViz")?.data, "steps of the example");
+        assert.deepStrictEqual(example.predicates.map(names => names[0]).slice(0, 4), ["Press", "Press", "Press", "Break"]);
         await command("tla.simulateModel");
         await checked(before + 2, "OnAfterPress", "noCounterexample");
         assert.strictEqual(history.runs[0].title, "Simulate Lamp");

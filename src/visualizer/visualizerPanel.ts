@@ -27,7 +27,7 @@ interface PageMessage {
 /** The window with the results of the runs at the left and the visualizer of the C++ language server at the right. */
 export class VisualizerPanel {
     private static readonly modeName = 'vet.vizMode';
-    private static readonly titleWithoutInstance = 'Alloy Visualizer';
+    private static readonly titleWithoutInstance = 'Visualizer';
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
@@ -163,7 +163,7 @@ export class VisualizerPanel {
             return;
         }
         if (view.file)
-            panel.title = `Alloy Visualizer: ${path.basename(view.file)}`;
+            panel.title = `Visualizer: ${path.basename(view.file)}`;
         this.restoreMode(view);
         if (this.takesFocus)
             panel.reveal(panel.viewColumn, false);
