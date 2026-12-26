@@ -38,7 +38,7 @@ export class AlloySession {
         this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context));
         this.tlaCommands = new TlaCommands(this.server, this.commands,
             (check, moduleFile) => this.checkTraces(check, moduleFile, tlaResultsOf));
-        this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, this.tlaCommands, context.workspaceState,
+        this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, context.workspaceState,
             modelFile => this.traceCheckProgram.listVariables(modelFile),
             (check, modelFile) => this.checkTraces(check, modelFile, end => ({ results: [resultOf(end)], notes: [] })));
         this.parseTree = new ParseTreeView(this.server.client);
@@ -59,13 +59,22 @@ export class AlloySession {
             ...this.traceCheckCommands.register(),
             ...this.tlaCommands.register(),
             ...this.parseTree.register(),
-            vscode.commands.registerCommand('vet.showResults', () => this.visualizer.showResults()),
-            vscode.commands.registerCommand('vet.moveResultsToNewWindow', () => this.visualizer.moveToNewWindow()),
-            vscode.commands.registerCommand('vet.openLatestInstance', () => this.openLatestInstance()),
+            ...this.registerResultCommands('vet'),
+            ...this.registerResultCommands('vet.tla'),
             vscode.commands.registerCommand('vet.showParseTree', () =>
                 this.commands.withModel(({ document }) => this.parseTree.show(document.uri.toString()))),
             vscode.commands.registerCommand('vet.openJavaAlloy', () => this.openJavaAlloy()));
         await client.start();
+    }
+
+    /** The commands for runs and results, which each language has under its own prefix. */
+    private registerResultCommands(prefix: string): vscode.Disposable[] {
+        return [
+            vscode.commands.registerCommand(`${prefix}.stopRun`, () => this.stopRun()),
+            vscode.commands.registerCommand(`${prefix}.showResults`, () => this.visualizer.showResults()),
+            vscode.commands.registerCommand(`${prefix}.moveResultsToNewWindow`, () => this.visualizer.moveToNewWindow()),
+            vscode.commands.registerCommand(`${prefix}.openLatestInstance`, () => this.openLatestInstance())
+        ];
     }
 
     async stop(): Promise<void> {

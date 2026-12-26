@@ -357,7 +357,7 @@ async function scenario() {
         await vscode.window.showTextDocument(vscode.Uri.file(pathOf("Books.tla")), vscode.ViewColumn.One);
         await until(() => vscode.window.activeTextEditor?.document.fileName.endsWith("Books.tla"), "editor of the module");
         const before = history.runs[0].number;
-        await command("checkTlaModel");
+        await command("tla.checkModel");
         await checked(before + 1, "Deadlock", "noCounterexample");
         assert.strictEqual(fs.readFileSync(pathOf("books.csv"), "utf8"), "3 0\n");
     });
@@ -376,12 +376,12 @@ async function scenario() {
         const [{ title, commands, notes }] = history.runs;
         assert.deepStrictEqual([title, commands.map(card => card.title)], ["Check Lamp", ["OnAfterPress", "Deadlock"]]);
         assert.match(notes[0], /^8 different states/);
-        await command("simulateTlaModel");
+        await command("tla.simulateModel");
         await checked(before + 2, "OnAfterPress", "noCounterexample");
         assert.strictEqual(history.runs[0].title, "Simulate Lamp");
         const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", lamp);
         const names = symbols.filter(({ kind }) => kind === vscode.SymbolKind.Function).map(({ name }) => name);
-        await choose("checkReachability", [names.indexOf("IsOff")]);
+        await choose("tla.checkReachability", [names.indexOf("IsOff")]);
         const off = await checked(before + 3, "IsOff stays reachable", "counterexample");
         assert.match(off.states, /status = "broken"/);
         const { link } = off.result[0], { results, actionsOfPage } = visualizer;
@@ -393,7 +393,7 @@ async function scenario() {
         const { document, selection } = vscode.window.activeTextEditor;
         assert.match(document.lineAt(selection.active.line).text, /^Break ==/);
         await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
-        await command("checkClosure");
+        await command("tla.checkClosure");
         await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
     });
     await step("errors and definitions in a TLA+ module", async () => {

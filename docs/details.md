@@ -138,7 +138,7 @@ You cannot ask for another trace of a TLA+ model.
 
 For *Check Reachability*, you choose a definition of the module. In the example, choose `IsOff`. You get a counterexample of two states: the lamp breaks, and then it cannot be off again.
 
-*Simulate TLA+ Model* makes 10000 random traces of at most 100 states. When it finds no counterexample, there can still be one in another trace.
+*Simulate Model* makes 10000 random traces of at most 100 states. When it finds no counterexample, there can still be one in another trace.
 
 The model can have infinitely many states, for example when it counts without an end. A search of such a model does not end by itself, but it stops when it finds a counterexample. The properties about behaviours, such as `<>IsOn`, are therefore also checked during the search, for all states that were examined up to then.
 

@@ -23,21 +23,23 @@ export class TlaCommands {
     register(): vscode.Disposable[] {
         return [
             vscode.languages.registerCodeLensProvider({ scheme: 'file', language: TlaCommands.languageId }, new TlaLinks()),
-            vscode.commands.registerCommand('vet.checkTlaModel', () => this.check(async model => checkOfModel(model))),
-            vscode.commands.registerCommand('vet.simulateTlaModel', () => this.check(async model => checkOfRandomTraces(model)))
+            vscode.commands.registerCommand('vet.tla.checkModel', () => this.check(async model => checkOfModel(model))),
+            vscode.commands.registerCommand('vet.tla.simulateModel', () => this.check(async model => checkOfRandomTraces(model))),
+            vscode.commands.registerCommand('vet.tla.checkReachability', () => this.checkReachability()),
+            vscode.commands.registerCommand('vet.tla.checkClosure', () => this.checkClosure())
         ];
     }
 
     /** Whether the editor shows a TLA+ module. */
-    get isShown(): boolean {
+    private get isShown(): boolean {
         return vscode.window.activeTextEditor?.document.languageId === TlaCommands.languageId;
     }
 
-    checkClosure(): Promise<void> {
+    private checkClosure(): Promise<void> {
         return this.check(async model => checkOfTlaClosure(model));
     }
 
-    checkReachability(): Promise<void> {
+    private checkReachability(): Promise<void> {
         return this.check(async (model, document) => {
             const predicate = await this.askPredicate(document);
             return predicate ? checkOfTlaReachability(model, predicate) : undefined;

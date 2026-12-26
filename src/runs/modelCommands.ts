@@ -27,8 +27,7 @@ export class ModelCommands {
             'vet.runLatestCommandAgain': () => this.withModel(({ document }) =>
                 this.runCommands(document.uri, () => this.server.runLatest(document.uri))),
             'vet.showMetamodel': () => this.withModel(({ document }) =>
-                this.run(() => this.server.showMetamodel(document.uri))),
-            'vet.stopRun': () => this.stop()
+                this.run(() => this.server.showMetamodel(document.uri)))
         };
         return Object.entries(actions).map(([name, action]) => vscode.commands.registerCommand(name, action, this));
     }

@@ -12,8 +12,8 @@ export class TlaLinks implements vscode.CodeLensProvider {
             return [];
         const range = document.lineAt(document.positionAt(header.index)).range;
         return [
-            new vscode.CodeLens(range, { title: '$(play) Check', command: 'vet.checkTlaModel' }),
-            new vscode.CodeLens(range, { title: '$(play) Simulate', command: 'vet.simulateTlaModel' })
+            new vscode.CodeLens(range, { title: '$(play) Check', command: 'vet.tla.checkModel' }),
+            new vscode.CodeLens(range, { title: '$(play) Simulate', command: 'vet.tla.simulateModel' })
         ];
     }
 }

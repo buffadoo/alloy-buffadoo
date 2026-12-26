@@ -107,12 +107,12 @@ A line above the graph names the filters. Click one to remove it, or choose *Sho
 
 ## Check TLA+ models
 
-Is something true in every state that a design can reach? [TLA+](https://lamport.azurewebsites.net/tla/tla.html) is another language for such questions, and this extension also checks its models, without Java. For example, [Lamp.tla](https://github.com/buffadoo/alloy-buffadoo/blob/main/examples/Lamp.tla) describes a lamp with a button. *Check TLA+ Model* finds no state in which the lamp is on before somebody pressed the button.
+Is something true in every state that a design can reach? [TLA+](https://lamport.azurewebsites.net/tla/tla.html) is another language for such questions, and this extension also checks its models, without Java. For example, [Lamp.tla](https://github.com/buffadoo/alloy-buffadoo/blob/main/examples/Lamp.tla) describes a lamp with a button. *Check Model* finds no state in which the lamp is on before somebody pressed the button.
 
 | Command | What it checks |
 |---|---|
-| *Check TLA+ Model* | The formulas in the configuration file, in all states of the model. |
-| *Simulate TLA+ Model* | The same formulas, in random traces. Use it when the model has too many states. |
+| *Check Model* | The formulas in the configuration file, in all states of the model. |
+| *Simulate Model* | The same formulas, in random traces. Use it when the model has too many states. |
 | *Check Reachability* | Something can always happen again. In the example, the lamp can break, and then it is never off again. |
 | *Check Machine Closure* | The fairness in the specification does not leave out more traces than you want. |
 
@@ -120,26 +120,28 @@ You get errors while you type, colours, definitions, references and an outline. 
 
 ## Commands and keys
 
-Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
+To find the commands, open a model and type `Alloy` or `TLA+` in the Command Palette. It shows the commands for the language of the open file, such as *Alloy: Run All Commands* and *TLA+: Check Model*.
 
-| Command | Second key |
-|---|---|
-| Run Command at Cursor | <kbd>R</kbd> |
-| Run All Commands | <kbd>A</kbd> |
-| Choose a Command to Run | <kbd>C</kbd> |
-| Run Latest Command Again | <kbd>L</kbd> |
-| Stop the Run | <kbd>S</kbd> |
-| Check Refinement | <kbd>F</kbd> |
-| Check Reachability | <kbd>H</kbd> |
-| Check Machine Closure | <kbd>O</kbd> |
-| Check TLA+ Model | <kbd>K</kbd> |
-| Simulate TLA+ Model | <kbd>U</kbd> |
-| Open Latest Instance | <kbd>I</kbd> |
-| Show Results | <kbd>W</kbd> |
-| Move Results to a New Window | |
-| Show Metamodel | <kbd>M</kbd> |
-| Show Parse Tree | <kbd>T</kbd> |
-| Open Java Alloy | |
+For the keys, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the second key.
+
+| Command | Language | Second key |
+|---|---|---|
+| Run Command at Cursor | Alloy | <kbd>R</kbd> |
+| Run All Commands | Alloy | <kbd>A</kbd> |
+| Choose a Command to Run | Alloy | <kbd>C</kbd> |
+| Run Latest Command Again | Alloy | <kbd>L</kbd> |
+| Check Refinement | Alloy | <kbd>F</kbd> |
+| Show Metamodel | Alloy | <kbd>M</kbd> |
+| Show Parse Tree | Alloy | <kbd>T</kbd> |
+| Open Java Alloy | Alloy | |
+| Check Model | TLA+ | <kbd>K</kbd> |
+| Simulate Model | TLA+ | <kbd>U</kbd> |
+| Check Reachability | Alloy, TLA+ | <kbd>H</kbd> |
+| Check Machine Closure | Alloy, TLA+ | <kbd>O</kbd> |
+| Stop the Run | Alloy, TLA+ | <kbd>S</kbd> |
+| Open Latest Instance | Alloy, TLA+ | <kbd>I</kbd> |
+| Show Results | Alloy, TLA+ | <kbd>W</kbd> |
+| Move Results to a New Window | Alloy, TLA+ | |
 
 The extension saves changed models before it runs a command.
 

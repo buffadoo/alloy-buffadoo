@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
 import { ModelCommands } from '../runs/modelCommands';
 import { LanguageServer } from '../server/languageServer';
-import { TlaCommands } from '../tla/tlaCommands';
 import { ModelNames } from './modelNames';
 import { TraceCheck, checkOfClosure, checkOfReachability, checkOfRefinement } from './traceCheck';
 import { TraceCheckQuestions } from './traceCheckQuestions';
@@ -14,7 +13,6 @@ export class TraceCheckCommands {
     constructor(
         private readonly server: LanguageServer,
         private readonly models: ModelCommands,
-        private readonly tla: TlaCommands,
         private readonly choices: vscode.Memento,
         private readonly listVariables: (modelFile: string) => Promise<string[]>,
         private readonly runCheck: (check: TraceCheck, modelFile: string) => Promise<void>
@@ -24,9 +22,9 @@ export class TraceCheckCommands {
         return [
             vscode.commands.registerCommand('vet.checkRefinement', () => this.check('refinement',
                 (questions, previous) => questions.askRefinement(previous), checkOfRefinement)),
-            vscode.commands.registerCommand('vet.checkReachability', () => this.tla.isShown ? this.tla.checkReachability() : this.check('reachability',
+            vscode.commands.registerCommand('vet.checkReachability', () => this.check('reachability',
                 (questions, previous) => questions.askReachability(previous), checkOfReachability)),
-            vscode.commands.registerCommand('vet.checkClosure', () => this.tla.isShown ? this.tla.checkClosure() : this.check('closure',
+            vscode.commands.registerCommand('vet.checkClosure', () => this.check('closure',
                 (questions, previous) => questions.askClosure(previous), checkOfClosure))
         ];
     }
