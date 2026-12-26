@@ -7,7 +7,7 @@ cmake -S <alloy-cpp> -B <build folder> -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMA
 ```
 
 ```bash
-cmake --build <build folder> --target alloy
+cmake --build <build folder> --target vet
 ```
 
 Make the package for the platform of this machine:
@@ -37,5 +37,5 @@ npm run test:editor
 Compare the colours with the tokens of the C++ Alloy lexer:
 
 ```bash
-ELECTRON_RUN_AS_NODE=1 "/Applications/Visual Studio Code.app/Contents/MacOS/Code" test/colouring.js <alloy program> <models>
+ELECTRON_RUN_AS_NODE=1 "/Applications/Visual Studio Code.app/Contents/MacOS/Code" test/colouring.js <vet program> <models>
 ```

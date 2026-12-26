@@ -4,6 +4,7 @@
 
 - In a TLA+ property, `\EE` and `\AA` can be inside each other at any place, also with `~`, `[]`, `<>` and `~>` between them. For example, `\EE h : F /\ [] \EE k : G` is possible, where `G` uses both `h` and `k`.
 - `\EE` can be used inside `F -+-> G`.
+- The extension is now called Vet: Alloy and TLA+, and its program is called `vet`. The settings and commands keep their names.
 
 ## 0.3.34
 

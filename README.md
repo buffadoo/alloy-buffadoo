@@ -1,4 +1,6 @@
-# Alloy (Buffadoo)
+# Vet: Alloy and TLA+
+
+Vet is this extension and the program in it, which checks models in the languages Alloy and TLA+.
 
 Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. The extension includes the analyzer, a C++ version of Alloy, so you do not need Java. It is **much** faster than the Java version. In addition to the standard Alloy 6 language, this plugin adds refinement, machine closure and value signatures.
 
@@ -48,7 +50,7 @@ check oneRoomPerGuest {
 You ask Alloy two kinds of questions:
 
 - With `run`, you ask for an example. Here, Alloy shows a guest who checks in and checks out.
-- With `check`, you ask whether something is always true. Here, Alloy finds a counterexample: a guest checks in to two rooms. You then decide whether that is a mistake in the design, or whether guests can have two rooms.
+- With `check`, you ask whether something is always true. Here, Vet finds a counterexample: a guest checks in to two rooms. You then decide whether that is a mistake in the design, or whether guests can have two rooms.
 
 Alloy tries all possibilities with a small number of guests and rooms, by default at most three of each, and at most ten steps. Most mistakes already show up in such a small example.
 
@@ -150,7 +152,7 @@ The extension saves changed models before it runs a command.
 | `alloy.solver` | The solver for `run` and `check`: MiniSat, MiniSat with unsat cores, Glucose or CaDiCaL. |
 | `alloy.preventOverflow` | Leave out instances with a calculation whose result is not one of the numbers in the scope. |
 | `alloy.recursionDepth` | How many times a predicate or function can call itself. With -1, it cannot call itself. |
-| `alloy.languageServerPath` | Use another `alloy` program than the one in the extension. |
+| `alloy.languageServerPath` | Use another `vet` program than the one in the extension. |
 | `alloy.javaAlloyJar` | The jar of Java Alloy, for *Open Java Alloy* and for comparing the two versions. |
 | `alloy.useJavaLanguageServer` | Run the language server of that jar. |
 

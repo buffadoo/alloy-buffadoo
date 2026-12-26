@@ -1,7 +1,7 @@
 // Compares the colouring of Alloy models with the tokens of the C++ Alloy
 // lexer: each token must have the scope of its kind, and a name must not have
 // the scope of a keyword. It runs with the TextMate library of VS Code:
-//   ELECTRON_RUN_AS_NODE=1 <VS Code program> test/colouring.js <alloy program> <file or folder> ...
+//   ELECTRON_RUN_AS_NODE=1 <VS Code program> test/colouring.js <vet program> <file or folder> ...
 // Leave out models with syntax errors, which have keywords in place of names.
 const fs = require('fs'), path = require('path');
 const { execFile } = require('child_process');

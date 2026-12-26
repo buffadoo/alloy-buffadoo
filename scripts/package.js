@@ -1,6 +1,6 @@
-// Builds the package of the extension for one platform, with the alloy program
+// Builds the package of the extension for one platform, with the program vet
 // of a build of alloy-cpp and the licenses of its solvers:
-//   node scripts/package.js <build folder of alloy-cpp> [<platform> <alloy program>]
+//   node scripts/package.js <build folder of alloy-cpp> [<platform> <vet program>]
 // Without a platform, it takes the platform of this machine and the program in
 // the build folder.
 const fs = require('fs'), path = require('path');
@@ -8,7 +8,7 @@ const { execFileSync } = require('child_process');
 
 const buildFolder = path.resolve(process.argv[2] || '');
 const platform = process.argv[3] || `${process.platform}-${process.arch}`;
-const programName = platform.startsWith('win32') ? 'alloy.exe' : 'alloy';
+const programName = platform.startsWith('win32') ? 'vet.exe' : 'vet';
 const program = path.resolve(process.argv[4] || path.join(buildFolder, programName));
 const extensionFolder = path.join(__dirname, '..');
 const programFolder = path.join(extensionFolder, 'bin');
