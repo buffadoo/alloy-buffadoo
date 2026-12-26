@@ -160,6 +160,28 @@ These parts of TLA+ are not supported:
 
 When you also use the TLA+ extension of the TLA+ Foundation, both extensions show the outline and the definitions of a module.
 
+### Examples of hidden variables
+
+The module [Light.tla](../examples/Light.tla) describes a light that is on or off. `Changes(n)` says that the hidden variable `n` starts at 0 and counts the changes of the light. After three changes, `n` stays 3. The module has two specifications:
+
+- `KeepsChanging`: the light changes again and again.
+- `MayStop`: the light can also stop changing, and the lamp can break.
+
+To check one of the formulas below, write its name after `PROPERTY` in [Light.cfg](../examples/Light.cfg), and the name of the specification after `SPECIFICATION`.
+
+`\EE` and `\AA` can be inside each other:
+
+- `CatchesUp` is `\EE n : Changes(n) /\ [] \EE m : Changes(m) /\ <>(m = n)`. The variable `n` counts from the start. At every moment, a new count `m` starts at 0, and it becomes equal to `n` at some later moment. The check finds no counterexample for `KeepsChanging`, because both counts reach three. For `MayStop`, the check finds a counterexample: the light changes once and then stops. Then `n` stays 1, and a count that starts after the change stays 0.
+- `StopsLater` is `\AA n : Changes(n) => <> \EE m : Changes(m) /\ [](m < 3)`. At some moment, at most two changes are still to come, so the light stops changing at some time. The check finds a counterexample for both specifications: the light keeps changing.
+- `NoThreeChanges` is `\EE n : Changes(n) /\ ~\EE m : Changes(m) /\ <>(m = 3)`. The light never reaches three changes. The check finds a counterexample for both specifications: the light changes three times.
+
+In the last two formulas, `n` adds nothing to the meaning. It only shows that one hidden variable can be inside another.
+
+`F -+-> G` says that `G` stays true for at least one state longer than `F`, and that `G` always stays true when `F` does. Both can have hidden variables:
+
+- `OneChangeMore` is `AtMostOne -+-> AtMostTwo`. As long as there was at most one change, there are at most two changes one state later. The check finds no counterexample, because a step changes the light at most once.
+- `NoChangeMore` is `AtMostOne -+-> AtMostOne`. As long as there was at most one change, there is still at most one change one state later. The check finds a counterexample for both specifications: the light goes on and then off. After the first step there was one change, and one state later there are two.
+
 ## When there is no answer
 
 | Message | What to do |
