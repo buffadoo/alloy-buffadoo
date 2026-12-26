@@ -1,4 +1,3 @@
-import { existsSync } from 'fs';
 import { readdir } from 'fs/promises';
 import * as path from 'path';
 import * as vscode from 'vscode';
@@ -9,6 +8,7 @@ import {
     TlaModel, checkOfModel, checkOfRandomTraces, checkOfTlaClosure, checkOfTlaReachability, definitionsWithoutParameters
 } from './tlaChecks';
 import { TlaLinks } from './tlaLinks';
+import { TlaModelFiles, modelFilesOf } from './tlaModelFiles';
 
 /** The commands of the command palette that check the TLA+ module in the editor. */
 export class TlaCommands {
@@ -52,26 +52,26 @@ export class TlaCommands {
             void vscode.window.showInformationMessage('Open a saved TLA+ module first.');
             return;
         }
-        const configurationFile = await this.configurationOf(document.fileName);
-        const model = configurationFile && { module: path.basename(document.fileName, '.tla'), configurationFile };
-        const check = model && await checkOf(model, document);
+        const files = modelFilesOf(document.fileName) ?? await this.askConfiguration(document.fileName);
+        if (!files)
+            return;
+        const { moduleFile, configurationFile } = files;
+        const check = await checkOf({ module: path.basename(document.fileName, '.tla'), configurationFile }, document);
         if (check)
-            await this.models.run(() => this.runCheck(check, document.fileName));
+            await this.models.run(() => this.runCheck(check, moduleFile));
     }
 
-    /** The file with the name of the module, or else the one that the user chooses. */
-    private async configurationOf(moduleFile: string): Promise<string | undefined> {
-        const sameName = moduleFile.replace(/\.tla$/, '.cfg'), folder = path.dirname(moduleFile);
-        if (existsSync(sameName))
-            return sameName;
+    /** The module with the configuration file that the user chooses. */
+    private async askConfiguration(moduleFile: string): Promise<TlaModelFiles | undefined> {
+        const folder = path.dirname(moduleFile);
         const files = (await readdir(folder)).filter(name => name.endsWith('.cfg'));
         if (files.length === 0) {
             void vscode.window.showInformationMessage(
-                `There is no configuration file ${path.basename(sameName)}. It names the behaviour of the model and the formulas to check.`);
+                `There is no configuration file ${path.basename(moduleFile, '.tla')}.cfg. It names the behaviour of the model and the formulas to check.`);
             return undefined;
         }
         const chosen = await vscode.window.showQuickPick(files, { title: 'The configuration file', placeHolder: 'Which file says what to check?' });
-        return chosen && path.join(folder, chosen);
+        return chosen ? { moduleFile, configurationFile: path.join(folder, chosen) } : undefined;
     }
 
     private async askPredicate(document: vscode.TextDocument): Promise<string | undefined> {

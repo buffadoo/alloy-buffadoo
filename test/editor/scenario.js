@@ -400,6 +400,19 @@ async function scenario() {
         await command("tla.checkClosure");
         await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
     });
+    await step("check a module with the files of the TLA+ Toolbox", async () => {
+        const folder = path.join(process.env.ALLOY_TEST_MODELS, "toolbox"), module = path.join(folder, "Lamp.tla");
+        fs.mkdirSync(folder);
+        fs.copyFileSync(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"), module);
+        fs.writeFileSync(path.join(folder, "MC.tla"), "---- MODULE MC ----\nEXTENDS Lamp, TLC\nconst_1 == 3\n====\n");
+        fs.writeFileSync(path.join(folder, "MC.cfg"), "CONSTANT MaxPresses <- const_1\nSPECIFICATION Spec\nINVARIANT OnAfterPress\n");
+        await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
+        const before = history.runs[0].number;
+        await command("tla.checkModel");
+        const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result with the Toolbox files");
+        assert.strictEqual(run.title, "Check Lamp");
+        assert.deepStrictEqual(run.commands.map(({ outcome }) => outcome), ["noCounterexample", "noCounterexample", "example"]);
+    });
     await step("errors and definitions in a TLA+ module", async () => {
         const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
         const lampEditor = await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);

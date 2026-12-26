@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.37
+
+- *Check* works in a module of the TLA+ Toolbox. When the module has no configuration file with its name, and `MC.tla` in the same folder extends the module, the extension checks the module with `MC.tla` and `MC.cfg`.
+
 ## 0.3.36
 
 - When a TLA+ model has no counterexample, *Check Model* and *Simulate Model* also show an example of what the model can do. Click its card to walk through the steps in the visualizer.

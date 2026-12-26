@@ -1,11 +1,11 @@
-import { existsSync } from 'fs';
 import * as vscode from 'vscode';
 import { Settings } from '../settings';
+import { modelFilesOf } from './tlaModelFiles';
 
-/** The links above a TLA+ module that has a configuration file with the same name. */
+/** The links above a TLA+ module for which the configuration file is known. */
 export class TlaLinks implements vscode.CodeLensProvider {
     provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
-        if (Settings.runLinkPlace !== 'aboveCommand' || !existsSync(document.fileName.replace(/\.tla$/, '.cfg')))
+        if (Settings.runLinkPlace !== 'aboveCommand' || !modelFilesOf(document.fileName))
             return [];
         const header = /-{4,}\s*MODULE\b/.exec(document.getText());
         if (!header)

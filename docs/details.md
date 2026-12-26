@@ -126,7 +126,7 @@ Alloy then says: *This answer can depend on a calculation whose result is not on
 
 ## TLA+ models
 
-A TLA+ model has two files with the same name. The module, such as [Lamp.tla](../examples/Lamp.tla), describes the design. The configuration file, such as [Lamp.cfg](../examples/Lamp.cfg), names the specification, the values of the constants and the formulas to check. It is the file that the TLC model checker also uses. When there is no configuration file with the name of the module, you choose one in the same folder.
+A TLA+ model has two files with the same name. The module, such as [Lamp.tla](../examples/Lamp.tla), describes the design. The configuration file, such as [Lamp.cfg](../examples/Lamp.cfg), names the specification, the values of the constants and the formulas to check. It is the file that the TLC model checker also uses. When there is no configuration file with the name of the module, you choose one in the same folder. In a folder of the TLA+ Toolbox, the extension uses `MC.tla` and `MC.cfg` when `MC.tla` extends the module.
 
 Open the module and click *Check* above its first line. The window shows a card for each formula in the configuration file, and one for a state without a next state (`Deadlock`). The check stops at the first counterexample, so the cards of the other formulas can then say *Not finished*.
 
