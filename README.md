@@ -133,7 +133,7 @@ For the keys, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the se
 | Check Refinement | Alloy | <kbd>F</kbd> |
 | Show Metamodel | Alloy | <kbd>M</kbd> |
 | Show Parse Tree | Alloy | <kbd>T</kbd> |
-| Open Java Alloy | Alloy | |
+| Open Model in Java Alloy | Alloy | |
 | Check Model | TLA+ | <kbd>K</kbd> |
 | Simulate Model | TLA+ | <kbd>U</kbd> |
 | Check Reachability | Alloy, TLA+ | <kbd>H</kbd> |
@@ -143,7 +143,7 @@ For the keys, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the se
 | Show Results | Alloy, TLA+ | <kbd>W</kbd> |
 | Move Results to a New Window | Alloy, TLA+ | |
 
-*Open Java Alloy* is only there when the setting `vet.javaAlloyJar` names a jar.
+*Open Model in Java Alloy* is for comparing the results of the two versions. It is only there when the setting `vet.javaAlloyJar` names a jar.
 
 The extension saves changed models before it runs a command.
 
@@ -157,7 +157,7 @@ The extension saves changed models before it runs a command.
 | `vet.preventOverflow` | Leave out instances with a calculation whose result is not one of the numbers in the scope. |
 | `vet.recursionDepth` | How many times a predicate or function can call itself. With -1, it cannot call itself. |
 | `vet.languageServerPath` | Use another `vet` program than the one in the extension. |
-| `vet.javaAlloyJar` | The jar of Java Alloy, for *Open Java Alloy* and for comparing the two versions. |
+| `vet.javaAlloyJar` | The jar of Java Alloy, for *Open Model in Java Alloy* and for comparing the two versions. |
 | `vet.useJavaLanguageServer` | Run the language server of that jar. |
 
 ## Requirements

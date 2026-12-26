@@ -63,7 +63,7 @@ export class AlloySession {
             ...this.registerResultCommands('vet.tla'),
             vscode.commands.registerCommand('vet.showParseTree', () =>
                 this.commands.withModel(({ document }) => this.parseTree.show(document.uri.toString()))),
-            vscode.commands.registerCommand('vet.openJavaAlloy', () => this.openJavaAlloy()));
+            vscode.commands.registerCommand('vet.openModelInJavaAlloy', () => this.openModelInJavaAlloy()));
         await client.start();
     }
 
@@ -131,7 +131,7 @@ export class AlloySession {
             void vscode.window.showInformationMessage('No run in this session has found an instance yet.');
     }
 
-    private openJavaAlloy(): void {
+    private openModelInJavaAlloy(): void {
         const jar = Settings.javaAlloyJar;
         const document = vscode.window.activeTextEditor?.document;
         if (this.java)

@@ -150,8 +150,8 @@
         "category": "Alloy"
       },
       {
-        "command": "vet.openJavaAlloy",
-        "title": "Open Java Alloy",
+        "command": "vet.openModelInJavaAlloy",
+        "title": "Open Model in Java Alloy",
         "category": "Alloy"
       },
       {
@@ -347,7 +347,7 @@
           "when": "editorLangId =~ /^(alloy|markdown)$/"
         },
         {
-          "command": "vet.openJavaAlloy",
+          "command": "vet.openModelInJavaAlloy",
           "when": "editorLangId =~ /^(alloy|markdown)$/ && config.vet.javaAlloyJar"
         },
         {
@@ -531,7 +531,7 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Path of a Java Alloy jar with a language server, for the command Open Java Alloy and the setting vet.useJavaLanguageServer. Needs Java. Reload the window after a change."
+          "description": "Path of a Java Alloy jar with a language server, for the command Open Model in Java Alloy and the setting vet.useJavaLanguageServer. Needs Java. Reload the window after a change."
         },
         "vet.useJavaLanguageServer": {
           "type": "boolean",
