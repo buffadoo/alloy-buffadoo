@@ -10,7 +10,7 @@ test("each command has its language as prefix", () => {
 });
 
 test("the Command Palette shows a command only for its own language", () => {
-    for (const { command, category } of commands.filter(({ command }) => command !== "vet.openJavaAlloy"))
+    for (const { command, category } of commands)
         for (const [language, pattern] of Object.entries(languageOf))
             assert.strictEqual(pattern.test(conditions.get(command)), language === category, command);
 });

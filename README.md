@@ -143,6 +143,8 @@ For the keys, press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd>, and then the se
 | Show Results | Alloy, TLA+ | <kbd>W</kbd> |
 | Move Results to a New Window | Alloy, TLA+ | |
 
+*Open Java Alloy* is only there when the setting `vet.javaAlloyJar` names a jar.
+
 The extension saves changed models before it runs a command.
 
 ## Settings
