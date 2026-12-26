@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.38
+
+- The TLA+ commands, their keys and the links *Check* and *Simulate* also work in the configuration file of a module. They are shown only for a `.cfg` file with a TLA+ module in the same folder.
+
 ## 0.3.37
 
 - *Check* works in a module of the TLA+ Toolbox. When the module has no configuration file with its name, and `MC.tla` in the same folder extends the module, the extension checks the module with `MC.tla` and `MC.cfg`.

@@ -1,4 +1,3 @@
-import { readdir } from 'fs/promises';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { ModelCommands } from '../runs/modelCommands';
@@ -8,9 +7,12 @@ import {
     TlaModel, checkOfModel, checkOfRandomTraces, checkOfTlaClosure, checkOfTlaReachability, definitionsWithoutParameters
 } from './tlaChecks';
 import { TlaLinks } from './tlaLinks';
-import { TlaModelFiles, modelFilesOf } from './tlaModelFiles';
+import { TlaModelFiles, filesWith, isTlaConfiguration, modelFilesOf, modelFilesOfConfiguration } from './tlaModelFiles';
 
-/** The commands of the command palette that check the TLA+ module in the editor. */
+/** The condition in package.json that shows the commands for a configuration file. */
+const configurationCondition = 'vet.tla.isConfigurationFile';
+
+/** The commands of the command palette that check the TLA+ module, or the module of the configuration file, in the editor. */
 export class TlaCommands {
     static readonly languageId = 'tlaplus';
 
@@ -21,8 +23,11 @@ export class TlaCommands {
     ) { }
 
     register(): vscode.Disposable[] {
+        this.showCommands();
         return [
-            vscode.languages.registerCodeLensProvider({ scheme: 'file', language: TlaCommands.languageId }, new TlaLinks()),
+            vscode.window.onDidChangeActiveTextEditor(() => this.showCommands()),
+            vscode.languages.registerCodeLensProvider(
+                [{ scheme: 'file', language: TlaCommands.languageId }, { scheme: 'file', pattern: '**/*.cfg' }], new TlaLinks()),
             vscode.commands.registerCommand('vet.tla.checkModel', () => this.check(async model => checkOfModel(model))),
             vscode.commands.registerCommand('vet.tla.simulateModel', () => this.check(async model => checkOfRandomTraces(model))),
             vscode.commands.registerCommand('vet.tla.checkReachability', () => this.checkReachability()),
@@ -30,9 +35,9 @@ export class TlaCommands {
         ];
     }
 
-    /** Whether the editor shows a TLA+ module. */
-    private get isShown(): boolean {
-        return vscode.window.activeTextEditor?.document.languageId === TlaCommands.languageId;
+    private showCommands(): void {
+        const document = vscode.window.activeTextEditor?.document;
+        void vscode.commands.executeCommand('setContext', configurationCondition, !!document && isTlaConfiguration(document.fileName));
     }
 
     private checkClosure(): Promise<void> {
@@ -40,23 +45,25 @@ export class TlaCommands {
     }
 
     private checkReachability(): Promise<void> {
-        return this.check(async (model, document) => {
-            const predicate = await this.askPredicate(document);
+        return this.check(async (model, moduleFile) => {
+            const predicate = await this.askPredicate(await vscode.workspace.openTextDocument(moduleFile));
             return predicate ? checkOfTlaReachability(model, predicate) : undefined;
         });
     }
 
-    private async check(checkOf: (model: TlaModel, document: vscode.TextDocument) => Promise<TraceCheck | undefined>): Promise<void> {
+    private async check(checkOf: (model: TlaModel, moduleFile: string) => Promise<TraceCheck | undefined>): Promise<void> {
         const document = vscode.window.activeTextEditor?.document;
-        if (!document || !this.isShown || document.isUntitled) {
-            void vscode.window.showInformationMessage('Open a saved TLA+ module first.');
+        const isConfiguration = !!document && isTlaConfiguration(document.fileName);
+        if (!document || document.isUntitled || !(isConfiguration || document.languageId === TlaCommands.languageId)) {
+            void vscode.window.showInformationMessage('Open a saved TLA+ module or its configuration file first.');
             return;
         }
-        const files = modelFilesOf(document.fileName) ?? await this.askConfiguration(document.fileName);
+        const files = isConfiguration ? modelFilesOfConfiguration(document.fileName) ?? await this.askModule(document.fileName)
+            : modelFilesOf(document.fileName) ?? await this.askConfiguration(document.fileName);
         if (!files)
             return;
-        const { moduleFile, configurationFile } = files;
-        const check = await checkOf({ module: path.basename(document.fileName, '.tla'), configurationFile }, document);
+        const { moduleFile, configurationFile } = files, openModule = isConfiguration ? moduleFile : document.fileName;
+        const check = await checkOf({ module: path.basename(openModule, '.tla'), configurationFile }, openModule);
         if (check)
             await this.models.run(() => this.runCheck(check, moduleFile));
     }
@@ -64,7 +71,7 @@ export class TlaCommands {
     /** The module with the configuration file that the user chooses. */
     private async askConfiguration(moduleFile: string): Promise<TlaModelFiles | undefined> {
         const folder = path.dirname(moduleFile);
-        const files = (await readdir(folder)).filter(name => name.endsWith('.cfg'));
+        const files = filesWith('.cfg', folder);
         if (files.length === 0) {
             void vscode.window.showInformationMessage(
                 `There is no configuration file ${path.basename(moduleFile, '.tla')}.cfg. It names the behaviour of the model and the formulas to check.`);
@@ -72,6 +79,13 @@ export class TlaCommands {
         }
         const chosen = await vscode.window.showQuickPick(files, { title: 'The configuration file', placeHolder: 'Which file says what to check?' });
         return chosen ? { moduleFile, configurationFile: path.join(folder, chosen) } : undefined;
+    }
+
+    /** The module that the user chooses for the configuration file. */
+    private async askModule(configurationFile: string): Promise<TlaModelFiles | undefined> {
+        const folder = path.dirname(configurationFile);
+        const chosen = await vscode.window.showQuickPick(filesWith('.tla', folder), { title: 'The module', placeHolder: 'Which module does this file configure?' });
+        return chosen ? { moduleFile: path.join(folder, chosen), configurationFile } : undefined;
     }
 
     private async askPredicate(document: vscode.TextDocument): Promise<string | undefined> {

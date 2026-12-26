@@ -2,7 +2,7 @@
   "name": "vet",
   "displayName": "Vet: Alloy and TLA+",
   "description": "Write, run and visualize Alloy 6 models. Browse instances with the arrow keys and filter their graphs. Includes the analyzer.",
-  "version": "0.3.37",
+  "version": "0.3.38",
   "publisher": "Buffadoo",
   "license": "SEE LICENSE IN LICENCE",
   "icon": "images/icon.png",
@@ -31,7 +31,9 @@
   ],
   "main": "./out/extension.js",
   "activationEvents": [
-    "onLanguage:markdown"
+    "onLanguage:markdown",
+    "onLanguage:properties",
+    "onLanguage:tlaplus_cfg"
   ],
   "contributes": {
     "languages": [
@@ -225,7 +227,7 @@
       {
         "command": "vet.tla.stopRun",
         "key": "ctrl+alt+a s",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.checkRefinement",
@@ -240,7 +242,7 @@
       {
         "command": "vet.tla.checkReachability",
         "key": "ctrl+alt+a h",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.checkClosure",
@@ -250,17 +252,17 @@
       {
         "command": "vet.tla.checkClosure",
         "key": "ctrl+alt+a o",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.tla.checkModel",
         "key": "ctrl+alt+a k",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.tla.simulateModel",
         "key": "ctrl+alt+a u",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.openLatestInstance",
@@ -270,7 +272,7 @@
       {
         "command": "vet.tla.openLatestInstance",
         "key": "ctrl+alt+a i",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.showResults",
@@ -279,7 +281,7 @@
       {
         "command": "vet.tla.showResults",
         "key": "ctrl+alt+a w",
-        "when": "editorTextFocus && editorLangId == tlaplus"
+        "when": "editorTextFocus && (editorLangId == tlaplus || vet.tla.isConfigurationFile)"
       },
       {
         "command": "vet.showMetamodel",
@@ -352,35 +354,35 @@
         },
         {
           "command": "vet.tla.checkModel",
-          "when": "editorLangId == tlaplus"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile"
         },
         {
           "command": "vet.tla.simulateModel",
-          "when": "editorLangId == tlaplus"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile"
         },
         {
           "command": "vet.tla.checkReachability",
-          "when": "editorLangId == tlaplus"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile"
         },
         {
           "command": "vet.tla.checkClosure",
-          "when": "editorLangId == tlaplus"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile"
         },
         {
           "command": "vet.tla.stopRun",
-          "when": "editorLangId == tlaplus || activeWebviewPanelId == vetVisualizer"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile || activeWebviewPanelId == vetVisualizer"
         },
         {
           "command": "vet.tla.openLatestInstance",
-          "when": "editorLangId == tlaplus || activeWebviewPanelId == vetVisualizer"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile || activeWebviewPanelId == vetVisualizer"
         },
         {
           "command": "vet.tla.showResults",
-          "when": "editorLangId == tlaplus || activeWebviewPanelId == vetVisualizer"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile || activeWebviewPanelId == vetVisualizer"
         },
         {
           "command": "vet.tla.moveResultsToNewWindow",
-          "when": "editorLangId == tlaplus || activeWebviewPanelId == vetVisualizer"
+          "when": "editorLangId == tlaplus || vet.tla.isConfigurationFile || activeWebviewPanelId == vetVisualizer"
         }
       ],
       "editor/title/run": [
@@ -396,7 +398,7 @@
         },
         {
           "command": "vet.tla.checkModel",
-          "when": "resourceLangId == tlaplus",
+          "when": "resourceLangId == tlaplus || vet.tla.isConfigurationFile",
           "group": "navigation@1"
         }
       ],
@@ -423,22 +425,22 @@
         },
         {
           "command": "vet.tla.checkModel",
-          "when": "resourceLangId == tlaplus",
+          "when": "resourceLangId == tlaplus || vet.tla.isConfigurationFile",
           "group": "1_run@1"
         },
         {
           "command": "vet.tla.simulateModel",
-          "when": "resourceLangId == tlaplus",
+          "when": "resourceLangId == tlaplus || vet.tla.isConfigurationFile",
           "group": "1_run@2"
         },
         {
           "command": "vet.tla.checkReachability",
-          "when": "resourceLangId == tlaplus",
+          "when": "resourceLangId == tlaplus || vet.tla.isConfigurationFile",
           "group": "1_run@3"
         },
         {
           "command": "vet.tla.checkClosure",
-          "when": "resourceLangId == tlaplus",
+          "when": "resourceLangId == tlaplus || vet.tla.isConfigurationFile",
           "group": "1_run@4"
         }
       ],

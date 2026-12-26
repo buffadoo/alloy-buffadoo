@@ -413,6 +413,19 @@ async function scenario() {
         assert.strictEqual(run.title, "Check Lamp");
         assert.deepStrictEqual(run.commands.map(({ outcome }) => outcome), ["noCounterexample", "noCounterexample", "example"]);
     });
+    await step("check a TLA+ module from its configuration file", async () => {
+        const file = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.cfg"));
+        await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
+        const lenses = await until(async () => {
+            const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", file);
+            return found?.length === 2 && found;
+        }, "links above the configuration file");
+        assert.deepStrictEqual(lenses.map(({ command }) => command.command), ["vet.tla.checkModel", "vet.tla.simulateModel"]);
+        const before = history.runs[0].number;
+        await command("tla.checkModel");
+        const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result for the configuration file");
+        assert.strictEqual(run.title, "Check Lamp");
+    });
     await step("errors and definitions in a TLA+ module", async () => {
         const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
         const lampEditor = await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);

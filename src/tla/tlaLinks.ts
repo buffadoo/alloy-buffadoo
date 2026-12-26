@@ -1,13 +1,15 @@
 import * as vscode from 'vscode';
 import { Settings } from '../settings';
-import { modelFilesOf } from './tlaModelFiles';
+import { modelFilesOf, modelFilesOfConfiguration } from './tlaModelFiles';
 
-/** The links above a TLA+ module for which the configuration file is known. */
+/** The links above a TLA+ module for which the configuration file is known, and above that file. */
 export class TlaLinks implements vscode.CodeLensProvider {
     provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
-        if (Settings.runLinkPlace !== 'aboveCommand' || !modelFilesOf(document.fileName))
+        const isConfiguration = document.fileName.endsWith('.cfg');
+        const files = isConfiguration ? modelFilesOfConfiguration(document.fileName) : modelFilesOf(document.fileName);
+        if (Settings.runLinkPlace !== 'aboveCommand' || !files)
             return [];
-        const header = /-{4,}\s*MODULE\b/.exec(document.getText());
+        const header = (isConfiguration ? /^/ : /-{4,}\s*MODULE\b/).exec(document.getText());
         if (!header)
             return [];
         const range = document.lineAt(document.positionAt(header.index)).range;
