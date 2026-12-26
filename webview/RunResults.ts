@@ -56,7 +56,7 @@ export class RunResults {
         this.nodes = new Map();
         const sections: HTMLElement[] = runs.map(run => this.section(run, previousNodes));
         if (runs.length === 0)
-            sections.push(element("p", "hint", "Run a command of an Alloy model to see its result here."));
+            sections.push(element("p", "hint", "Run a command of an Alloy model, or check a TLA+ model, to see its result here."));
         else if (runs.some(run => !run.running))
             sections.push(this.button("Clear results", "clear", "clearResults"));
         setChildren(this.column, sections);
@@ -135,9 +135,9 @@ export class RunResults {
         return node;
     }
 
-    private head({ number, commands: { length: count }, running }: Run): HTMLElement {
-        const title = element("h1", "", "Run " + number + (count > 1 ? ": " + count + " commands" : ""));
-        return element("div", "head", title, 
+    private head({ number, title, commands: { length: count }, running }: Run): HTMLElement {
+        const about = title ?? (count > 1 ? count + " commands" : "");
+        return element("div", "head", element("h1", "", "Run " + number + (about ? ": " + about : "")), 
             running ? this.button("Stop", "stop", "stopRun") : this.copyButton(number));
     }
 

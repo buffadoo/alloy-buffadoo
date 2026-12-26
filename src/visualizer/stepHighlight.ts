@@ -47,12 +47,12 @@ export class StepHighlight {
     async openSource(id: number): Promise<void> {
         const answer = await this.requests.export({ id, export: 'stepSources' }), source = answer?.sources?.[0];
         if (!source || !existsSync(source.file)) {
-            vscode.window.setStatusBarMessage('This step has no predicate in the model.', 5000);
+            vscode.window.setStatusBarMessage('This step has no predicate or action in the model.', 5000);
             return;
         }
         const editor = await this.place.open(source.file);
         if (!isUnchanged(source, editor.document.getText())) {
-            vscode.window.setStatusBarMessage('The predicate has changed after the command was run.', 5000);
+            vscode.window.setStatusBarMessage('The model has changed after the command was run.', 5000);
             return;
         }
         const { start } = this.rangeOf(source);

@@ -77,6 +77,10 @@ export interface Trace {
     order?: string | null;
     /** The state to which the trace goes back after the last one. */
     loop: number;
+    /** Whether the trace ends after the last state, as a counterexample of a TLA+ model can. */
+    hasEnd?: boolean;
+    /** Whether the trace is of a TLA+ model. The predicates are the actions of its steps then. */
+    isTla?: boolean;
     /** The states before and after the shown step. */
     before: number;
     after: number;

@@ -8,12 +8,12 @@ import { JavaAlloy } from './server/javaAlloy';
 import { LanguageServer } from './server/languageServer';
 import { RunLinks } from './server/runLinks';
 import { Settings } from './settings';
-import { tlaResultOf } from './tla/tlaChecks';
+import { tlaResultsOf } from './tla/tlaChecks';
 import { TlaCommands } from './tla/tlaCommands';
 import { TraceCheck } from './traceChecks/traceCheck';
 import { TraceCheckCommands } from './traceChecks/traceCheckCommands';
 import { TraceCheckProgram } from './traceChecks/traceCheckProgram';
-import { ProgramEnd, TraceCheckResult, resultOf } from './traceChecks/traceCheckResult';
+import { ProgramEnd, TraceCheckResults, resultOf } from './traceChecks/traceCheckResult';
 import { VisualizerPage } from './visualizer/visualizerPage';
 import { VisualizerPanel } from './visualizer/visualizerPanel';
 
@@ -37,10 +37,10 @@ export class AlloySession {
         this.commands = new ModelCommands(this.server, this.history, () => this.stopRun());
         this.traceCheckProgram = new TraceCheckProgram(alloyProgram(context));
         this.tlaCommands = new TlaCommands(this.server, this.commands,
-            (check, moduleFile) => this.checkTraces(check, moduleFile, tlaResultOf));
+            (check, moduleFile) => this.checkTraces(check, moduleFile, tlaResultsOf));
         this.traceCheckCommands = new TraceCheckCommands(this.server, this.commands, this.tlaCommands, context.workspaceState,
             modelFile => this.traceCheckProgram.listVariables(modelFile),
-            (check, modelFile) => this.checkTraces(check, modelFile, resultOf));
+            (check, modelFile) => this.checkTraces(check, modelFile, end => ({ results: [resultOf(end)], notes: [] })));
         this.parseTree = new ParseTreeView(this.server.client);
         this.visualizer = new VisualizerPanel(this.server,
             new VisualizerPage(context.extensionPath), context.globalState, this.history,
@@ -81,10 +81,10 @@ export class AlloySession {
         this.visualizer.results.update();
     }
 
-    private async checkTraces(check: TraceCheck, modelFile: string, resultOfEnd: (end: ProgramEnd) => TraceCheckResult): Promise<void> {
+    private async checkTraces(check: TraceCheck, modelFile: string, resultsOfEnd: (end: ProgramEnd) => TraceCheckResults): Promise<void> {
         this.history.startTraceCheck(check.title, check.activity);
         this.visualizer.showResults();
-        this.history.completeTraceCheck(resultOfEnd(await this.traceCheckProgram.run(check, modelFile)));
+        this.history.completeTraceCheck(resultsOfEnd(await this.traceCheckProgram.run(check, modelFile)), check.hasCardPerFormula);
         this.visualizer.results.update();
     }
 

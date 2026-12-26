@@ -24,7 +24,7 @@ export function instanceLinkOf(command: CommandResult): string | undefined {
 export class RunCard {
     readonly node: HTMLElement;
 
-    /** The opened cards are the ones of which the user opened the details, by their keys. */
+    /** The opened cards are the ones of which the user opened the details, by their keys and titles. */
     constructor(private readonly command: CommandResult, private readonly key: string, private readonly opened: Set<string>,
                 private readonly actions: CardActions) {
         this.node = element("article", "result " + command.outcome, this.header(), ...this.texts(), ...this.modelButtons(), ...this.details());
@@ -45,8 +45,14 @@ export class RunCard {
         return [
             ...(unexpected ? [element("p", "unexpected", "This is not what the command expects.")] : []),
             ...(message ? [element("p", "message", message)] : []),
-            ...(states ? [element("pre", "trace", states)] : [])
+            ...(states ? [this.statesText(states)] : [])
         ];
+    }
+
+    // The states are folded when a click on the card shows them in the visualizer.
+    private statesText(states: string): HTMLElement {
+        const text = element("pre", "trace", states);
+        return instanceLinkOf(this.command) ? this.foldedPart("States as text", text) : text;
     }
 
     // The buttons for the links that are not to an instance.
@@ -61,13 +67,16 @@ export class RunCard {
     }
 
     private details(): HTMLElement[] {
-        const { opened, key, command: { details } } = this;
-        if (details.length === 0)
-            return [];
-        const node = element("details", "", element("summary", "", "Solver details"), element("pre", "", details.join("\n")));
+        const { command: { details } } = this;
+        return details.length === 0 ? [] : [this.foldedPart("Solver details", element("pre", "", details.join("\n")))];
+    }
+
+    // A part that the user can open, and that stays open when the card is made again.
+    private foldedPart(title: string, content: HTMLElement): HTMLElement {
+        const { opened } = this, key = this.key + " " + title, node = element("details", "", element("summary", "", title), content);
         node.open = opened.has(key);
         node.addEventListener("toggle", () => node.open ? opened.add(key) : opened.delete(key));
-        return [node];
+        return node;
     }
 
     private makeClickable(link: string): void {

@@ -1,14 +1,15 @@
 const test = require("node:test"), assert = require("node:assert");
-const { checkOfModel, checkOfRandomTraces, checkOfTlaReachability, checkOfTlaClosure, definitionsWithoutParameters, tlaResultOf } =
+const { checkOfModel, checkOfRandomTraces, checkOfTlaReachability, checkOfTlaClosure, definitionsWithoutParameters, tlaResultsOf } =
     require("../out/test/tla/tlaChecks.js");
+const { RunHistory } = require("../out/test/runs/runHistory.js");
 
 const lamp = { module: "Lamp", configurationFile: "/models/Lamp.cfg" };
 
 test("the checks of a TLA+ model are commands of the program", () => {
     const parameters = [checkOfModel(lamp), checkOfRandomTraces(lamp), checkOfTlaReachability(lamp, "IsOff"), checkOfTlaClosure(lamp)]
         .map(check => check.parameters.join(" "));
-    assert.deepStrictEqual(parameters, ["exec -c /models/Lamp.cfg", "simulate -c /models/Lamp.cfg",
-        "reach -p IsOff -c /models/Lamp.cfg", "closure -c /models/Lamp.cfg"]);
+    assert.deepStrictEqual(parameters, ["exec --json -c /models/Lamp.cfg", "simulate --json -c /models/Lamp.cfg",
+        "reach -p IsOff --json -c /models/Lamp.cfg", "closure --json -c /models/Lamp.cfg"]);
 });
 
 test("the predicates to reach are the definitions without parameters", () => {
@@ -18,22 +19,44 @@ test("the predicates to reach are the definitions without parameters", () => {
     assert.deepStrictEqual(definitionsWithoutParameters(text, names), ["IsOff", "IsOn"]);
 });
 
-test("the number of states is part of the text, not of the states", () => {
-    const states = "State 0\n  status = \"off\"\nState 1\n  status = \"on\"";
-    const verdict = "NeverOn is false in the last of these states:";
-    assert.deepStrictEqual(tlaResultOf({ exitCode: 2, output: `${verdict}\n${states}\nThe search stopped here, after 2 different states.\n`, errors: "" }),
-        { outcome: "counterexample", text: `${verdict}\nThe search stopped here, after 2 different states.`, states });
+const states = "State 0\n  status = \"off\"\nState 1\n  status = \"on\"";
+const verdict = more => ({ introduction: "", states: "", summary: "", ...more, formulas: more.formulas.map(([name, outcome, text]) => ({ name, outcome, text })) });
+const resultsOf = (exitCode, more, end) => tlaResultsOf({ exitCode, output: JSON.stringify(verdict(more)), errors: "", ...end });
+
+test("the counterexample is with the formula that it makes false", () => {
+    const { results, notes } = resultsOf(2, {
+        formulas: [["NeverOn", "counterexample", "NeverOn is false in the last of these states:\n"], ["Deadlock", "notFinished", "The search stopped before the end.\n"]],
+        states: states + "\n", summary: "The search stopped here, after 2 different states.\n"
+    }, { traceFile: "/tmp/trace.xml" });
+    assert.deepStrictEqual(results, [
+        { formula: "NeverOn", outcome: "counterexample", text: "NeverOn is false in the last of these states:", states, traceFile: "/tmp/trace.xml" },
+        { formula: "Deadlock", outcome: "stopped", text: "The search stopped before the end.", states: "" }]);
+    assert.deepStrictEqual(notes, ["The search stopped here, after 2 different states."]);
 });
 
-test("a result without a counterexample says so once", () => {
-    const text = output => tlaResultOf({ exitCode: 0, output, errors: "" }).text;
-    assert.strictEqual(text("8 different states, at most 5 on a shortest path from a first state.\n"),
-        "Alloy finds no counterexample.\n8 different states, at most 5 on a shortest path from a first state.");
-    assert.strictEqual(text("No counterexample was found. Traces that were not made can have one.\n"),
-        "No counterexample was found. Traces that were not made can have one.");
+test("a run says first what is not checked, and last the warnings", () => {
+    const { notes } = resultsOf(0, { formulas: [["Small", "noCounterexample", ""]], introduction: "Traces that were not made can have one.\n", summary: "8 traces.\n" },
+        { errors: "Warning\n  0. SYMMETRY is not used.\n" });
+    assert.deepStrictEqual(notes, ["Traces that were not made can have one.", "8 traces.", "Warning: SYMMETRY is not used."]);
 });
 
 test("an error has its place", () => {
-    assert.deepStrictEqual(tlaResultOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: Lamp.tla:3:4: The name x is not known\n" }),
-        { outcome: "noVerdict", text: "Lamp.tla:3:4: The name x is not known", states: "" });
+    assert.deepStrictEqual(tlaResultsOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: Lamp.tla:3:4: The name x is not known\n" }),
+        { results: [{ outcome: "noVerdict", text: "Lamp.tla:3:4: The name x is not known", states: "" }], notes: [] });
+});
+
+test("a stopped check has one card", () => {
+    assert.deepStrictEqual(tlaResultsOf({ exitCode: null, output: "", errors: "" }), { results: [{ outcome: "stopped", text: "", states: "" }], notes: [] });
+});
+
+test("a run has a card for each formula, and the title of the check", () => {
+    const history = new RunHistory();
+    history.startTraceCheck("Check Lamp", "Exploring all states...");
+    history.completeTraceCheck(resultsOf(2, { formulas: [["NeverOn", "counterexample", "No."], ["Deadlock", "notFinished", ""]], states },
+        { traceFile: "/tmp/trace.xml" }), true);
+    const [run] = history.runs;
+    assert.strictEqual(run.title, "Check Lamp");
+    assert.deepStrictEqual(run.commands.map(({ title, outcome }) => [title, outcome]), [["NeverOn", "counterexample"], ["Deadlock", "stopped"]]);
+    assert.strictEqual(history.latestInstance, "XML: /tmp/trace.xml");
+    assert.strictEqual(history.isRunning, false);
 });

@@ -1,4 +1,4 @@
-import { ForbiddenStep, TraceCheckOutcome, TraceCheckResult } from '../traceChecks/traceCheckResult';
+import { ForbiddenStep, TraceCheckOutcome, TraceCheckResults } from '../traceChecks/traceCheckResult';
 import { CommandTitle, CommandTitles } from './commandTitles';
 import { OutputKind, OutputMessage } from './outputMessage';
 
@@ -24,6 +24,8 @@ export interface CommandResult extends CommandTitle {
 
 export interface Run {
     number: number;
+    /** What the run does, when its cards do not say it. */
+    title?: string;
     running: boolean;
     commands: CommandResult[];
     notes: string[];
@@ -89,10 +91,17 @@ export class RunHistory {
         this.startCommand(this.startRun(), { title }).activity = activity;
     }
 
-    completeTraceCheck({ outcome, text, states, traceFile, forbiddenStep }: TraceCheckResult): void {
-        const [run] = this.runs, link = traceFile && RunHistory.instanceLinkStart + traceFile;
-        this.latestInstance = link || this.latestInstance;
-        Object.assign(run.commands[0], { outcome, states, forbiddenStep, result: [{ text, link }] });
+    /** Ends the check. With a card for each formula, its title becomes the title of the run. */
+    completeTraceCheck({ results, notes }: TraceCheckResults, hasCardPerFormula = false): void {
+        const [run] = this.runs, [check] = run.commands;
+        if (hasCardPerFormula)
+            run.title = check.title;
+        run.commands = results.map(({ formula, outcome, text, states, traceFile, forbiddenStep }) => {
+            const link = traceFile && RunHistory.instanceLinkStart + traceFile;
+            this.latestInstance = link || this.latestInstance;
+            return { ...check, title: (hasCardPerFormula && formula) || check.title, outcome, states, forbiddenStep, result: [{ text, link }] };
+        });
+        run.notes.push(...notes);
         this.complete(run, '');
     }
 

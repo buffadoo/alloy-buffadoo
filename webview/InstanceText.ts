@@ -20,20 +20,41 @@ function changeLines(before: Relation[], after: Relation[]): string[] {
 
 function stepText(trace: Trace, before: number): string {
     const { names } = namedPredicates(trace, before);
-    return [...stepTexts(trace, before, names), ...names].join(", ") || "no predicate describes this step";
+    return [...stepTexts(trace, before, names), ...names].join(", ") || (trace.isTla ? "no action describes this step" : "no predicate describes this step");
+}
+
+/** The variables of a TLA+ model in each state. The file of its instance also has a sig for each value. */
+function variablesOf(trace: Trace): Relation[][] {
+    return trace.states.map(state => state.map(({ name, values }) => ({ name, tuples: values })));
+}
+
+/** A variable of a TLA+ model has one value, which is a set only when it has more tuples or is written as {}. */
+function valueText(tuples: string[], trace: Trace | null): string {
+    return trace?.isTla && tuples.length === 1 ? tuples[0] : setText(tuples);
+}
+
+function textAfter(trace: Trace, last: number): string {
+    if (trace.hasEnd)
+        return "The trace ends after state " + last + ".";
+    return isStill(trace, last) ? "Nothing changes after state " + last + "." :
+        "After state " + last + " the trace goes back to state " + trace.loop + ": " + stepText(trace, last);
+}
+
+function firstStateText(state: Relation[], trace: Trace | null): string {
+    return (trace ? "State 0\n" : "") + state.map(({ name, tuples }) => name + " = " + valueText(tuples, trace)).join("\n");
 }
 
 /** The first state in full, and of each later state what its step changes. */
-export function statesText(states: Relation[][], trace: Trace | null): string {
-    const last = states.length - 1, parts = [(trace ? "State 0\n" : "") + states[0].map(({ name, tuples }) => name + " = " + setText(tuples)).join("\n")];
+export function statesText(relations: Relation[][], trace: Trace | null): string {
+    const states = trace?.isTla ? variablesOf(trace) : relations;
+    const last = states.length - 1, parts = [firstStateText(states[0], trace)];
     for (let state = 1; state <= last; state++) {
         const step = trace && trace.states.length > state ? "Step " + state + " to state " + state + ": " + stepText(trace, state - 1) :
             "State " + state, changes = changeLines(states[state - 1], states[state]);
         parts.push([step, ...(changes.length > 0 ? changes : ["Nothing changes."])].join("\n"));
     }
     if (trace)
-        parts.push(isStill(trace, last) ? "Nothing changes after state " + last + "." :
-            "After state " + last + " the trace goes back to state " + trace.loop + ": " + stepText(trace, last));
+        parts.push(textAfter(trace, last));
     return parts.join("\n\n");
 }
 

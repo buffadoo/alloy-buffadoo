@@ -9,6 +9,8 @@ export interface ForbiddenStep {
 }
 
 export interface TraceCheckResult {
+    /** The formula that the result is about, when the check has a card for each formula. */
+    formula?: string;
     outcome: TraceCheckOutcome;
     text: string;
     /** The file with the counterexample as a trace for the visualizer. */
@@ -37,6 +39,12 @@ export function resultOf({ exitCode, output, errors, traceFile }: ProgramEnd): T
     return traceFile ? { ...result, traceFile, forbiddenStep: forbiddenStepIn(verdict) } : result;
 }
 
+/** The results of a check, each for one card, and what the run says about all of them. */
+export interface TraceCheckResults {
+    results: TraceCheckResult[];
+    notes: string[];
+}
+
 /** The step that a verdict such as "Coarse does not allow step 3 of this trace of Detailed." names. */
 function forbiddenStepIn(verdict: string): ForbiddenStep | undefined {
     const found = /^(\S+) does not allow step (\d+) of/.exec(verdict);
@@ -45,8 +53,13 @@ function forbiddenStepIn(verdict: string): ForbiddenStep | undefined {
 
 /** The warnings about the scope, which the program writes after the verdict. */
 function warningText(errors: string): string {
-    const warnings = errors.replace(/^Warnings?\n/, '').replace(/^\s*\d+\. /gm, '').trim();
+    const warnings = warningsIn(errors);
     return warnings && `\nWarning: ${warnings}`;
+}
+
+/** The warnings without the heading and the number that the program puts before them. */
+export function warningsIn(errors: string): string {
+    return errors.replace(/^Warnings?\n/, '').replace(/^\s*\d+\. /gm, '').trim();
 }
 
 /** The errors without the heading and the number that the program puts before them. */

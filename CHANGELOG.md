@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.28
+
+- The window shows the results for a TLA+ model as it does for Alloy. There is a card for each formula, and a click on a counterexample shows its trace, with a card for each step and the graph before and after it.
+
 ## 0.3.27
 
 - The extension also checks TLA+ models. *Check TLA+ Model* examines all states of the module in the editor with its configuration file, and *Simulate TLA+ Model* examines random traces. *Check Reachability* and *Check Machine Closure* also work for a TLA+ module. The editor shows errors while you type, colours, definitions, references and an outline. Proofs are not checked, and PlusCal is not translated.

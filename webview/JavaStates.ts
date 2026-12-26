@@ -2,7 +2,7 @@ import { textSpan } from "./Elements";
 import type { ShownInstance } from "./ShownInstance";
 import { type StepChanges, smallTrace } from "./StepChanges";
 import type { StepPredicates } from "./StepPredicates";
-import { isChanged, isStepWithoutChange, lastStateOf, valuesOf } from "./TraceSteps";
+import { endText, isChanged, isStepWithoutChange, lastStateOf, valuesOf } from "./TraceSteps";
 import { type VariableTree, treeRow, variableRow } from "./VariableTree";
 import type { StateVariable, Trace } from "./View";
 
@@ -38,7 +38,7 @@ export class JavaStates {
         div.className = "state";
         div.classList.toggle("shown", trace.before === last);
         div.append(...this.predicateRow(trace, last),
-            textSpan("\u21ba " + (last === 0 ? "Nothing changes in this trace" : "Back to state " + trace.loop), "title"));
+            textSpan("\u21ba " + (trace.hasEnd ? endText(trace) : last === 0 ? "Nothing changes in this trace" : "Back to state " + trace.loop), "title"));
         div.addEventListener("click", () => this.instance.showStep(last));
         return div;
     }

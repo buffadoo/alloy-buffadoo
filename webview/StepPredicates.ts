@@ -15,14 +15,16 @@ function callOf(text: string): PredicateCall {
     return at < 0 ? { text, name: text, atoms: "" } : { text, name: text.slice(0, at), atoms: text.slice(at + 1, -1) };
 }
 
-function predicateTooltip({ text, atoms }: PredicateCall): string {
+function predicateTooltip({ text, atoms }: PredicateCall, isTla?: boolean): string {
+    if (isTla)
+        return text + "\nThis action of the model makes the step." + (atoms ? " The values are its arguments." : "");
     return text + "\nThis predicate of the model is true for this step." +
         (atoms ? " The atoms are its arguments." : "");
 }
 
-function predicateSpan(call: PredicateCall): HTMLElement {
+function predicateSpan(call: PredicateCall, isTla?: boolean): HTMLElement {
     const { text, name, atoms } = call, predicate = textSpan(isModern() ? "" : text, "predicate");
-    predicate.title = predicateTooltip(call);
+    predicate.title = predicateTooltip(call, isTla);
     if (isModern())
         predicate.append(textSpan(name, "action"), atoms ? "[" + atoms + "]" : "");
     return predicate;
@@ -31,7 +33,7 @@ function predicateSpan(call: PredicateCall): HTMLElement {
 function noteOfStep(trace: Trace, before: number, names: string[]): HTMLElement[] {
     if (isStill(trace, before))
         return [before === lastStateOf(trace) ? endSpan(trace) : stillSpan()];
-    return names.length === 0 ? [textSpan("No predicate describes this step", "unnamed")] : [];
+    return names.length === 0 ? [textSpan(trace.isTla ? "No action describes this step" : "No predicate describes this step", "unnamed")] : [];
 }
 
 // An Alloy trace never ends, so nothing changes after the last state. A
@@ -44,8 +46,8 @@ function stillSpan(): HTMLElement {
 
 // The atoms of an ordered sig end with the last one.
 function endSpan(trace: Trace): HTMLElement {
-    const span = textSpan(trace.order ? endText(trace) : "Nothing changes after this", "unnamed");
-    span.title = trace.order ? "The order of the model ends here" : "The trace stays in the last state";
+    const span = textSpan(trace.order || trace.hasEnd ? endText(trace) : "Nothing changes after this", "unnamed");
+    span.title = trace.hasEnd ? "The counterexample needs no more steps" : trace.order ? "The order of the model ends here" : "The trace stays in the last state";
     return span;
 }
 
@@ -56,14 +58,14 @@ export function stepNames(trace: Trace, before: number): HTMLElement[] {
     return [...names.flatMap(predicate => {
         const texts = stepTexts(trace, before, [predicate]).filter(text => !shownTexts.has(text));
         texts.forEach(text => shownTexts.add(text));
-        return [stepName(callOf(predicate)), ...textRows(texts)];
+        return [stepName(callOf(predicate), trace.isTla), ...textRows(texts)];
     }), ...noteOfStep(trace, before, names)];
 }
 
-function stepName(call: PredicateCall): HTMLElement {
+function stepName(call: PredicateCall, isTla?: boolean): HTMLElement {
     const { name, atoms } = call, div = document.createElement("div");
     div.className = "stepName";
-    div.title = predicateTooltip(call) + "\nDouble-click to go to it in the model.";
+    div.title = predicateTooltip(call, isTla) + "\nDouble-click to go to it in the model.";
     div.append(textSpan(name, "action"), ...(atoms ? [textSpan(atoms, "atoms")] : []));
     return div;
 }
@@ -86,9 +88,9 @@ export class StepPredicates {
         if (before < 0)
             return [];
         if (!isModern())
-            return trace.predicates[before].map(callOf).map(predicateSpan);
+            return trace.predicates[before].map(callOf).map(call => predicateSpan(call, trace.isTla));
         const { names, folded } = namedPredicates(trace, before);
-        return [...(this.showsUsual ? [...names, ...folded] : names).map(callOf).map(predicateSpan), ...textRows(stepTexts(trace, before, names)),
+        return [...(this.showsUsual ? [...names, ...folded] : names).map(callOf).map(call => predicateSpan(call, trace.isTla)), ...textRows(stepTexts(trace, before, names)),
             ...noteOfStep(trace, before, names), ...(folded.length > 0 ? [this.foldButton(folded.length)] : [])];
     }
 

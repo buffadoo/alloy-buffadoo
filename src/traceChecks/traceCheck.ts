@@ -6,6 +6,8 @@ export interface TraceCheck {
     activity?: string;
     /** Whether the program can write a counterexample as a trace for the visualizer. */
     writesTrace?: boolean;
+    /** Whether each formula gets a card of its own, instead of one card with the title. */
+    hasCardPerFormula?: boolean;
 }
 
 export interface Refinement {

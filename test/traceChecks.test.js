@@ -64,7 +64,7 @@ test("a counterexample with a trace has the step that is not allowed", () => {
         { predicate: "Coarse", before: 2 });
     const history = new RunHistory();
     history.startTraceCheck("Detailed refines Coarse");
-    history.completeTraceCheck(resultOf({ ...end, output: "Coarse does not allow the state in which this trace of Detailed starts.\n" }));
+    history.completeTraceCheck({ results: [resultOf({ ...end, output: "Coarse does not allow the state in which this trace of Detailed starts.\n" })], notes: [] });
     const [card] = history.runs[0].commands;
     assert.strictEqual(card.forbiddenStep, undefined);
     assert.deepStrictEqual(history.instanceLinks, ["XML: /traces/1.xml"]);
@@ -87,7 +87,7 @@ test("a trace check is a run of one card", () => {
     const history = new RunHistory();
     history.startTraceCheck("a refines b");
     assert.strictEqual(history.isRunning, true);
-    history.completeTraceCheck({ outcome: "counterexample", text: "Alloy finds a counterexample:", states: "State 0" });
+    history.completeTraceCheck({ results: [{ outcome: "counterexample", text: "Alloy finds a counterexample:", states: "State 0" }], notes: [] });
     const [{ running, commands: [card] }] = history.runs;
     assert.strictEqual(running, false);
     assert.deepStrictEqual([card.title, card.outcome, card.states, card.activity], ["a refines b", "counterexample", "State 0", ""]);

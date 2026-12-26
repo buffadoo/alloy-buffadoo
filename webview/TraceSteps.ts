@@ -49,6 +49,8 @@ export function stepTitle(trace: Trace): string {
 }
 
 export function endText(trace: Trace): string {
+    if (trace.hasEnd)
+        return "The trace ends here";
     const last = lastStateOf(trace);
     if (!isEndOfTrace(trace, last))
         return "The trace repeats from step " + (trace.loop + 1);

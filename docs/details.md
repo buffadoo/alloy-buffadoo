@@ -128,7 +128,11 @@ Alloy then says: *This answer can depend on a calculation whose result is not on
 
 A TLA+ model has two files with the same name. The module, such as [Lamp.tla](../examples/Lamp.tla), describes the design. The configuration file, such as [Lamp.cfg](../examples/Lamp.cfg), names the specification, the values of the constants and the formulas to check. It is the file that the TLC model checker also uses. When there is no configuration file with the name of the module, you choose one in the same folder.
 
-Open the module and click *Check* above its first line. The card shows whether there is a counterexample, and the states of the counterexample as text. The visualizer does not show these states.
+Open the module and click *Check* above its first line. The window shows a card for each formula in the configuration file, and one for a state without a next state (`Deadlock`). The check stops at the first counterexample, so the cards of the other formulas can then say *Not finished*.
+
+Click the card of a counterexample to see its trace. Each step has a card with the name of the action and the variables that it changes. The graph shows the variables in one box with the name of the module. When a variable is a function from the elements of a constant, such as a set of processes, each element has its own box with its value. A set shows its elements without braces, so a set with one element looks the same as that element. The text of the states, on the card, has the braces.
+
+You cannot ask for another trace of a TLA+ model, and the evaluator does not work for it.
 
 For *Check Reachability*, you choose a definition of the module. In the example, choose `IsOff`. You get a counterexample of two states: the lamp breaks, and then it cannot be off again.
 
