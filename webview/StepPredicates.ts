@@ -1,6 +1,6 @@
 import { element, textButton, textSpan } from "./Elements";
+import { FoldedParts } from "./FoldedParts";
 import { isModern } from "./Look";
-import type { FoldedParts } from "./FoldedParts";
 import { TlaValue, shortTextOf, splitOutsideBrackets } from "./TlaValue";
 import { TlaValueTree } from "./TlaValueTree";
 import { endText, isStill, lastStateOf, namedPredicates, stepTexts } from "./TraceSteps";
@@ -25,11 +25,19 @@ function predicateTooltip({ text, atoms }: PredicateCall, isTla?: boolean): stri
         (atoms ? " The atoms are its arguments." : "");
 }
 
-function predicateSpan(call: PredicateCall, isTla?: boolean): HTMLElement {
+// The arguments of a TLA+ action with their nested parts, when one of them has parts.
+function nestedArguments({ name, atoms }: PredicateCall, folded: FoldedParts): HTMLElement[] {
+    const values = splitOutsideBrackets(atoms, ", ");
+    return values.every(value => new TlaValue(value).isSimple) ? [] : [element("div", "atoms", ...new TlaValueTree(name, folded).ofValues(values))];
+}
+
+function predicateSpan(call: PredicateCall, isTla: boolean, folded: FoldedParts): HTMLElement {
     const { text, name, atoms } = call, predicate = textSpan(isModern() ? "" : text, "predicate");
     predicate.title = predicateTooltip(call, isTla);
-    if (isModern())
-        predicate.append(textSpan(name, "action"), atoms ? (isTla ? "(" + shortTextOf(atoms) + ")" : "[" + atoms + "]") : "");
+    if (!isModern())
+        return predicate;
+    const nested = isTla ? nestedArguments(call, folded) : [], short = isTla ? "(" + atoms + ")" : "[" + atoms + "]";
+    predicate.append(textSpan(name, "action"), ...(nested.length > 0 || !atoms ? nested : [short]));
     return predicate;
 }
 
@@ -54,14 +62,6 @@ function endSpan(trace: Trace): HTMLElement {
     return span;
 }
 
-// The arguments of an action. Those of the shown step have their nested parts.
-function argumentElement({ name, atoms }: PredicateCall, isTla: boolean, folded: FoldedParts | undefined): HTMLElement {
-    const values = isTla ? splitOutsideBrackets(atoms, ", ") : [];
-    if (!folded || values.every(value => new TlaValue(value).isSimple))
-        return textSpan(isTla ? shortTextOf(atoms) : atoms, "atoms");
-    return element("div", "atoms", ...new TlaValueTree(name, folded).ofValues(values));
-}
-
 // The names of a step, each with its arguments and the text of the model below it.
 export function stepNames(trace: Trace, before: number, folded: FoldedParts | undefined): HTMLElement[] {
     const { names } = namedPredicates(trace, before);
@@ -74,10 +74,10 @@ export function stepNames(trace: Trace, before: number, folded: FoldedParts | un
 }
 
 function stepName(call: PredicateCall, isTla: boolean, folded: FoldedParts | undefined): HTMLElement {
-    const { name, atoms } = call, div = document.createElement("div");
+    const { name, atoms } = call, div = document.createElement("div"), nested = isTla && folded ? nestedArguments(call, folded) : [];
     div.className = "stepName";
     div.title = predicateTooltip(call, isTla) + "\nDouble-click to go to it in the model.";
-    div.append(textSpan(name, "action"), ...(atoms ? [argumentElement(call, isTla, folded)] : []));
+    div.append(textSpan(name, "action"), ...(nested.length > 0 || !atoms ? nested : [textSpan(isTla ? shortTextOf(atoms) : atoms, "atoms")]));
     return div;
 }
 
@@ -91,17 +91,19 @@ function textRows(texts: string[]): HTMLElement[] {
  * are folded, and a step without a name says so.
  */
 export class StepPredicates {
-    /** Called when the user opens or closes the folded predicates. */
+    /** Called when the user opens or closes the folded predicates, or parts of an argument. */
     onFold: () => void = () => {};
     private showsUsual = false;
+    private readonly foldedParts = new FoldedParts(() => this.onFold());
 
     of(trace: Trace, before: number): HTMLElement[] {
         if (before < 0)
             return [];
+        const spanOf = (text: string) => predicateSpan(callOf(text), !!trace.isTla, this.foldedParts);
         if (!isModern())
-            return trace.predicates[before].map(callOf).map(call => predicateSpan(call, trace.isTla));
+            return trace.predicates[before].map(spanOf);
         const { names, folded } = namedPredicates(trace, before);
-        return [...(this.showsUsual ? [...names, ...folded] : names).map(callOf).map(call => predicateSpan(call, trace.isTla)), ...textRows(stepTexts(trace, before, names)),
+        return [...(this.showsUsual ? [...names, ...folded] : names).map(spanOf), ...textRows(stepTexts(trace, before, names)),
             ...noteOfStep(trace, before, names), ...(folded.length > 0 ? [this.foldButton(folded.length)] : [])];
     }
 

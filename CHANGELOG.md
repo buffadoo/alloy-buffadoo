@@ -2,9 +2,9 @@
 
 ## 0.3.40
 
-- The steps of a TLA+ model with large values are readable. A step shows its action with short arguments. The selected step shows the nested structure of its arguments, and only the parts of the values that it changes. An argument that is a variable of the model is not shown, because the state has its value.
+- The steps of a TLA+ model with large values are readable. A step shows its action with short arguments. The selected step and the bar above the graphs show the nested structure of the arguments. The selected step shows only the parts of the values that it changes. An argument that is a variable of the model is not shown, because the state has its value.
 - The cards in the graphs of a TLA+ model show the nested structure of a value: the elements of a set and the fields of a record are below each other, and the parts inside a part are indented.
-- Click the name of an indented part to fold it, in the steps and in the cards.
+- Click the name of an indented part to fold it, in the steps, in the bar and in the cards.
 
 ## 0.3.39
 

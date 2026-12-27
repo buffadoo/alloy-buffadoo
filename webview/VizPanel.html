@@ -230,6 +230,9 @@
         body.modern #stepPredicates { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; background: var(--page);
                                       border-color: var(--line); color: var(--muted); font: 12px var(--ui); padding: 8px 14px; }
         body.modern #stepPredicates:empty { display: none; }
+        /* The graphs keep most of the height when an action has large arguments. */
+        body.modern #stepPredicates:has(.atoms) { align-items: flex-start; max-height: 40vh; overflow: auto; }
+        body.modern #stepPredicates .atoms { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
         body.modern #stepPredicates .predicate { font: 14px var(--ui); padding: 4px 11px; margin: 0; }
         body.modern .unnamed { color: var(--muted); font-style: italic; }
         body.modern .unobservable { color: var(--vscode-editorWarning-foreground, #b26a00); font-style: italic; }
