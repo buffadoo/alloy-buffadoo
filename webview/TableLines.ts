@@ -1,7 +1,8 @@
 // The lines of the tables with the changes of a step and with the lasting values.
-import { textSpan } from "./Elements";
-import type { TlaValue } from "./TlaValue";
-import { type PartChange, partsChangedByStep } from "./TlaValueChanges";
+import { element, textSpan } from "./Elements";
+import type { FoldedParts } from "./FoldedParts";
+import { partsChangedByStep } from "./TlaValueChanges";
+import { TlaValueTree } from "./TlaValueTree";
 import type { StateVariable } from "./View";
 
 export function lineOfName(text: string, kind: string): HTMLTableRowElement {
@@ -49,19 +50,14 @@ export function fieldLine({ field, values, added, removed }: StateVariable): HTM
     return changeLine("field", field, removed.map(value => "\u2212 " + value), added.map(value => "+ " + value));
 }
 
-/** The parts of the variable of a TLA+ model that the step changes, each in a line. */
-export function linesOfParts(variable: StateVariable): HTMLTableRowElement[] {
-    return partsChangedByStep(variable).map(part => lineOfPart(variable.field, part));
-}
-
-function lineOfPart(field: string, { path, before, after, hasElements }: PartChange): HTMLTableRowElement {
-    const spans = (values: TlaValue[], sign: string) => values.map(({ shortText, text }) => {
-        const span = textSpan((hasElements ? sign + " " : "") + shortText, "");
-        span.title = text;
-        return span;
-    });
-    const isWhole = path.length === 0 && !hasElements && [...before, ...after].every(value => value.isSimple);
-    return changeLine(isWhole ? "field" : "field inside", field + path.join(""), spans(before, "\u2212"), spans(after, "+"));
+/** What the step changes of the variable of a TLA+ model: its value, or the nested parts of its value. */
+export function lineOfTlaVariable(variable: StateVariable, folded: FoldedParts): HTMLTableRowElement {
+    const { name, field } = variable, changes = partsChangedByStep(variable);
+    if (changes.every(({ path, before, after, hasElements }) => path.length === 0 && !hasElements && [...before, ...after].every(value => value.isSimple)))
+        return fieldLine(variable);
+    const line = changeLine("field inside", field, [], []), cell = element("td", "nested", ...new TlaValueTree(name, folded).ofChanges(changes));
+    line.replaceChildren(line.cells[0], cell);
+    return line;
 }
 
 /** Notes at each line of which atom it tells. */

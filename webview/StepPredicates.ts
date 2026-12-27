@@ -1,6 +1,8 @@
 import { element, textButton, textSpan } from "./Elements";
 import { isModern } from "./Look";
-import { shortTextOf } from "./TlaValue";
+import type { FoldedParts } from "./FoldedParts";
+import { TlaValue, shortTextOf, splitOutsideBrackets } from "./TlaValue";
+import { TlaValueTree } from "./TlaValueTree";
 import { endText, isStill, lastStateOf, namedPredicates, stepTexts } from "./TraceSteps";
 import type { Trace } from "./View";
 
@@ -14,11 +16,6 @@ interface PredicateCall {
 function callOf(text: string): PredicateCall {
     const at = text.indexOf("[");
     return at < 0 ? { text, name: text, atoms: "" } : { text, name: text.slice(0, at), atoms: text.slice(at + 1, -1) };
-}
-
-/** The arguments, those of a TLA+ action without the parts that are inside other parts. */
-function shownAtoms({ atoms }: PredicateCall, isTla?: boolean): string {
-    return isTla ? shortTextOf(atoms) : atoms;
 }
 
 function predicateTooltip({ text, atoms }: PredicateCall, isTla?: boolean): string {
@@ -57,22 +54,30 @@ function endSpan(trace: Trace): HTMLElement {
     return span;
 }
 
+// The arguments of an action. Those of the shown step have their nested parts.
+function argumentElement({ name, atoms }: PredicateCall, isTla: boolean, folded: FoldedParts | undefined): HTMLElement {
+    const values = isTla ? splitOutsideBrackets(atoms, ", ") : [];
+    if (!folded || values.every(value => new TlaValue(value).isSimple))
+        return textSpan(isTla ? shortTextOf(atoms) : atoms, "atoms");
+    return element("div", "atoms", ...new TlaValueTree(name, folded).ofValues(values));
+}
+
 // The names of a step, each with its arguments and the text of the model below it.
-export function stepNames(trace: Trace, before: number): HTMLElement[] {
+export function stepNames(trace: Trace, before: number, folded: FoldedParts | undefined): HTMLElement[] {
     const { names } = namedPredicates(trace, before);
     const shownTexts = new Set<string>();
     return [...names.flatMap(predicate => {
         const texts = stepTexts(trace, before, [predicate]).filter(text => !shownTexts.has(text));
         texts.forEach(text => shownTexts.add(text));
-        return [stepName(callOf(predicate), trace.isTla), ...textRows(texts)];
+        return [stepName(callOf(predicate), !!trace.isTla, folded), ...textRows(texts)];
     }), ...noteOfStep(trace, before, names)];
 }
 
-function stepName(call: PredicateCall, isTla?: boolean): HTMLElement {
+function stepName(call: PredicateCall, isTla: boolean, folded: FoldedParts | undefined): HTMLElement {
     const { name, atoms } = call, div = document.createElement("div");
     div.className = "stepName";
     div.title = predicateTooltip(call, isTla) + "\nDouble-click to go to it in the model.";
-    div.append(textSpan(name, "action"), ...(atoms ? [textSpan(shownAtoms(call, isTla), "atoms")] : []));
+    div.append(textSpan(name, "action"), ...(atoms ? [argumentElement(call, isTla, folded)] : []));
     return div;
 }
 

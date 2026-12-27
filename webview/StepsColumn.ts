@@ -1,5 +1,6 @@
 import { ChangesTable } from "./ChangesTable";
-import { element, elementById, textSpan } from "./Elements";
+import { element, elementById, targetOf, textSpan } from "./Elements";
+import { FoldedParts } from "./FoldedParts";
 import type { GraphLinks } from "./GraphLinks";
 import type { JavaStates } from "./JavaStates";
 import { LastingValuesTable } from "./LastingValuesTable";
@@ -24,16 +25,20 @@ export class StepsColumn {
     private readonly window = elementById("window");
     private readonly changes: ChangesTable;
     private readonly lastingValues: LastingValuesTable;
+    private readonly foldedParts = new FoldedParts(() => this.show(this.instance.trace));
     /** The width that the page gave the column. The user can set another one. */
     private widthOfPage = "";
 
     constructor(private readonly instance: ShownInstance, cards: VizCards, links: GraphLinks, stepChanges: StepChanges,
                 openedParts: OpenedParts, private readonly javaStates: JavaStates, private readonly results: RunResults) {
         const onFold = () => this.widen();
-        this.changes = new ChangesTable(instance, cards, links, stepChanges, openedParts, onFold);
+        this.changes = new ChangesTable(instance, cards, links, stepChanges, openedParts, this.foldedParts, onFold);
         this.lastingValues = new LastingValuesTable(instance, links, openedParts, onFold);
         // The first click makes the entries again, so the column gets the double click.
-        this.column.addEventListener("dblclick", () => this.openSource());
+        this.column.addEventListener("dblclick", event => {
+            if (!targetOf(event).closest("button"))
+                this.openSource();
+        });
         this.column.addEventListener("mousedown", event => {
             if (event.detail > 1 && isModern())
                 event.preventDefault();
@@ -78,7 +83,7 @@ export class StepsColumn {
     private stepEntry(trace: Trace, before: number): HTMLElement {
         const isShown = trace.before === before, isLast = before === lastStateOf(trace);
         const changes = isShown && !isLast ? this.changes.ofStep(trace, before + 1) : [];
-        const entry = this.entry(String(before + 1), "numbered", [...stepNames(trace, before), ...this.noteOfForbiddenStep(before), ...changes]);
+        const entry = this.entry(String(before + 1), "numbered", [...stepNames(trace, before, isShown ? this.foldedParts : undefined), ...this.noteOfForbiddenStep(before), ...changes]);
         entry.classList.toggle("shown", isShown);
         entry.addEventListener("click", () => this.instance.showStep(before));
         return entry;

@@ -1,8 +1,4 @@
-/** The parts of values that the user folded in the cards. */
-export interface FoldedParts {
-    has(part: string): boolean;
-    toggle(part: string): void;
-}
+import type { FoldedParts } from "./FoldedParts";
 
 /** What the cards of all panes have in common. */
 export interface CardActions {

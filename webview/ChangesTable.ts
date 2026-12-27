@@ -1,8 +1,9 @@
 import { textSpan } from "./Elements";
+import type { FoldedParts } from "./FoldedParts";
 import type { GraphLinks } from "./GraphLinks";
 import type { ShownInstance } from "./ShownInstance";
 import { type StepChanges, kindsOfAtoms } from "./StepChanges";
-import { changeLine, fieldLine, foldLine, lineOfName, linesOfAtom, linesOfParts } from "./TableLines";
+import { changeLine, fieldLine, foldLine, lineOfName, lineOfTlaVariable, linesOfAtom } from "./TableLines";
 import type { OpenedParts } from "./VariableTree";
 import type { StateVariable, Trace } from "./View";
 import type { VizCards } from "./VizCards";
@@ -11,7 +12,7 @@ import type { VizCards } from "./VizCards";
 export class ChangesTable {
     constructor(private readonly instance: ShownInstance, private readonly cards: VizCards, private readonly links: GraphLinks,
                 private readonly stepChanges: StepChanges, private readonly openedParts: OpenedParts,
-                private readonly onFold: () => void) {}
+                private readonly foldedParts: FoldedParts, private readonly onFold: () => void) {}
 
     // First the changes that the predicates of the step to the state are about,
     // and closed the other changes. A step that changes nothing has no table.
@@ -54,8 +55,8 @@ export class ChangesTable {
             addSet(removed, name, "yes", "no");
         }
         for (const field of list.filter(v => !v.isSig))
-            add(field.atom, ...(isTla ? linesOfParts(field) :
-                [kindOf(field.atom) === "changed" ? fieldLine(field) : changeLine("field", field.field, field.removed, field.added)]));
+            add(field.atom, isTla ? lineOfTlaVariable(field, this.foldedParts) :
+                kindOf(field.atom) === "changed" ? fieldLine(field) : changeLine("field", field.field, field.removed, field.added));
         return [...lines].flatMap(([atom, ofAtom]) => linesOfAtom(atom, [this.nameLine(atom, kindOf(atom)), ...ofAtom]));
     }
 

@@ -1,12 +1,12 @@
-import type { FoldedParts } from "./CardActions";
 import { element, textButton } from "./Elements";
+import type { FoldedParts } from "./FoldedParts";
 import { TlaValue } from "./TlaValue";
 import type { PartChange } from "./TlaValueChanges";
 
-/** The nested parts of the values of a variable in a card. */
+/** The nested parts of the values of a variable or an action. */
 export class TlaValueTree {
-    /** The name of the variable makes its folded parts different from those of others. */
-    constructor(private readonly variable: string, private readonly folded: FoldedParts) {}
+    /** The name of the variable or action makes its folded parts different from those of others. */
+    constructor(private readonly owner: string, private readonly folded: FoldedParts) {}
 
     /** The values below each other, with the parts of each. */
     ofValues(values: string[]): HTMLElement[] {
@@ -47,8 +47,11 @@ export class TlaValueTree {
     private partOf(name: string, value: TlaValue, place: string): HTMLElement {
         if (value.isFlat)
             return element("div", "tla-part", nameSpan(name), value.text);
-        const key = this.variable + "\n" + place, isFolded = this.folded.has(key);
-        const button = textButton((isFolded ? "\u25b8 " : "\u25be ") + name, isFolded ? "Show the parts" : "Hide the parts", () => this.folded.toggle(key), "tla-fold");
+        const key = this.owner + "\n" + place, isFolded = this.folded.has(key);
+        const button = textButton((isFolded ? "\u25b8 " : "\u25be ") + name, isFolded ? "Show the parts" : "Hide the parts", (_, event) => {
+            event.stopPropagation();
+            this.folded.toggle(key);
+        }, "tla-fold");
         return element("div", "tla-part", button, ...(isFolded ? [value.shortText] : [element("div", "tla-inside", ...this.partsOf(value, place))]));
     }
 }

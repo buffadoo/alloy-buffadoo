@@ -210,11 +210,11 @@
         .changes { --cell-line: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
                    width: calc(100% + 30px); margin: 6px 0 4px -30px; border-collapse: collapse; background: var(--page); }
         .changes td { padding: 3px 8px; vertical-align: top; text-align: left; white-space: nowrap; border: var(--cell-line); }
-        /* A part inside a value has its name above the values before and after the step. */
+        /* A variable with nested parts has its name above them. */
         .changes:has(.inside), .changes:has(.inside) tbody { display: block; }
         .changes:has(.inside) tr { display: grid; grid-template-columns: 1fr 1fr; }
         .changes:has(.inside) td { white-space: normal; overflow-wrap: anywhere; }
-        .changes:has(.inside) :is(.atom td, .field .name, .before:empty + .after, .name + .after, .before:has(+ .after:empty)) { grid-column: 1 / -1; }
+        .changes:has(.inside) :is(.atom td, .field .name, .nested, .name + .after) { grid-column: 1 / -1; }
         .changes:has(.inside) :is(.header .name, td:empty) { display: none; }
         .changes .header td, .changes .name, .changes .before { color: var(--muted); }
         .changes .header td { font-size: 11px; }
