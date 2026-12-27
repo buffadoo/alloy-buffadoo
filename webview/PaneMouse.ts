@@ -26,7 +26,7 @@ export class PaneMouse {
         if (event.ctrlKey || event.metaKey)
             this.view.zoom(Math.exp(-event.deltaY / 200), { x: event.clientX - left, y: event.clientY - top });
         else
-            this.view.move({ x: -event.deltaX, y: -event.deltaY });
+            this.view.scroll({ x: -event.deltaX, y: -event.deltaY });
     }
 
     // Moves the card of the atom, or all graphs without an atom, until the button is released.

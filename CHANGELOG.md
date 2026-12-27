@@ -5,6 +5,7 @@
 - The *Before* and *After* cards have the same rows at the same height, and each value that the step changes is highlighted in both. A value that is absent before or after the step is a dash. The list of steps has the changes with the old and the new value.
 - For a TLA+ model, the nested parts that a step does not change are folded in both cards, and you open them with a click.
 - An element of a set has the field that tells it apart as its heading, such as `id: "b1"`. This is the same field in all steps of the trace.
+- The cards with the values of a TLA+ trace stay readable in a narrow pane, for example when the source is open beside the trace. A card that is higher than the pane scrolls with the mouse wheel, and the next step starts at the top.
 - A card with *Not finished* says why: *Stopped at the first counterexample* or *Stopped at an error*.
 
 ## 0.3.41

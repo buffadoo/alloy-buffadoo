@@ -3,12 +3,21 @@ import type { Area, Point } from "./Layout";
 
 /** The part of the graphs that the window shows. It is the same for all panes. */
 export class GraphView {
+    private static readonly margin = 12;
+    private static readonly smallestReadableScale = 0.9;
     /** Whether the graphs get the size of the window when they are shown. */
     isFitted = true;
     panes: GraphPane[] = [];
     drawing: { width: number, height: number } | undefined;
     private origin: Point = { x: 0, y: 0 };
     private scale = 1;
+    /** The distance from the top of a graph that is higher than its pane. */
+    private scrolled = 0;
+
+    /** The width of a card that is readable in a pane of this width. */
+    static readableWidth(paneWidth: number): number {
+        return (paneWidth - 2 * GraphView.margin) / GraphView.smallestReadableScale;
+    }
 
     /** Shows the graphs, of which the size is known already, after they are laid out. */
     show(paneSize: { clientWidth: number, clientHeight: number }): void {
@@ -22,10 +31,12 @@ export class GraphView {
         this.isFitted = true;
         if (!this.drawing || !paneSize)
             return;
-        const { clientWidth, clientHeight } = paneSize, { width, height } = this.drawing, margin = 24, top = 52;
-        const scale = Math.min(1.15, (clientWidth - 2 * margin) / width, (clientHeight - top - margin) / height);
-        this.scale = Math.max(0.1, scale);
-        this.origin = { x: Math.max(margin, (clientWidth - width * scale) / 2), y: top };
+        const { clientWidth, clientHeight } = paneSize, { width, height } = this.drawing, { margin } = GraphView, top = 52;
+        const scaleOfWidth = (clientWidth - 2 * margin) / width, heightInPane = clientHeight - top - margin;
+        const smallest = this.panes[0]?.traceValues ? Math.min(GraphView.smallestReadableScale, scaleOfWidth) : 0;
+        this.scale = Math.max(0.1, smallest, Math.min(1.15, scaleOfWidth, heightInPane / height));
+        this.scrolled = Math.max(0, Math.min(this.scrolled, height * this.scale - heightInPane));
+        this.origin = { x: Math.max(margin, (clientWidth - width * this.scale) / 2), y: top - this.scrolled };
         this.apply();
     }
 
@@ -37,6 +48,19 @@ export class GraphView {
         const scale = Math.max(0.1, Math.min(4, this.scale * factor)), change = scale / this.scale, { x, y } = this.origin;
         this.scale = scale;
         this.moveTo({ x: point.x - (point.x - x) * change, y: point.y - (point.y - y) * change });
+    }
+
+    /** Shows the next graphs from the top. */
+    scrollToTop(): void {
+        this.scrolled = 0;
+    }
+
+    /** Scrolls the fitted values of a trace between their top and bottom, and moves any other graphs. */
+    scroll(distance: Point): void {
+        if (!this.isFitted || !this.panes[0]?.traceValues)
+            return this.move(distance);
+        this.scrolled -= distance.y;
+        this.fit();
     }
 
     move({ x, y }: Point): void {

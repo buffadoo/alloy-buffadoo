@@ -27,6 +27,7 @@ function paneTitle({ title = "", tooltip = "", details }: GraphState): HTMLEleme
 
 /** The part of the page with the graph of one state. */
 export class GraphPane {
+    private static readonly leastWidthOfTwoColumns = 300;
     readonly svg = svgElement("svg");
     readonly world = element("div", "world", this.svg);
     readonly div = element("div", "card-pane", this.world);
@@ -50,6 +51,14 @@ export class GraphPane {
     /** The atom of the outermost card around the card of an atom. */
     rootAtomOf(atom: string): string {
         return this.rootOf(atom).dataset.atom!;
+    }
+
+    /** Makes the cards with values of a trace narrow enough to read them without a smaller text. */
+    limitCardWidth(width: number): void {
+        if (!this.traceValues)
+            return;
+        this.world.style.setProperty("--card-width", width + "px");
+        this.world.classList.toggle("narrow", width < GraphPane.leastWidthOfTwoColumns);
     }
 
     placeCards(places: Map<string, Area>): void {

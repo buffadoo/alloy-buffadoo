@@ -74,7 +74,7 @@ export class TlaValueTree {
         const id = this.owner + "\n" + place, { key } = pair, keyPair = key === undefined ? undefined : pair.keyPair(key);
         const isFolded = this.folded.isFolded(id, foldsUnchanged && !pair.isChanged && !keyPair?.isChanged);
         const label = [name, key].filter(part => part).join(", ") + (keyPair ? ": " : ""), value = this.sideOf(pair);
-        const button = textButton((isFolded ? "\u25b8 " : "\u25be ") + label, isFolded ? "Show the parts" : "Hide the parts", (_, event) => {
+        const button = textButton((isFolded ? "\u25b8\u00a0" : "\u25be\u00a0") + label, isFolded ? "Show the parts" : "Hide the parts", (_, event) => {
             event.stopPropagation();
             this.folded.setFolded(id, !isFolded);
         }, "tla-fold");

@@ -30,7 +30,7 @@ export class VizCards {
     private places: Layout | undefined;
 
     constructor(private readonly container: HTMLElement) {
-        new ResizeObserver(() => { if (this.view.isFitted) this.view.fit(); }).observe(container);
+        new ResizeObserver(() => this.fitAgain()).observe(container);
     }
 
     // Shows a graph for each state. The changes have the name of each atom of
@@ -38,6 +38,7 @@ export class VizCards {
     // their places.
     show(graphs: GraphState[], stepChanges: Map<string, StepChange>): void {
         this.moved.clear();
+        this.view.scrollToTop();
         this.graphs = graphs;
         this.showChanges(stepChanges);
     }
@@ -87,9 +88,20 @@ export class VizCards {
         return this.view.panes;
     }
 
+    // The width of a card with values of a trace depends on the width of its pane.
+    private fitAgain(): void {
+        if (!this.view.isFitted)
+            return;
+        if (this.panes[0]?.traceValues)
+            this.showAgain();
+        else
+            this.view.fit();
+    }
+
     private showAgain(): void {
         const panes = this.view.panes = this.graphs.map(state => new GraphPane(state));
         this.container.replaceChildren(...panes.map(({ div }) => div));
+        panes.forEach(pane => pane.limitCardWidth(GraphView.readableWidth(pane.div.clientWidth) - 2));
         const changes = new AtomChanges(this.stepChanges, panes);
         panes.forEach((pane, i) => {
             new PaneMouse(pane, this.view, (atom, distance) => this.moveCard(atom, distance));
