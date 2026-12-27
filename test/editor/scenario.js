@@ -429,6 +429,29 @@ async function scenario() {
         assert.strictEqual(run.title, "Check Lamp");
         assert.deepStrictEqual(run.commands.map(({ outcome }) => outcome), ["noCounterexample", "noCounterexample", "example"]);
     });
+    await step("replace the shown trace after a new run", async () => {
+        const check = async (name, next) => {
+            const module = path.join(process.env.ALLOY_TEST_MODELS, name + ".tla"), before = history.runs[0].number;
+            fs.writeFileSync(module, `---- MODULE ${name} ----\nEXTENDS Naturals\nVARIABLE x\nInit == x = 0\nNext == ${next}\nSpec == Init /\\ [][Next]_x\n====\n`);
+            fs.writeFileSync(module.replace(".tla", ".cfg"), "SPECIFICATION Spec\n");
+            await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
+            await until(() => vscode.window.activeTextEditor?.document.fileName === module, "editor of " + name);
+            await command("tla.checkModel");
+            await finished(before + 1);
+            return history.runs[0].commands;
+        };
+        const isShown = link => until(() => visualizer.results.link === link && visualizer.viewMessages.some(({ method, data }) => method === "showViz" && data.file === fs.realpathSync(link.slice(5))), "trace " + link);
+        const linkOf = cards => cards.flatMap(card => card.result).find(({ link }) => link).link;
+        const first = linkOf(await check("Stops", "x < 2 /\\ x' = x + 1"));
+        visualizer.actionsOfPage.get("openResult")({ link: first });
+        await isShown(first);
+        const [error] = await check("Adds", "x' = x + \"a\"");
+        assert.deepStrictEqual([error.title, error.outcome], ["Evaluation of the model", "error"]);
+        assert.match(error.result[0].text, /^Adds\.tla:5:/);
+        await isShown(error.result[0].link);
+        await check("Broken", "x' = (");
+        await until(() => !visualizer.hasInstance, "no trace after a run without one");
+    });
     await step("check a TLA+ module from its configuration file", async () => {
         const file = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.cfg"));
         await vscode.window.showTextDocument(file, vscode.ViewColumn.One);

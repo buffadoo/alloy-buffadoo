@@ -111,6 +111,14 @@ export class VisualizerPanel {
         this.instanceQueue.request(link);
     }
 
+    get hasInstance(): boolean {
+        return this.shownId !== undefined;
+    }
+
+    closeInstance(): void {
+        this.doIfShown({ action: 'closeAll' });
+    }
+
     /** Gives the panel the focus when the instance that opens arrives. */
     takeFocus(): void {
         this.takesFocus = true;

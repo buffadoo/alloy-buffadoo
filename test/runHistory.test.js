@@ -84,3 +84,18 @@ test("a metamodel gets a card, and a new run comes first", () => {
     history.clear();
     assert.strictEqual(history.runs.length, 0);
 });
+
+test("the instance of the last run takes the place of the shown one", () => {
+    const history = new RunHistory(), linkOf = name => "XML: /tmp/" + name;
+    const check = results => {
+        history.startTraceCheck("Check Lamp");
+        history.completeTraceCheck({ notes: [], results: results.map(([formula, outcome, traceFile]) => ({ formula, outcome, traceFile, text: "", states: "" })) }, true);
+    };
+    check([["Small", "counterexample", "/tmp/1"], ["Other", "counterexample", "/tmp/2"]]);
+    check([["Small", "counterexample", "/tmp/3"], ["Other", "counterexample", "/tmp/4"]]);
+    assert.deepStrictEqual([linkOf(2), linkOf(1), undefined].map(link => history.linkAfter(link)), [linkOf(4), linkOf(3), linkOf(3)]);
+    check([["Example", "example", "/tmp/5"], ["Evaluation of the model", "error", "/tmp/6"]]);
+    assert.strictEqual(history.linkAfter(linkOf(3)), linkOf(6));
+    check([["Small", "noCounterexample", undefined]]);
+    assert.strictEqual(history.linkAfter(linkOf(6)), undefined);
+});

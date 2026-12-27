@@ -1,4 +1,5 @@
-export type TraceCheckOutcome = 'noCounterexample' | 'counterexample' | 'example' | 'noVerdict' | 'stopped';
+/** An error is a value that the model does not have, which the check finds in a state. */
+export type TraceCheckOutcome = 'noCounterexample' | 'counterexample' | 'error' | 'example' | 'noVerdict' | 'stopped';
 
 /** The step of a counterexample that the coarse model does not allow. */
 export interface ForbiddenStep {

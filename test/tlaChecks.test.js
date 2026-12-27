@@ -34,6 +34,11 @@ test("the counterexample is with the formula that it makes false", () => {
     assert.deepStrictEqual(notes, ["The search stopped here, after 2 different states."]);
 });
 
+test("an error in the model has the states before it", () => {
+    const { results } = resultsOf(2, { formulas: [["Evaluation of the model", "error", "Lamp.tla:5:1: No value\n"]], states: states + "\n" }, { traceFile: "/tmp/trace.xml" });
+    assert.deepStrictEqual(results, [{ formula: "Evaluation of the model", outcome: "error", text: "Lamp.tla:5:1: No value", states, traceFile: "/tmp/trace.xml" }]);
+});
+
 test("a run says first what is not checked, and last the warnings", () => {
     const { notes } = resultsOf(0, { formulas: [["Small", "noCounterexample", ""]], introduction: "Traces that were not made can have one.\n", summary: "8 traces.\n" },
         { errors: "Warning\n  0. SYMMETRY is not used.\n" });

@@ -10,10 +10,10 @@ export interface TlaModel {
 
 /** The verdict of the alloy program on a TLA+ model. */
 interface TlaVerdict {
-    formulas: { name: string, outcome: 'noCounterexample' | 'counterexample' | 'notFinished', text: string }[];
+    formulas: { name: string, outcome: 'noCounterexample' | 'counterexample' | 'error' | 'notFinished', text: string }[];
     /** What the user must know first. */
     introduction: string;
-    /** The states of the counterexample. */
+    /** The states of the counterexample, or those before the error. */
     states: string;
     /** What the program explored. */
     summary: string;
@@ -21,7 +21,7 @@ interface TlaVerdict {
 
 const definitionKind = 12;
 const outcomes: Record<TlaVerdict['formulas'][0]['outcome'], TraceCheckOutcome> =
-    { noCounterexample: 'noCounterexample', counterexample: 'counterexample', notFinished: 'stopped' };
+    { noCounterexample: 'noCounterexample', counterexample: 'counterexample', error: 'error', notFinished: 'stopped' };
 
 function checkWith(command: string[], { configurationFile }: TlaModel): Pick<TraceCheck, 'parameters' | 'writesTrace'> {
     return { parameters: [...command, '--json', '-c', configurationFile], writesTrace: true };
@@ -76,7 +76,7 @@ export function tlaResultsOf(end: ProgramEnd): TraceCheckResults {
         ...printedText(output.slice(0, verdictStart)),
         results: [...formulas.map(({ name, outcome, text }) => ({
             formula: name, outcome: outcomes[outcome], text: text.trimEnd(),
-            ...(outcome === 'counterexample' ? { states: states.trimEnd(), traceFile: end.traceFile } : { states: '' })
+            ...(outcome === 'counterexample' || outcome === 'error' ? { states: states.trimEnd(), traceFile: end.traceFile } : { states: '' })
         })), ...exampleIn(end)],
         notes: [...linesOf(introduction), ...linesOf(summary), ...(warnings ? [`Warning: ${warnings}`] : [])]
     };

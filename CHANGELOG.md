@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.41
+
+- When a TLA+ model has an expression without a value, the card has the label *Error in the model* and always shows the message with its place. Before, the label was *Counterexample found*, and the message could be hidden until you clicked the card.
+- When a trace is open and you run a model again, the trace of the new run replaces it. When the new run has no trace, the old one closes. You can still open it with its card.
+
 ## 0.3.40
 
 - The steps of a TLA+ model with large values are readable. A step shows its action with short arguments. The selected step and the bar above the graphs show the nested structure of the arguments. The selected step shows only the parts of the values that it changes. An argument that is a variable of the model is not shown, because the state has its value.

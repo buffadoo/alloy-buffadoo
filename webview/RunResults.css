@@ -25,7 +25,7 @@ body { display: flex; }
     & .badge { color: var(--outcome); border: 1px solid currentColor; border-radius: 9px; padding: 0 7px; font-size: .85em; line-height: 1.6; white-space: nowrap; }
     & .running { --outcome: var(--vscode-charts-blue); }
     & :is(.instance, .noCounterexample, .example) { --outcome: var(--vscode-charts-green); }
-    & .counterexample { --outcome: var(--vscode-charts-red); }
+    & :is(.counterexample, .error) { --outcome: var(--vscode-charts-red); }
     & :is(.noInstance, .stopped, .noVerdict) { --outcome: var(--vscode-charts-orange); }
     & :is(.message, .hint) { color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
     & .hint { margin-top: 14px; }
@@ -46,9 +46,9 @@ body { display: flex; }
 }
 /* The column in which the up and down keys walk. */
 body.focused:not(.keysInSteps) #results, body.focused.keysInSteps #states { box-shadow: inset 0 0 0 2px var(--vscode-focusBorder, #005fb8); }
-/* Beside an editor there is less space, so the shown card alone has all its text. */
+/* Beside an editor there is less space, so only the shown card and an error have all their text. */
 @media (max-width: 1000px) {
     #results { width: 190px; }
-    #results .result[data-link]:not(.shown) :is(.message, details) { display: none; }
+    #results .result[data-link]:not(.shown, .error) :is(.message, details) { display: none; }
     body #window #states { width: 230px; }
 }

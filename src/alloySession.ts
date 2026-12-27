@@ -86,8 +86,11 @@ export class AlloySession {
     private addOutput(output: OutputMessage): void {
         if (!this.history.isRunning)
             this.visualizer.showResults();
+        const wasRunning = this.history.isRunning;
         this.history.add(output);
         this.visualizer.results.update();
+        if (wasRunning && !this.history.isRunning)
+            this.replaceShownInstance();
     }
 
     private async checkTraces(check: TraceCheck, modelFile: string, resultsOfEnd: (end: ProgramEnd) => TraceCheckResults): Promise<void> {
@@ -95,6 +98,18 @@ export class AlloySession {
         this.visualizer.showResults();
         this.history.completeTraceCheck(resultsOfEnd(await this.traceCheckProgram.run(check, modelFile)), check.hasCardPerFormula);
         this.visualizer.results.update();
+        this.replaceShownInstance();
+    }
+
+    /** After a run, an open instance of an earlier run would look like a result of this one. */
+    private replaceShownInstance(): void {
+        if (!this.visualizer.hasInstance)
+            return;
+        const link = this.history.linkAfter(this.visualizer.results.link);
+        if (link)
+            this.openResult(link);
+        else
+            this.visualizer.closeInstance();
     }
 
     private async stopRun(): Promise<void> {

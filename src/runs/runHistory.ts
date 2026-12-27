@@ -77,6 +77,15 @@ export class RunHistory {
             .flatMap(({ link }) => link?.startsWith(RunHistory.instanceLinkStart) ? [link] : []);
     }
 
+    /** The instance of the last run that takes the place of the shown one: that of the same command, or else a counterexample or the first one. */
+    linkAfter(shownLink: string | undefined): string | undefined {
+        const linkOf = (command?: CommandResult) => command?.result.find(({ link }) => link?.startsWith(RunHistory.instanceLinkStart))?.link;
+        const shown = this.runs.flatMap(run => run.commands).find(command => shownLink !== undefined && linkOf(command) === shownLink);
+        const candidates = (this.runs[0]?.commands ?? []).filter(linkOf);
+        return linkOf(candidates.find(({ title }) => title === shown?.title)
+            ?? candidates.find(({ outcome }) => outcome === 'counterexample' || outcome === 'error') ?? candidates[0]);
+    }
+
     add(output: OutputMessage): void {
         const run = this.isRunning ? this.runs[0] : this.startRun();
         if (output.link?.startsWith(RunHistory.instanceLinkStart))
