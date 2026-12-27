@@ -10,6 +10,7 @@
 - `TLCGet` of a TLA+ model knows `"action"`, `"all"` and `"revision"`, and more values in `"config"` and `"stats"`. In an invariant, `"distinct"` counts the state that is checked, as in TLC.
 - As in TLC, these mistakes in a TLA+ model are an error: a constant without a value, a constant that is replaced with a definition that uses a variable, two fields with the same name in a record, and a file with a module that has another name.
 - As in TLC, a model value such as `p_1` has the type `p`. Comparing it with `q_1` or with a number is an error, and so is listing a set such as `{1, "a"}`.
+- As in TLC, `TLCGet` gives an error for `"distinct"`, `"queue"` and `"generated"` in *Simulate Model*, and `"diameter"` is the number of the trace.
 - A TLA+ model can use `TLCEvalDefinition`. `AssertEq` prints two values that are different, and `AssertError` compares the text of a false `Assert`.
 
 ## 0.3.42
