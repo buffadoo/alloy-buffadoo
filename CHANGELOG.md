@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.43
+
+- When an expression of a TLA+ model has no value in some state, you see the steps to that state.
+- A TLA+ configuration file can have `ALIAS`. A counterexample then shows the values of that definition instead of the variables.
+- A TLA+ property can use temporal formulas with names in `LET` and in the arguments of operators.
+- A TLA+ model can pass an operator of an instance with parameters, such as `I!Add` for `I(k) == INSTANCE Inner`, to another operator.
+- A `POSTCONDITION` of a TLA+ model is also evaluated after a counterexample and after *Simulate Model*. It can use `CounterExample` and `ToTrace` of the module `TLCExt`.
+- `TLCGet` of a TLA+ model knows `"action"`, `"all"` and `"revision"`, and more values in `"config"` and `"stats"`. In an invariant, `"distinct"` counts the state that is checked, as in TLC.
+- A TLA+ model can use `TLCEvalDefinition`. `AssertEq` prints two values that are different, and `AssertError` compares the text of a false `Assert`.
+
 ## 0.3.42
 
 - The *Before* and *After* cards have the same rows at the same height, and each value that the step changes is highlighted in both. A value that is absent before or after the step is a dash. The list of steps has the changes with the old and the new value.
