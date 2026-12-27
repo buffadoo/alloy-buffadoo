@@ -67,7 +67,7 @@ export class PaneCards {
 
     // The values that changed, and the others folded when there are many.
     private valueElements(atom: string, values: Map<string, string>): HTMLElement[] {
-        const changed = this.changes.valuesOf(atom), fields = this.pane.tlaStep ? this.changes.stepOf(atom).fields : new Map<string, StateVariable>();
+        const changed = this.changes.valuesOf(atom), fields = this.pane.traceValues ? this.changes.stepOf(atom).fields : new Map<string, StateVariable>();
         const names = [...new Set([...fields.keys(), ...changed.keys(), ...values.keys()])];
         const [first, unchanged] = [true, false].map(isChanged => names.filter(name => (changed.has(name) || fields.has(name)) === isChanged));
         const isLong = unchanged.length > PaneCards.mostValues, isFolded = isLong && !this.actions.opened.has(atom);
@@ -84,11 +84,11 @@ export class PaneCards {
     }
 
     private valueElement(atom: string, name: string, value: string): HTMLElement {
-        const change = this.changes.valuesOf(atom).get(name), { tlaStep } = this.pane;
-        if (!tlaStep)
+        const change = this.changes.valuesOf(atom).get(name), { traceValues } = this.pane;
+        if (!traceValues)
             return element("span", "value", change ? element("span", "changed-value", (this.isAfter ? change.after : change.before) || "\u2013") : value);
-        const tree = new TlaValueTree(atom + "\n" + name, this.actions.foldedParts, tlaStep, this.isAfter), { fields } = this.changes.stepOf(atom);
-        const changed = this.changeOf(fields.get(name), change, tlaStep.traceValues), shown = [value, change?.before ?? "", change?.after ?? ""].flatMap(text => splitOutsideBrackets(text, ", "));
+        const tree = new TlaValueTree(atom + "\n" + name, this.actions.foldedParts, traceValues, this.isAfter), { fields } = this.changes.stepOf(atom);
+        const changed = this.changeOf(fields.get(name), change, traceValues), shown = [value, change?.before ?? "", change?.after ?? ""].flatMap(text => splitOutsideBrackets(text, ", "));
         return element("div", "value", ...(changed ? tree.ofChangedValue(changed, shown) : tree.ofValues(splitOutsideBrackets(value, ", "), fields.size > 0)));
     }
 

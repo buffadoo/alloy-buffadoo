@@ -1,7 +1,7 @@
 // The graphs that the server sends for the modern look, as graph_json of
 // alloy-cpp writes them: boxes and arrows without places.
 
-import type { TlaStepValues } from "./TlaStepValues";
+import type { TlaTraceValues } from "./TlaTraceValues";
 
 export interface Box {
     atom: string;
@@ -39,6 +39,6 @@ export interface GraphState {
     details?: HTMLElement;
     graph?: Graph;
     error?: string;
-    /** The values of the step, when they are those of a TLA+ model. */
-    tlaStep?: TlaStepValues;
+    /** What the trace tells about the values, when they are those of a TLA+ model. */
+    traceValues?: TlaTraceValues;
 }

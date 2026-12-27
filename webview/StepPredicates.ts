@@ -1,7 +1,6 @@
 import { element, textButton, textSpan } from "./Elements";
 import { FoldedParts } from "./FoldedParts";
 import { isModern } from "./Look";
-import { TlaStepValues } from "./TlaStepValues";
 import { TlaTraceValues } from "./TlaTraceValues";
 import { TlaValue, shortTextOf, splitOutsideBrackets } from "./TlaValue";
 import { TlaValueTree } from "./TlaValueTree";
@@ -30,7 +29,7 @@ function predicateTooltip({ text, atoms }: PredicateCall, isTla?: boolean): stri
 // The arguments of a TLA+ action with their nested parts, when one of them has parts.
 function nestedArguments({ name, atoms }: PredicateCall, trace: Trace, folded: FoldedParts): HTMLElement[] {
     const values = splitOutsideBrackets(atoms, ", ");
-    return values.every(value => new TlaValue(value).isSimple) ? [] : [element("div", "atoms", ...new TlaValueTree(name, folded, new TlaStepValues(TlaTraceValues.of(trace))).ofValues(values))];
+    return values.every(value => new TlaValue(value).isSimple) ? [] : [element("div", "atoms", ...new TlaValueTree(name, folded, TlaTraceValues.of(trace)).ofValues(values))];
 }
 
 function predicateSpan(call: PredicateCall, trace: Trace, folded: FoldedParts): HTMLElement {

@@ -1,6 +1,6 @@
 import { element, textButton } from "./Elements";
 import type { FoldedParts } from "./FoldedParts";
-import type { TlaStepValues } from "./TlaStepValues";
+import type { TlaTraceValues } from "./TlaTraceValues";
 import { TlaValue } from "./TlaValue";
 import type { PartChange, VariableChange } from "./TlaValueChanges";
 import { TlaValuePair } from "./TlaValuePair";
@@ -8,7 +8,7 @@ import { TlaValuePair } from "./TlaValuePair";
 /** The nested parts of the values of a variable or an action. */
 export class TlaValueTree {
     /** The name of the variable or action makes its folded parts different from those of others. */
-    constructor(private readonly owner: string, private readonly folded: FoldedParts, private readonly step: TlaStepValues,
+    constructor(private readonly owner: string, private readonly folded: FoldedParts, private readonly traceValues: TlaTraceValues,
                 private readonly isAfter = false) {}
 
     /** The values below each other, with the parts of each. */
@@ -18,7 +18,7 @@ export class TlaValueTree {
 
     /** One of the two values of a step, with the same rows for both and a mark at each value that the step changes. Of a set it has the changed and the shown elements. */
     ofChangedValue({ before, after, isSet }: VariableChange, shown: string[]): HTMLElement[] {
-        const pair = new TlaValuePair(before, after, this.step);
+        const pair = new TlaValuePair(before, after, this.traceValues);
         if (!isSet)
             return [this.elementOf(pair, "", true)];
         return pair.parts.filter(({ pair: { before, after } }) => before?.text !== after?.text || shown.includes(before!.text))
@@ -47,7 +47,7 @@ export class TlaValueTree {
     }
 
     private valueOf(value: TlaValue, place: string, foldsUnchanged: boolean): HTMLElement {
-        return this.elementOf(new TlaValuePair(value, value, this.step), place + "\n" + value.text, foldsUnchanged);
+        return this.elementOf(new TlaValuePair(value, value, this.traceValues), place + "\n" + value.text, foldsUnchanged);
     }
 
     // A value without a name. A record with a key has it as heading, and any other value has its parts below each other.

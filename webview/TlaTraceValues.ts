@@ -11,10 +11,7 @@ export class TlaTraceValues {
     private readonly keys = new Map<string, string[]>();
     private readonly notedTexts = new Set<string>();
 
-    /** For each state, the records with the same key. */
-    private readonly records = new Map<number, Map<string, TlaValue[]>>();
-
-    constructor(private readonly states: VariableValues[][]) {
+    constructor(states: VariableValues[][]) {
         for (const { name, values } of states.flat()) {
             if (values.length !== 1 || values[0] === "{}")
                 this.sets.add(name);
@@ -36,30 +33,6 @@ export class TlaTraceValues {
     /** The field with another simple value in each element of all sets of such records, if a set has two of them. */
     keyOf(record: TlaValue): string | undefined {
         return this.keys.get(shapeOf(record))?.[0];
-    }
-
-    /** The records in the state, at any place, that have the key of the record. A record without a key has none. */
-    recordsLike(record: TlaValue, state: number): TlaValue[] {
-        const known = this.records.get(state) ?? this.recordsIn(this.states[state] ?? []);
-        this.records.set(state, known);
-        return known.get(this.identityOf(record) ?? "") ?? [];
-    }
-
-    private recordsIn(variables: VariableValues[]): Map<string, TlaValue[]> {
-        const records = new Map<string, TlaValue[]>();
-        const note = (value: TlaValue): void => {
-            const identity = this.identityOf(value);
-            if (identity)
-                records.set(identity, [...records.get(identity) ?? [], value]);
-            value.parts.forEach(([, part]) => note(part));
-        };
-        variables.forEach(({ values }) => note(valueOf(values)));
-        return records;
-    }
-
-    private identityOf(record: TlaValue): string | undefined {
-        const key = this.keyOf(record);
-        return key === undefined ? undefined : shapeOf(record) + "\n" + record.field(key)!.text;
     }
 
     private noteSets(value: TlaValue): void {

@@ -1,6 +1,5 @@
 import { textButton } from "./Elements";
 import type { GraphState } from "./Graph";
-import { TlaStepValues } from "./TlaStepValues";
 import { TlaTraceValues } from "./TlaTraceValues";
 import { stateTitles, valuesOf } from "./TraceSteps";
 import type { VariableTree } from "./VariableTree";
@@ -18,9 +17,9 @@ export class StateGraphs {
     of({ panes, variables: trace }: View): GraphState[] {
         if (!trace || panes.length !== 2)
             return panes;
-        const tlaStep = trace.isTla ? new TlaStepValues(TlaTraceValues.of(trace), trace.before, trace.after) : undefined;
+        const traceValues = trace.isTla ? TlaTraceValues.of(trace) : undefined;
         return stateTitles(trace).map(({ text, tooltip, state }, i) =>
-            ({ ...panes[i], title: text, tooltip, tlaStep, details: this.allValues(trace, state, i) }));
+            ({ ...panes[i], title: text, tooltip, traceValues, details: this.allValues(trace, state, i) }));
     }
 
     // The button that shows all values of a state in a list over its graph.

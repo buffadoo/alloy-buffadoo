@@ -3,7 +3,6 @@ const { TlaValue, shortTextOf, splitOutsideBrackets } = require("../out/test/web
 const { changeByStep, changeOfVariable, changedParts } = require("../out/test/webview/TlaValueChanges.js");
 const { TlaTraceValues } = require("../out/test/webview/TlaTraceValues.js");
 const { TlaValuePair } = require("../out/test/webview/TlaValuePair.js");
-const { TlaStepValues } = require("../out/test/webview/TlaStepValues.js");
 
 const noTrace = new TlaTraceValues([]), textOf = path => path.join("/");
 const short = text => new TlaValue(text).shortText;
@@ -84,7 +83,7 @@ const rowsOf = (pair, place = "") => [
     ...(pair.key ? [[place + pair.key, pair.keyPair(pair.key)]] : []).map(rowOf),
     ...(pair.isOnOneLine ? [rowOf([place, pair])] : pair.parts.flatMap(({ name, pair }) => rowsOf(pair, place + name + "/")))];
 const rowOf = ([place, pair]) => [place, pair.before?.text, pair.after?.text, ...(pair.isChanged ? ["changed"] : [])];
-const pairOf = (before, after, step = new TlaStepValues(new TlaTraceValues(states))) => new TlaValuePair(new TlaValue(before), new TlaValue(after), step);
+const pairOf = (before, after) => new TlaValuePair(new TlaValue(before), new TlaValue(after), new TlaTraceValues(states));
 
 test("both values of a step have the same rows, and each changed value has a mark", () => {
     const pair = pairOf(`{${board("b1", "new")}, ${board("b2", "old")}}`, `{${board("b1", "old")}, ${board("b2", "old")}}`);
@@ -93,18 +92,10 @@ test("both values of a step have the same rows, and each changed value has a mar
         ['id: "b2"/id', '"b2"', '"b2"'], ['id: "b2"/state/', '"old"', '"old"']]);
 });
 
-test("a record that moves has a mark at its key and at the values that it did not have before", () => {
-    const place = text => `[board |-> <<${text}>>, id |-> 1]`;
-    const stepOf = state => new TlaStepValues(new TlaTraceValues([...states, [{ name: "boards", values: [board("b1", state)] }, { name: "place", values: [place("")] }], [{ name: "boards", values: ["{}"] }, { name: "place", values: [place(board("b1", "old"))] }]]), 3, 4);
-    const rows = state => rowsOf(pairOf(place(""), place(board("b1", "old")), stepOf(state)));
-    const moved = [["board/1/id", undefined, '"b1"', "changed"], ["board/1/state/", undefined, '"old"'], ["id/", "1", "1"]];
-    assert.deepStrictEqual(rows("old"), moved);
-    assert.deepStrictEqual(rows("new"), moved.with(1, [...moved[1], "changed"]));
-});
-
-test("a new part of a moved record is changed, also when another record has an equal part", () => {
-    const withSlots = (id, slots) => `[id |-> "${id}", slots |-> {${slots}}]`, slots = '[kind |-> "a", place |-> 1], [kind |-> "b", place |-> 2]';
-    const all = [[{ name: "boards", values: [withSlots("b1", ""), withSlots("b2", slots)] }], [{ name: "boards", values: [withSlots("b2", slots)] }, { name: "done", values: [withSlots("b1", slots)] }]];
-    const rows = rowsOf(pairOf("{}", `{${withSlots("b1", slots)}}`, new TlaStepValues(new TlaTraceValues(all), 0, 1)));
-    assert.deepStrictEqual(rows.map(row => row[3]), rows.map(() => "changed"));
+test("each value of a record that gets another place has a mark in both places", () => {
+    const place = text => `[board |-> <<${text}>>, id |-> 1]`, moved = board("b1", "old");
+    assert.deepStrictEqual(rowsOf(pairOf(place(""), place(moved))), [
+        ["board/1/id", undefined, '"b1"', "changed"], ["board/1/state/", undefined, '"old"', "changed"], ["id/", "1", "1"]]);
+    assert.deepStrictEqual(rowsOf(pairOf(place(moved), place(""))), [
+        ["board/1/id", '"b1"', undefined, "changed"], ["board/1/state/", '"old"', undefined, "changed"], ["id/", "1", "1"]]);
 });
