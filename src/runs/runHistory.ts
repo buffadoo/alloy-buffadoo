@@ -29,6 +29,8 @@ export interface Run {
     running: boolean;
     commands: CommandResult[];
     notes: string[];
+    /** The text that the model prints. */
+    printed?: string;
 }
 
 const activities = /^(Generating CNF|Solving|Writing the XML file|Starting the solver)\.\.\.$/;
@@ -92,7 +94,7 @@ export class RunHistory {
     }
 
     /** Ends the check. With a card for each formula, its title becomes the title of the run. */
-    completeTraceCheck({ results, notes }: TraceCheckResults, hasCardPerFormula = false): void {
+    completeTraceCheck({ results, notes, printed }: TraceCheckResults, hasCardPerFormula = false): void {
         const [run] = this.runs, [check] = run.commands;
         if (hasCardPerFormula)
             run.title = check.title;
@@ -102,6 +104,7 @@ export class RunHistory {
             return { ...check, title: (hasCardPerFormula && formula) || check.title, outcome, states, forbiddenStep, result: [{ text, link }] };
         });
         run.notes.push(...notes);
+        run.printed = printed;
         this.complete(run, '');
     }
 

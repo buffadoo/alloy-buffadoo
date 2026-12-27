@@ -131,7 +131,7 @@ export class RunResults {
         const key = "run " + run.number, node = previousNodes.get(key)?.node ?? element("section", "");
         const cards = run.commands.map((command, place) => this.cardOf(command, run.number + "." + place, previousNodes));
         this.nodes.set(key, { node });
-        setChildren(node, [this.head(run), ...cards, ...run.notes.map(note => this.note(note))]);
+        setChildren(node, [this.head(run), ...cards, ...(run.printed ? [element("pre", "printed", run.printed)] : []), ...run.notes.map(note => this.note(note))]);
         return node;
     }
 

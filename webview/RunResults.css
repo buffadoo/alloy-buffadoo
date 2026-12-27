@@ -30,6 +30,7 @@ body { display: flex; }
     & :is(.message, .hint) { color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
     & .hint { margin-top: 14px; }
     & .trace { font-family: var(--vscode-editor-font-family); font-size: .9em; max-width: 100%; overflow-x: auto; }
+    & .printed { font-family: var(--vscode-editor-font-family); font-size: .9em; max-height: 50vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
     & .unexpected { color: var(--vscode-errorForeground); font-weight: 600; }
     & details { width: 100%; cursor: default; }
     & summary { cursor: pointer; }

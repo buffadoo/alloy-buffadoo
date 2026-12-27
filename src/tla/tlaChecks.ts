@@ -58,12 +58,22 @@ function exampleIn({ exampleFile }: ProgramEnd): TraceCheckResult[] {
     return exampleFile ? [{ formula: 'What the model can do', outcome: 'example', text: 'Click to walk through the steps.', states: '', traceFile: exampleFile }] : [];
 }
 
-/** The result for each formula, and an example. The counterexample is with the formula that it makes false. */
+/** The text that the model prints, as a part of the results. */
+function printedText(text: string): Pick<TraceCheckResults, 'printed'> {
+    return text.trim() ? { printed: text.trimEnd() } : {};
+}
+
+/**
+ * The result for each formula, and an example. The counterexample is with the formula that it makes false. The verdict
+ * is the last line of the output, after the text that the model prints.
+ */
 export function tlaResultsOf(end: ProgramEnd): TraceCheckResults {
     if (end.exitCode !== 0 && end.exitCode !== 2)
-        return { results: [resultOf(end)], notes: [] };
-    const { formulas, introduction, states, summary }: TlaVerdict = JSON.parse(end.output), warnings = warningsIn(end.errors);
+        return { results: [resultOf(end)], notes: [], ...printedText(end.output) };
+    const output = end.output.trimEnd(), verdictStart = output.lastIndexOf('\n') + 1;
+    const { formulas, introduction, states, summary }: TlaVerdict = JSON.parse(output.slice(verdictStart)), warnings = warningsIn(end.errors);
     return {
+        ...printedText(output.slice(0, verdictStart)),
         results: [...formulas.map(({ name, outcome, text }) => ({
             formula: name, outcome: outcomes[outcome], text: text.trimEnd(),
             ...(outcome === 'counterexample' ? { states: states.trimEnd(), traceFile: end.traceFile } : { states: '' })

@@ -400,6 +400,17 @@ async function scenario() {
         await command("tla.checkClosure");
         await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
     });
+    await step("show the text that a TLA+ module without variables prints", async () => {
+        const module = path.join(process.env.ALLOY_TEST_MODELS, "Sum.tla");
+        fs.writeFileSync(module, "---- MODULE Sum ----\nEXTENDS Integers, TLC\nSpec == PrintT(1 + 1) /\\ [][FALSE]_TRUE\n====\n");
+        fs.writeFileSync(module.replace(".tla", ".cfg"), "SPECIFICATION Spec\n");
+        await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
+        const before = history.runs[0].number;
+        await command("tla.checkModel");
+        const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result without variables");
+        assert.deepStrictEqual([run.title, run.printed, run.commands], ["Check Sum", "2", []]);
+        assert.match(run.notes[0], /^1 different states/);
+    });
     await step("check a module with the files of the TLA+ Toolbox", async () => {
         const folder = path.join(process.env.ALLOY_TEST_MODELS, "toolbox"), module = path.join(folder, "Lamp.tla");
         fs.mkdirSync(folder);

@@ -45,6 +45,8 @@ export function resultOf({ exitCode, output, errors, traceFile }: ProgramEnd): T
 export interface TraceCheckResults {
     results: TraceCheckResult[];
     notes: string[];
+    /** The text that the model prints. */
+    printed?: string;
 }
 
 /** The step that a verdict such as "Coarse does not allow step 3 of this trace of Detailed." names. */

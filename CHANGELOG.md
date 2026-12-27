@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.39
+
+- *Check* and *Simulate* show the text that a TLA+ model writes with `Print` and `PrintT`. Before, such a model gave an error instead of a verdict.
+- *Check* evaluates the specification and checks the formulas of a TLA+ module without variables. Before, it said that such a formula has no counterexample without a check. You can use such a module to see the value of an expression: `Spec == PrintT(1 + 1) /\ [][FALSE]_TRUE`.
+- Actions with a condition that searches a large set are checked much faster.
+
 ## 0.3.38
 
 - The TLA+ commands, their keys and the links *Check* and *Simulate* also work in the configuration file of a module. They are shown only for a `.cfg` file with a TLA+ module in the same folder.

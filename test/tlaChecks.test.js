@@ -46,6 +46,17 @@ test("a model without a counterexample has a card with an example", () => {
     assert.deepStrictEqual([checkOfModel(lamp), checkOfRandomTraces(lamp), checkOfTlaClosure(lamp)].map(check => !!check.writesExample), [true, true, false]);
 });
 
+test("the text that a model prints is not a part of the verdict", () => {
+    const output = '"a"\n{"b"}\n' + JSON.stringify(verdict({ formulas: [], summary: "1 different states.\n" })) + "\n";
+    const results = tlaResultsOf({ exitCode: 0, output, errors: "" });
+    assert.deepStrictEqual(results, { results: [], notes: ["1 different states."], printed: '"a"\n{"b"}' });
+    assert.strictEqual(tlaResultsOf({ exitCode: 1, output: "7\n", errors: "Error\n  0. No verdict: x\n" }).printed, "7");
+    const history = new RunHistory();
+    history.startTraceCheck("Check Lamp");
+    history.completeTraceCheck(results, true);
+    assert.deepStrictEqual([history.runs[0].title, history.runs[0].printed], ["Check Lamp", '"a"\n{"b"}']);
+});
+
 test("an error has its place", () => {
     assert.deepStrictEqual(tlaResultsOf({ exitCode: 1, output: "", errors: "Error\n  0. No verdict: Lamp.tla:3:4: The name x is not known\n" }),
         { results: [{ outcome: "noVerdict", text: "Lamp.tla:3:4: The name x is not known", states: "" }], notes: [] });

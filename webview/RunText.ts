@@ -19,5 +19,5 @@ export function textOfRun(run: Run, instances: CopiedInstanceOfRun[]): string {
         return ["## " + (fullTitle || title), outcomeNames[outcome] + ". " + result.map(part => part.text).join("").trim(),
             (link && states.get(link)) || visibleStates || ""].filter(part => part).join("\n\n");
     });
-    return ["# Run " + run.number + (run.title ? ": " + run.title : ""), ...commands, ...run.notes].join("\n\n") + "\n";
+    return ["# Run " + run.number + (run.title ? ": " + run.title : ""), ...commands, ...(run.printed ? [run.printed] : []), ...run.notes].join("\n\n") + "\n";
 }

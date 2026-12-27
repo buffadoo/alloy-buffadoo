@@ -136,6 +136,8 @@ When there is no counterexample, the card *What the model can do* opens an examp
 
 In the evaluator, you type a TLA+ expression and see its value in the shown state. The expression can use the names of the module and the model values of the configuration file. In the example, `IsOff` tells whether the lamp is off. `x'` is the value of the variable `x` in the next state. You cannot use temporal formulas, such as `<>IsOff`, in the evaluator.
 
+The window also shows the text that the model writes with `Print` and `PrintT`. To see the value of an expression, you can check a module without variables, with a specification such as `Spec == PrintT(1 + 1) /\ [][FALSE]_TRUE`.
+
 You cannot ask for another trace of a TLA+ model.
 
 For *Check Reachability*, you choose a definition of the module. In the example, choose `IsOff`. You get a counterexample of two states: the lamp breaks, and then it cannot be off again.
