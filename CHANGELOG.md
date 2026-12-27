@@ -7,6 +7,7 @@
 - An element of a set has the field that tells it apart as its heading, such as `id: "b1"`. This is the same field in all steps of the trace.
 - The cards with the values of a TLA+ trace stay readable in a narrow pane, for example when the source is open beside the trace. A card that is higher than the pane scrolls with the mouse wheel, and the next step starts at the top.
 - A card with *Not finished* says why: *Stopped at the first counterexample* or *Stopped at an error*.
+- For a TLA+ model that passes a variable on through two operators, Vet could leave out steps without a message, and so miss states and counterexamples. It now finds these steps.
 
 ## 0.3.41
 
