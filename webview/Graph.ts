@@ -37,4 +37,6 @@ export interface GraphState {
     details?: HTMLElement;
     graph?: Graph;
     error?: string;
+    /** Whether the values are those of a TLA+ model. */
+    isTla?: boolean;
 }

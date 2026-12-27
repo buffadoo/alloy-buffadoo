@@ -1,5 +1,6 @@
 import type { GraphPane } from "./GraphPane";
 import { tableNames } from "./ModelNames";
+import type { StateVariable } from "./View";
 
 export interface ValueChange {
     before: string;
@@ -11,9 +12,11 @@ export interface StepChange {
     kind: "" | "new" | "gone" | "changed";
     /** The sets that the atom gets into or leaves. */
     sets: Map<string, "added" | "removed">;
+    /** The fields of the atom that change, by name. */
+    fields: Map<string, StateVariable>;
 }
 
-const noChange: StepChange = { kind: "", sets: new Map() };
+const noChange: StepChange = { kind: "", sets: new Map(), fields: new Map() };
 
 // The value of a line as the server writes a change, or undefined.
 function writtenChange(value: string): ValueChange | undefined {
@@ -41,6 +44,11 @@ export class AtomChanges {
 
     stepOf(atom: string): StepChange {
         return tableNames(atom).map(name => this.steps.get(name)).find(change => change) ?? noChange;
+    }
+
+    /** The changed fields without a value in the graph, because the step only removes elements and the graph has only what changed. */
+    emptiedFieldsOf(atom: string, values: Map<string, string>): string[] {
+        return [...this.stepOf(atom).fields.keys()].filter(name => !values.has(name));
     }
 
     /** The values of the atom that differ between the two states, by name. */

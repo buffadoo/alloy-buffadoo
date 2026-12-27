@@ -358,7 +358,8 @@ async function scenario() {
         await until(() => vscode.window.activeTextEditor?.document.fileName.endsWith("Books.tla"), "editor of the module");
         const before = history.runs[0].number;
         await command("tla.checkModel");
-        await checked(before + 1, "Deadlock", "noCounterexample");
+        await finished(before + 1);
+        assert.match(JSON.stringify(history.runs[0]), /ASSUME has no counterexample/);
         assert.strictEqual(fs.readFileSync(pathOf("books.csv"), "utf8"), "3 0\n");
     });
     await step("check a TLA+ module", async () => {
@@ -401,10 +402,13 @@ async function scenario() {
         await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
     });
     await step("show the text that a TLA+ module without variables prints", async () => {
+        // Without the other columns, the module that is shown is the active editor.
+        await vscode.commands.executeCommand("workbench.action.closeEditorsInOtherGroups");
         const module = path.join(process.env.ALLOY_TEST_MODELS, "Sum.tla");
         fs.writeFileSync(module, "---- MODULE Sum ----\nEXTENDS Integers, TLC\nSpec == PrintT(1 + 1) /\\ [][FALSE]_TRUE\n====\n");
         fs.writeFileSync(module.replace(".tla", ".cfg"), "SPECIFICATION Spec\n");
         await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
+        await until(() => vscode.window.activeTextEditor?.document.fileName === module, "editor of the module");
         const before = history.runs[0].number;
         await command("tla.checkModel");
         const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result without variables");
@@ -418,6 +422,7 @@ async function scenario() {
         fs.writeFileSync(path.join(folder, "MC.tla"), "---- MODULE MC ----\nEXTENDS Lamp, TLC\nconst_1 == 3\n====\n");
         fs.writeFileSync(path.join(folder, "MC.cfg"), "CONSTANT MaxPresses <- const_1\nSPECIFICATION Spec\nINVARIANT OnAfterPress\n");
         await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
+        await until(() => vscode.window.activeTextEditor?.document.fileName === module, "editor of the module");
         const before = history.runs[0].number;
         await command("tla.checkModel");
         const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result with the Toolbox files");

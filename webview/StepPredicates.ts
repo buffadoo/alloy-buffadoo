@@ -1,5 +1,6 @@
 import { element, textButton, textSpan } from "./Elements";
 import { isModern } from "./Look";
+import { shortTextOf } from "./TlaValue";
 import { endText, isStill, lastStateOf, namedPredicates, stepTexts } from "./TraceSteps";
 import type { Trace } from "./View";
 
@@ -15,6 +16,11 @@ function callOf(text: string): PredicateCall {
     return at < 0 ? { text, name: text, atoms: "" } : { text, name: text.slice(0, at), atoms: text.slice(at + 1, -1) };
 }
 
+/** The arguments, those of a TLA+ action without the parts that are inside other parts. */
+function shownAtoms({ atoms }: PredicateCall, isTla?: boolean): string {
+    return isTla ? shortTextOf(atoms) : atoms;
+}
+
 function predicateTooltip({ text, atoms }: PredicateCall, isTla?: boolean): string {
     if (isTla)
         return text + "\nThis action of the model makes the step." + (atoms ? " The values are its arguments." : "");
@@ -26,7 +32,7 @@ function predicateSpan(call: PredicateCall, isTla?: boolean): HTMLElement {
     const { text, name, atoms } = call, predicate = textSpan(isModern() ? "" : text, "predicate");
     predicate.title = predicateTooltip(call, isTla);
     if (isModern())
-        predicate.append(textSpan(name, "action"), atoms ? "[" + atoms + "]" : "");
+        predicate.append(textSpan(name, "action"), atoms ? (isTla ? "(" + shortTextOf(atoms) + ")" : "[" + atoms + "]") : "");
     return predicate;
 }
 
@@ -66,7 +72,7 @@ function stepName(call: PredicateCall, isTla?: boolean): HTMLElement {
     const { name, atoms } = call, div = document.createElement("div");
     div.className = "stepName";
     div.title = predicateTooltip(call, isTla) + "\nDouble-click to go to it in the model.";
-    div.append(textSpan(name, "action"), ...(atoms ? [textSpan(atoms, "atoms")] : []));
+    div.append(textSpan(name, "action"), ...(atoms ? [textSpan(shownAtoms(call, isTla), "atoms")] : []));
     return div;
 }
 

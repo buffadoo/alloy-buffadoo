@@ -2,7 +2,7 @@ import { textSpan } from "./Elements";
 import type { GraphLinks } from "./GraphLinks";
 import type { ShownInstance } from "./ShownInstance";
 import { type StepChanges, kindsOfAtoms } from "./StepChanges";
-import { changeLine, fieldLine, foldLine, lineOfName, linesOfAtom } from "./TableLines";
+import { changeLine, fieldLine, foldLine, lineOfName, linesOfAtom, linesOfParts } from "./TableLines";
 import type { OpenedParts } from "./VariableTree";
 import type { StateVariable, Trace } from "./View";
 import type { VizCards } from "./VizCards";
@@ -34,8 +34,8 @@ export class ChangesTable {
             this.fill(table, trace, state);
             this.onFold();
         });
-        table.replaceChildren(...this.linesOf(open, changed), ...(others.length > 0 ? [othersLine] : []),
-            ...(isOpen ? this.linesOf(others, changed) : []));
+        table.replaceChildren(...this.linesOf(open, changed, trace), ...(others.length > 0 ? [othersLine] : []),
+            ...(isOpen ? this.linesOf(others, changed, trace) : []));
         if (table.querySelector(".before:not(:empty)"))
             table.prepend(changeLine("header", "", ["Before"], ["After"]));
         else
@@ -44,7 +44,7 @@ export class ChangesTable {
 
     // The lines of the changes in the list: for each atom its name, marked when
     // it is new or gone, its fields, and the sets that it got into or left.
-    private linesOf(list: StateVariable[], changed: StateVariable[]): HTMLTableRowElement[] {
+    private linesOf(list: StateVariable[], changed: StateVariable[], { isTla }: Trace): HTMLTableRowElement[] {
         const kindOf = kindsOfAtoms(changed), lines = new Map<string, HTMLTableRowElement[]>();
         const add = (atom: string, ...ofAtom: HTMLTableRowElement[]) => lines.set(atom, [...lines.get(atom) ?? [], ...ofAtom]);
         const addSet = (atoms: string[], name: string, before: string, after: string) => atoms.forEach(atom =>
@@ -54,7 +54,8 @@ export class ChangesTable {
             addSet(removed, name, "yes", "no");
         }
         for (const field of list.filter(v => !v.isSig))
-            add(field.atom, kindOf(field.atom) === "changed" ? fieldLine(field) : changeLine("field", field.field, field.removed, field.added));
+            add(field.atom, ...(isTla ? linesOfParts(field) :
+                [kindOf(field.atom) === "changed" ? fieldLine(field) : changeLine("field", field.field, field.removed, field.added)]));
         return [...lines].flatMap(([atom, ofAtom]) => linesOfAtom(atom, [this.nameLine(atom, kindOf(atom)), ...ofAtom]));
     }
 

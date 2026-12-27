@@ -17,7 +17,7 @@ export class StateGraphs {
         if (!trace || panes.length !== 2)
             return panes;
         return stateTitles(trace).map(({ text, tooltip, state }, i) =>
-            ({ ...panes[i], title: text, tooltip, details: this.allValues(trace, state, i) }));
+            ({ ...panes[i], title: text, tooltip, isTla: trace.isTla, details: this.allValues(trace, state, i) }));
     }
 
     // The button that shows all values of a state in a list over its graph.

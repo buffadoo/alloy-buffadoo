@@ -1,16 +1,12 @@
 import type { AtomChanges, StepChange, ValueChange } from "./AtomChanges";
 import type { BoxContent } from "./BoxContent";
+import type { CardActions } from "./CardActions";
 import { element } from "./Elements";
 import type { Box } from "./Graph";
 import type { GraphPane } from "./GraphPane";
-
-/** What the cards of all panes have in common. */
-export interface CardActions {
-    /** The atoms of which all values are shown. */
-    readonly opened: ReadonlySet<string>;
-    toggleValues(atom: string): void;
-    highlight(atom: string | null): void;
-}
+import { splitOutsideBrackets } from "./TlaValue";
+import { type PartChange, changedPartsOfVariable, partsChangedByStep } from "./TlaValueChanges";
+import { TlaValueTree } from "./TlaValueTree";
 
 // The colour of the card of a box: its border, or its inside when the border is black.
 function cardColor({ border, fill }: Box): string {
@@ -77,16 +73,30 @@ export class PaneCards {
 
     // The values that changed, and the others folded when there are many.
     private valueElements(atom: string, values: Map<string, string>): HTMLElement[] {
-        const changed = this.changes.valuesOf(atom), [first, unchanged] = [true, false].map(isChanged =>
-            [...values.keys()].filter(name => changed.has(name) === isChanged));
+        const changed = this.changes.valuesOf(atom), emptied = this.isAfter && this.pane.isTla ? this.changes.emptiedFieldsOf(atom, values) : [];
+        const [first, unchanged] = [true, false].map(isChanged => [...values.keys()].filter(name => changed.has(name) === isChanged));
         const isLong = unchanged.length > PaneCards.mostValues, isFolded = isLong && !this.actions.opened.has(atom);
         const shown = isFolded ? unchanged.slice(0, PaneCards.valuesWhenFolded) : unchanged;
-        const cells = [...first, ...shown].flatMap(name =>
-            [element("span", "name", name), valueElement(values.get(name)!, this.isAfter ? changed.get(name) : undefined)]);
+        const cells = [...first, ...emptied, ...shown].flatMap(name =>
+            [element("span", "name", name), this.valueElement(atom, name, values.get(name) ?? "")]);
         const rows: HTMLElement[] = cells.length > 0 ? [element("div", "values", ...cells)] : [];
         if (isLong)
             rows.push(this.foldButton(atom, isFolded ? unchanged.length - shown.length + " more values" : "Fewer values"));
         return rows;
+    }
+
+    private valueElement(atom: string, name: string, value: string): HTMLElement {
+        const change = this.isAfter ? this.changes.valuesOf(atom).get(name) ?? (value ? undefined : { before: "", after: "" }) : undefined;
+        if (!this.pane.isTla)
+            return valueElement(value, change);
+        const tree = new TlaValueTree(atom + "\n" + name, this.actions.foldedParts);
+        return element("div", "value", ...(change ? tree.ofChanges(this.changedParts(atom, name, change)) : tree.ofValues(splitOutsideBrackets(value, ", "))));
+    }
+
+    // The graph can have only the changed elements of a set, and the field in the trace has all.
+    private changedParts(atom: string, name: string, { before, after }: ValueChange): PartChange[] {
+        const field = this.changes.stepOf(atom).fields.get(name);
+        return field ? partsChangedByStep(field) : changedPartsOfVariable(splitOutsideBrackets(before, ", "), splitOutsideBrackets(after, ", "));
     }
 
     private foldButton(atom: string, text: string): HTMLElement {

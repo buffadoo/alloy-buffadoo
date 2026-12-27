@@ -47,7 +47,7 @@ export class StepChanges {
             return changes;
         const { changed, open, isOpen } = this.partsOf(trace, trace.before + 1), kindOf = kindsOfAtoms(changed);
         const changeOf = (atom: string) => {
-            const change = changes.get(atom) ?? { kind: kindOf(atom), sets: new Map() };
+            const change = changes.get(atom) ?? { kind: kindOf(atom), sets: new Map(), fields: new Map() };
             changes.set(atom, change);
             return change;
         };
@@ -56,7 +56,7 @@ export class StepChanges {
                 for (const part of ["added", "removed"] as const)
                     variable[part].forEach(atom => changeOf(atom).sets.set(variable.name, part));
             else
-                changeOf(variable.atom);
+                changeOf(variable.atom).fields.set(variable.field, variable);
         return changes;
     }
 

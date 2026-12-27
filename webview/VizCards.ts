@@ -4,6 +4,7 @@
 import { AtomChanges, type StepChange } from "./AtomChanges";
 import type { GraphState } from "./Graph";
 import { GraphArrows } from "./GraphArrows";
+import type { FoldedParts } from "./CardActions";
 import { sigOf } from "./GraphFilter";
 import { GraphPane } from "./GraphPane";
 import { GraphView } from "./GraphView";
@@ -20,6 +21,8 @@ export class VizCards {
     onPoint: (names: string[]) => void = () => {};
     /** The atoms of which the user opened the values. */
     readonly opened = new Set<string>();
+    private readonly folded = new Set<string>();
+    readonly foldedParts: FoldedParts = { has: part => this.folded.has(part), toggle: part => this.toggle(this.folded, part) };
     private readonly moved = new Map<string, Point>();
     private graphs: GraphState[] = [];
     private stepChanges = new Map<string, StepChange>();
@@ -75,8 +78,12 @@ export class VizCards {
     }
 
     toggleValues(atom: string): void {
-        if (!this.opened.delete(atom))
-            this.opened.add(atom);
+        this.toggle(this.opened, atom);
+    }
+
+    private toggle(names: Set<string>, name: string): void {
+        if (!names.delete(name))
+            names.add(name);
         this.showAgain();
     }
 

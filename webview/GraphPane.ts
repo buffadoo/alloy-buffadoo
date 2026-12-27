@@ -30,6 +30,7 @@ export class GraphPane {
     readonly world = element("div", "world", this.svg);
     readonly div = element("div", "card-pane", this.world);
     readonly graph: Graph;
+    readonly isTla: boolean;
     readonly boxes: Map<string, { box: Box, content: BoxContent }>;
     /** The cards of all atoms, and those that are not inside another card. */
     readonly cards = new Map<string, HTMLElement>();
@@ -40,6 +41,7 @@ export class GraphPane {
             this.div.append(paneTitle(state));
         if (state.graph === undefined)
             this.div.append(element("pre", "pane-error", state.error || ""));
+        this.isTla = state.isTla ?? false;
         this.graph = state.graph || { boxes: [], edges: [] };
         this.boxes = new Map(allBoxes(this.graph.boxes).map(box => [box.atom, { box, content: new BoxContent(box) }]));
     }
