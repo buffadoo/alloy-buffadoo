@@ -25,12 +25,12 @@ const resultsOf = (exitCode, more, end) => tlaResultsOf({ exitCode, output: JSON
 
 test("the counterexample is with the formula that it makes false", () => {
     const { results, notes } = resultsOf(2, {
-        formulas: [["NeverOn", "counterexample", "NeverOn is false in the last of these states:\n"], ["Deadlock", "notFinished", "The search stopped before the end.\n"]],
+        formulas: [["NeverOn", "counterexample", "NeverOn is false in the last of these states:\n"], ["Deadlock", "notFinished", "Stopped at the first counterexample.\n"]],
         states: states + "\n", summary: "The search stopped here, after 2 different states.\n"
     }, { traceFile: "/tmp/trace.xml" });
     assert.deepStrictEqual(results, [
         { formula: "NeverOn", outcome: "counterexample", text: "NeverOn is false in the last of these states:", states, traceFile: "/tmp/trace.xml" },
-        { formula: "Deadlock", outcome: "stopped", text: "The search stopped before the end.", states: "" }]);
+        { formula: "Deadlock", outcome: "stopped", text: "Stopped at the first counterexample.", states: "" }]);
     assert.deepStrictEqual(notes, ["The search stopped here, after 2 different states."]);
 });
 
