@@ -1,6 +1,7 @@
 // The graphs of the modern theme: the server sends the boxes and the arrows
 // without places, and the page shows the boxes as cards. The graphs before and
 // after a step have the same layout, so that an atom is at the same place in both.
+import { alignRows } from "./AlignedRows";
 import { AtomChanges, type StepChange } from "./AtomChanges";
 import type { GraphState } from "./Graph";
 import { GraphArrows } from "./GraphArrows";
@@ -94,6 +95,11 @@ export class VizCards {
             new PaneMouse(pane, this.view, (atom, distance) => this.moveCard(atom, distance));
             new PaneCards(pane, changes, i === 1, this).add();
         });
+        for (const [atom, card] of panes[0]?.roots ?? []) {
+            const other = panes[1]?.roots.get(atom);
+            if (other)
+                alignRows(card, other);
+        }
         this.arrows = new GraphArrows(panes, changes);
         this.layout();
     }
@@ -116,7 +122,7 @@ export class VizCards {
         const sizes = new Map<string, Size>();
         for (const [atom, card] of this.panes.flatMap(({ roots }) => [...roots])) {
             const { w, h } = sizes.get(atom) ?? { w: 0, h: 0 };
-            sizes.set(atom, { w: Math.max(w, card.offsetWidth + 2), h: Math.max(h, card.offsetHeight) });
+            sizes.set(atom, { w: Math.max(w, card.offsetWidth + (card.style.width ? 0 : 2)), h: Math.max(h, card.offsetHeight) });
         }
         return sizes;
     }

@@ -1,7 +1,9 @@
 // The lines of the tables with the changes of a step and with the lasting values.
 import { element, textSpan } from "./Elements";
 import type { FoldedParts } from "./FoldedParts";
-import { partsChangedByStep } from "./TlaValueChanges";
+import { TlaStepValues } from "./TlaStepValues";
+import type { TlaTraceValues } from "./TlaTraceValues";
+import { changeByStep } from "./TlaValueChanges";
 import { TlaValueTree } from "./TlaValueTree";
 import type { StateVariable } from "./View";
 
@@ -51,11 +53,11 @@ export function fieldLine({ field, values, added, removed }: StateVariable): HTM
 }
 
 /** What the step changes of the variable of a TLA+ model: its value, or the nested parts of its value. */
-export function lineOfTlaVariable(variable: StateVariable, folded: FoldedParts): HTMLTableRowElement {
-    const { name, field } = variable, changes = partsChangedByStep(variable);
+export function lineOfTlaVariable(variable: StateVariable, folded: FoldedParts, traceValues: TlaTraceValues): HTMLTableRowElement {
+    const { name, field } = variable, { changes } = changeByStep(variable, traceValues);
     if (changes.every(({ path, before, after, hasElements }) => path.length === 0 && !hasElements && [...before, ...after].every(value => value.isSimple)))
         return fieldLine(variable);
-    const line = changeLine("field inside", field, [], []), cell = element("td", "nested", ...new TlaValueTree(name, folded).ofChanges(changes));
+    const line = changeLine("field inside", field, [], []), cell = element("td", "nested", ...new TlaValueTree(name, folded, new TlaStepValues(traceValues)).ofChanges(changes));
     line.replaceChildren(line.cells[0], cell);
     return line;
 }

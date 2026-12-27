@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.42
+
+- The *Before* and *After* cards have the same rows at the same height, and each value that the step changes is highlighted in both. A value that is absent before or after the step is a dash. The list of steps has the changes with the old and the new value.
+- For a TLA+ model, the nested parts that a step does not change are folded in both cards, and you open them with a click.
+- An element of a set has the field that tells it apart as its heading, such as `id: "b1"`. This is the same field in all steps of the trace.
+
 ## 0.3.41
 
 - When a TLA+ model has an expression without a value, the card has the label *Error in the model* and always shows the message with its place. Before, the label was *Counterexample found*, and the message could be hidden until you clicked the card.

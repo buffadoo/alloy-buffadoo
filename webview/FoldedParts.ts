@@ -1,16 +1,16 @@
-/** The parts of values that the user folded. */
+/** The parts of values that the user folded or opened. */
 export class FoldedParts {
-    private readonly names = new Set<string>();
+    private readonly chosen = new Map<string, boolean>();
 
     constructor(private readonly onChange: () => void) {}
 
-    has(name: string): boolean {
-        return this.names.has(name);
+    /** Whether the part is folded, which is the given value until the user clicks it. */
+    isFolded(part: string, atStart: boolean): boolean {
+        return this.chosen.get(part) ?? atStart;
     }
 
-    toggle(name: string): void {
-        if (!this.names.delete(name))
-            this.names.add(name);
+    setFolded(part: string, isFolded: boolean): void {
+        this.chosen.set(part, isFolded);
         this.onChange();
     }
 }

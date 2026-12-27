@@ -24,11 +24,13 @@ function writtenChange(value: string): ValueChange | undefined {
     return at < 0 ? undefined : { before: value.slice(0, at), after: value.slice(at + 3) };
 }
 
-// The values that differ, by name. Without values before, only those that the
-// server writes as a change.
+// The values that differ, by name, where an absent value has no text. Without values
+// before, only those that the server writes as a change.
 function changedValues(before: Map<string, string> | undefined, after: Map<string, string>): Map<string, ValueChange> {
-    const changes = [...after].map(([name, value]): [string, ValueChange] =>
-        [name, writtenChange(value) ?? { before: before?.get(name) ?? value, after: value }]);
+    const changes = [...new Set([...before?.keys() ?? [], ...after.keys()])].map((name): [string, ValueChange] => {
+        const value = after.get(name) ?? "";
+        return [name, writtenChange(value) ?? { before: before ? before.get(name) ?? "" : value, after: value }];
+    });
     return new Map(changes.filter(([, change]) => change.before !== change.after));
 }
 
@@ -44,11 +46,6 @@ export class AtomChanges {
 
     stepOf(atom: string): StepChange {
         return tableNames(atom).map(name => this.steps.get(name)).find(change => change) ?? noChange;
-    }
-
-    /** The changed fields without a value in the graph, because the step only removes elements and the graph has only what changed. */
-    emptiedFieldsOf(atom: string, values: Map<string, string>): string[] {
-        return [...this.stepOf(atom).fields.keys()].filter(name => !values.has(name));
     }
 
     /** The values of the atom that differ between the two states, by name. */

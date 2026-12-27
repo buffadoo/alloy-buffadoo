@@ -51,6 +51,7 @@ body.modern #paneTitles > span + span { border-color: var(--line); }
 .values .value { overflow-wrap: anywhere; }
 .tla-value + .tla-value, .tla-change + .tla-change { margin-top: 3px; padding-top: 3px; border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
 .tla-inside { margin-left: 4px; padding-left: 10px; border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.changed-value { width: fit-content; background: color-mix(in srgb, var(--changed, #c98a1b) 38%, transparent); border-radius: 3px; }
 .tla-change { display: flex; gap: 5px; }
 .tla-change.new { font-weight: 600; }
 .tla-fold { padding: 0; border: none; background: none; color: var(--muted); font: inherit; cursor: pointer; margin-right: 6px; }

@@ -46,6 +46,10 @@ export class TlaValue {
         return this.kind === "set";
     }
 
+    get isRecord(): boolean {
+        return this.kind === "record";
+    }
+
     get isSequence(): boolean {
         return this.kind === "sequence";
     }
@@ -59,19 +63,23 @@ export class TlaValue {
         return this.parts.every(([, { parts }]) => parts.length === 0);
     }
 
+    /** The part with the name, or undefined. */
+    part(name: string): TlaValue | undefined {
+        return this.parts.find(([part]) => part === name)?.[1];
+    }
+
+    hasKindOf({ kind }: TlaValue): boolean {
+        return this.kind === kind;
+    }
+
     /** The value of a field of a record, or undefined. */
     field(name: string): TlaValue | undefined {
-        return this.kind === "record" ? this.parts.find(([field]) => field === name)?.[1] : undefined;
+        return this.kind === "record" ? this.part(name) : undefined;
     }
 
     /** Whether the other value has parts with the same names. */
     hasPartsOf({ kind, parts }: TlaValue): boolean {
         return this.kind === kind && !this.isSimple && this.parts.map(([name]) => name).join("\n") === parts.map(([name]) => name).join("\n");
-    }
-
-    /** How the path to a part continues, as in ".state" and "[1]". */
-    pathTo(part: string): string {
-        return this.kind === "record" ? "." + part : "[" + part + "]";
     }
 
     /** The text in which the parts inside the parts are left out. The only element of a set or sequence is no such part. */
