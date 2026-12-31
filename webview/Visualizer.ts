@@ -22,6 +22,7 @@ import { StateGraphs } from "./StateGraphs";
 import { StepChanges } from "./StepChanges";
 import { StepPredicates } from "./StepPredicates";
 import { StepsColumn } from "./StepsColumn";
+import { SequenceView } from "./SequenceView";
 import { type TextsToMeasure, measure } from "./TextMeasures";
 import { TextViews } from "./TextViews";
 import { ThemePanel } from "./ThemePanel";
@@ -83,6 +84,7 @@ export class Visualizer {
     private readonly titles: PaneTitles;
     private readonly stateGraphs: StateGraphs;
     private readonly textViews: TextViews;
+    private readonly sequenceView: SequenceView;
     private readonly themePanel: ThemePanel;
     private readonly evaluatorPanel: EvaluatorPanel;
     private readonly exportDialog: ExportDialog;
@@ -126,6 +128,7 @@ export class Visualizer {
         predicates.onFold = () => this.titles.show(instance.trace, instance.view!.panes.length);
         this.stateGraphs = new StateGraphs(tree);
         this.textViews = new TextViews(instance);
+        this.sequenceView = new SequenceView(instance);
         this.themePanel = new ThemePanel(instance);
         this.evaluatorPanel = new EvaluatorPanel(instance);
         this.exportDialog = new ExportDialog(extension);
@@ -155,7 +158,7 @@ export class Visualizer {
     }
 
     private show(view: View): void {
-        const isGraph = view.mode === "viz", { variables: trace, panes } = view;
+        const isGraph = view.mode === "viz", isSequence = view.mode === "sequence", { variables: trace, panes } = view;
         this.instance.replace(view);
         this.window.classList.remove("empty");
         if (isModern())
@@ -166,14 +169,15 @@ export class Visualizer {
         this.windowMenu.show(view.windowMenu);
         elementById("zoom").classList.toggle("on", isGraph);
         this.panes.setVisible(isGraph);
-        this.textViews.setVisible(!isGraph);
+        this.textViews.setVisible(!isGraph && !isSequence);
         this.panes.makePanes(panes.length);
         this.titles.show(isGraph ? trace : null, panes.length);
         this.showGraphs(view, isGraph);
         this.steps.show(trace);
         this.typePanels.show(isGraph ? view.typePanels : []);
         this.textViews.show(view);
-        if (isModern() && !isGraph)
+        this.sequenceView.show(view);
+        if (isModern() && !isGraph && !isSequence)
             this.titles.show(trace, this.textViews.count);
         this.themePanel.show(view.settingsOpen === 1 ? view.themePanel : null);
         this.evaluatorPanel.show(view.evaluator);

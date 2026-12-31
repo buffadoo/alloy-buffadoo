@@ -6,9 +6,10 @@ export class BoxContent {
     readonly kind: string;
     readonly title: string;
     readonly notes: string[] = [];
-    readonly values = new Map<string, string>();
+    readonly values: Map<string, string>;
 
-    constructor({ atom, lines, titleLine }: Box) {
+    constructor({ atom, lines, titleLine, values }: Box) {
+        this.values = new Map(values);
         const texts = lines.map(withoutModulePaths);
         this.kind = texts.slice(0, titleLine).join(" ");
         this.title = texts[titleLine] || atom;

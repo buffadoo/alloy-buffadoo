@@ -1,0 +1,87 @@
+import { element, textSpan } from "./Elements";
+import { SequenceChanges } from "./SequenceChanges";
+import { SequenceColumns, type ThingChange } from "./SequenceColumns";
+import type { ShownInstance } from "./ShownInstance";
+import { stepNameText } from "./StepPredicates";
+import { TlaTraceValues } from "./TlaTraceValues";
+import { lastStateOf, stepCount } from "./TraceSteps";
+import type { Sequence, Trace } from "./View";
+
+// The words of a text such as "WaitingBeforeBridge" or "log_index", between which a line can end.
+function wordsOf(name: string): (Node | string)[] {
+    return name.split(/(?<=[a-z])(?=[A-Z])|(?<=_)/).flatMap(word => [document.createElement("wbr"), word]);
+}
+
+/** The steps of a trace below each other, with their arrows between the columns of the things. */
+export class SequenceDiagram {
+    readonly div = element("div", "sequence-diagram");
+
+    constructor(private readonly instance: ShownInstance) {
+        // The first click makes the rows again, so the diagram gets the double click.
+        this.div.addEventListener("dblclick", () => instance.post("openStepSource"));
+        this.div.addEventListener("mousedown", event => {
+            if (event.detail > 1)
+                event.preventDefault();
+        });
+    }
+
+    show(sequence: Sequence, trace: Trace): void {
+        const columns = new SequenceColumns(sequence, state => state === lastStateOf(trace) ? trace.loop : state + 1,
+            new SequenceChanges(trace.isTla ? TlaTraceValues.of(trace) : undefined)), { headings } = columns;
+        const steps = Array.from({ length: stepCount(trace) }, (_, step) => this.stepRow(sequence, trace, step, columns));
+        const heads = element("div", "sequence-heads", ...headings.map(({ name, group, color }) => {
+            const head = element("div", color ? "card" : "card plain", element("div", "card-title", ...wordsOf(name)), ...(group ? [element("div", "card-kind", ...wordsOf(group))] : []));
+            head.style.setProperty("--hue", color ?? "");
+            return head;
+        }));
+        const lines = element("div", "sequence-lines", ...headings.map(() => element("div", "")));
+        const scroll = this.div.scrollTop, content = element("div", "sequence-content", heads, element("div", "sequence-steps", lines, ...steps));
+        content.style.setProperty("--columns", String(headings.length));
+        this.div.replaceChildren(content);
+        this.div.scrollTop = scroll;
+        const shown = steps[trace.before];
+        shown?.scrollIntoView({ block: "nearest" });
+        shown?.querySelector(".step-name")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    private stepRow(sequence: Sequence, trace: Trace, step: number, columns: SequenceColumns): HTMLElement {
+        const arrows = sequence.steps[step], name = stepNameText(trace, step), changes = columns.changesOf(step);
+        const row = element("div", "sequence-step", textSpan(String(step + 1), "label"),
+            ...(arrows.length > 0 ? arrows.map(({ from, to }, i) => this.arrow(columns.middleOf(from), columns.middleOf(to), i === 0 ? name : ""))
+                : [element("div", "sequence-changes", ...this.ownArrows(columns, changes, name))]),
+            element("div", "sequence-changes", ...changes.map(change => this.change(columns, change))));
+        row.title = name + "\nDouble-click to go to it in the model.";
+        row.classList.toggle("shown", trace.before === step);
+        row.addEventListener("click", () => this.instance.showStep(step));
+        return row;
+    }
+
+    private arrow(from: number, to: number, name: string): HTMLElement {
+        const div = element("div", from < to ? "sequence-arrow" : "sequence-arrow to-left", element("span", "step-name", ...wordsOf(name)));
+        Object.assign(div.style, { marginLeft: Math.min(from, to) + "%", width: Math.abs(from - to) + "%" });
+        return div;
+    }
+
+    // A step that uses no other thing has an arrow from each thing that it changes back to it.
+    private ownArrows(columns: SequenceColumns, changes: ThingChange[], name: string): HTMLElement[] {
+        const nameSpan = element("span", "step-name", ...wordsOf(name));
+        if (changes.length === 0)
+            return [element("div", "sequence-own still", nameSpan)];
+        return changes.map(({ thing }, i) => {
+            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []));
+            this.placeInColumn(div, columns, thing);
+            return div;
+        });
+    }
+
+    private change(columns: SequenceColumns, { thing, texts }: ThingChange): HTMLElement {
+        const div = element("div", "sequence-change", ...texts.map(text => element("div", "", ...wordsOf(text))));
+        div.title = texts.join("\n");
+        this.placeInColumn(div, columns, thing);
+        return div;
+    }
+
+    private placeInColumn(div: HTMLElement, columns: SequenceColumns, thing: number): void {
+        div.style.gridColumn = String(columns.numberOf(thing) + 1);
+    }
+}

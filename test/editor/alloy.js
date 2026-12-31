@@ -92,6 +92,16 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
     const showStep = state => visualizer.actionsOfPage.get("vizAction")({ id: visualizer.shownId, action: "showState", state });
     const columnsWithModel = () => vscode.window.visibleTextEditors
         .filter(({ document }) => document.fileName === file.fsPath).map(({ viewColumn }) => viewColumn);
+    await step("show the steps as a sequence", async () => {
+        const setMode = mode => visualizer.actionsOfPage.get("vizAction")({ id: visualizer.shownId, action: "mode", mode });
+        const viewIn = mode => until(() => visualizer.viewMessages.findLast(({ method, data }) => method === "showViz" && data.mode === mode)?.data, "view " + mode);
+        await setMode("sequence");
+        const { sequence, variables } = await viewIn("sequence");
+        assert.ok(sequence.things.some(({ name }) => name.startsWith("Light")), JSON.stringify(sequence.things));
+        assert.deepStrictEqual([sequence.states.length, sequence.steps.length], [variables.states.length, variables.states.length]);
+        await setMode("viz");
+        assert.strictEqual((await viewIn("viz")).sequence, null);
+    });
     await step("leave the model closed until a double click on a step", async () => {
         const { panel, stepHighlight, actionsOfPage } = visualizer;
         await vscode.commands.executeCommand("workbench.action.closeActiveEditor");

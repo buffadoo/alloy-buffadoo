@@ -6,10 +6,10 @@ import type { ShownInstance } from "./ShownInstance";
 import type { Toolbar } from "./Toolbar";
 import { toolbarButtons } from "./ToolbarButtons";
 import { isEndOfTrace, lastStateOf, stepCount } from "./TraceSteps";
-import type { ActionItem, Trace, View } from "./View";
+import type { ActionItem, Trace, View, ViewMode } from "./View";
 import { withoutModulePaths } from "./ModelNames";
 
-const viewNames: { [mode: string]: string } = { viz: "Graph", table: "Table", tree: "Tree", txt: "Text" };
+const viewNames: { [mode: string]: string } = { viz: "Graph", table: "Table", tree: "Tree", txt: "Text", sequence: "Sequence" };
 const newNames = ["path", "next", "config", "init", "fork"];
 // The buttons that the modern look has in the menu "\u22ef" or as the steps.
 const namesInMenu = ["magicLayout", "loadTheme", "saveTheme", "saveThemeAs", "resetTheme"], namesOfSteps = ["navLeft", "navRight"];
@@ -17,6 +17,11 @@ const otherNames: { [name: string]: string | undefined } = { closeTheme: "Close 
 
 function sentenceCase(text: string): string {
     return text.charAt(0) + text.slice(1).toLowerCase();
+}
+
+// The toolbar of the server is that of Java's Alloy, which does not have this view.
+function sequenceButton(mode: ViewMode): ActionItem {
+    return { name: "sequence", text: "Sequence", visible: true, enabled: mode !== "sequence" };
 }
 
 /** The toolbar of the modern look: the views, the steps of a trace, and the other buttons. */
@@ -30,7 +35,7 @@ export class ModernToolbar {
     }
 
     show(view: View): void {
-        const { variables: trace, mode } = view, visible = view.toolbar.filter(b => b.visible);
+        const { variables: trace, mode } = view, visible = [...view.toolbar.filter(b => b.visible), ...(trace ? [sequenceButton(mode)] : [])];
         const named = (names: string[]) => names.flatMap(name => visible.find(b => b.name === name) ?? []);
         const views = named(Object.keys(viewNames)).map(b => {
             const button = this.buttonOf(b, viewNames[b.name]);

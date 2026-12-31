@@ -26,6 +26,10 @@ function predicateTooltip({ text, atoms }: PredicateCall, isTla?: boolean): stri
         (atoms ? " The atoms are its arguments." : "");
 }
 
+function argumentsOf({ atoms }: PredicateCall, isTla?: boolean): string {
+    return isTla ? "(" + atoms + ")" : "[" + atoms + "]";
+}
+
 // The arguments of a TLA+ action with their nested parts, when one of them has parts.
 function nestedArguments({ name, atoms }: PredicateCall, trace: Trace, folded: FoldedParts): HTMLElement[] {
     const values = splitOutsideBrackets(atoms, ", ");
@@ -37,7 +41,7 @@ function predicateSpan(call: PredicateCall, trace: Trace, folded: FoldedParts): 
     predicate.title = predicateTooltip(call, isTla);
     if (!isModern())
         return predicate;
-    const nested = isTla ? nestedArguments(call, trace, folded) : [], short = isTla ? "(" + atoms + ")" : "[" + atoms + "]";
+    const nested = isTla ? nestedArguments(call, trace, folded) : [], short = argumentsOf(call, isTla);
     predicate.append(textSpan(name, "action"), ...(nested.length > 0 || !atoms ? nested : [short]));
     return predicate;
 }
@@ -61,6 +65,13 @@ function endSpan(trace: Trace): HTMLElement {
     const span = textSpan(trace.order || trace.hasEnd ? endText(trace) : "Nothing changes after this", "unnamed");
     span.title = trace.hasEnd ? "The trace has no more steps" : trace.order ? "The order of the model ends here" : "The trace stays in the last state";
     return span;
+}
+
+/** The names of a step on one line, or what the page tells of a step without a name. */
+export function stepNameText(trace: Trace, before: number): string {
+    const calls = namedPredicates(trace, before).names.map(callOf);
+    const names = calls.map(call => call.atoms ? call.name + argumentsOf(call, trace.isTla) : call.name);
+    return [...names, ...noteOfStep(trace, before, names).map(note => note.textContent)].join(", ");
 }
 
 // The names of a step, each with its arguments and the text of the model below it.

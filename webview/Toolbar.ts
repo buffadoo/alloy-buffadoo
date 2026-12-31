@@ -29,7 +29,7 @@ export class Toolbar {
     // Does what the button with the name does.
     click(name: string, button: HTMLElement): void {
         const themeItem = Toolbar.themeItems[name];
-        if (["viz", "txt", "table", "tree"].includes(name))
+        if (["viz", "txt", "table", "tree", "sequence"].includes(name))
             this.instance.sendAction({ action: "mode", mode: name });
         else if (name === "projection")
             this.projectionMenus.openProjection(button);

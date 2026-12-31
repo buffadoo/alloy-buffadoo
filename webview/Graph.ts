@@ -12,6 +12,8 @@ export interface Box {
     border: string;
     isBold: boolean;
     parts: Box[];
+    /** The values by name, when they are not in the lines. */
+    values?: [string, string][];
 }
 
 export interface Arrow {

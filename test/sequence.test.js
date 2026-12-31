@@ -1,0 +1,50 @@
+// The graphs and columns of the Sequence view: node --test test/sequence.test.js
+const test = require("node:test"), assert = require("node:assert");
+const { SequenceGraphs } = require("../out/test/webview/SequenceGraphs.js");
+const { SequenceColumns } = require("../out/test/webview/SequenceColumns.js");
+
+const { SequenceChanges } = require("../out/test/webview/SequenceChanges.js");
+const { TlaTraceValues } = require("../out/test/webview/TlaTraceValues.js");
+
+const box = (value, holder = null) => ({ rows: value === undefined ? [] : [{ name: "level", value }], holder });
+// A key goes from the desk to the guest, and then the level of the tank changes.
+const sequence = {
+    things: ["Tank", "Guest", "Desk", "Key"].map(name => ({ name, group: name === "Tank" ? "Hotel" : "", color: name === "Desk" ? "#336699" : null })),
+    states: [[box("0"), box(), box(), box(undefined, 2)], [box("0"), box(), box(), box(undefined, 1)], [box("1"), box(), box(), box(undefined, 1)]],
+    steps: [[{ from: 2, to: 1 }], [], []]
+};
+
+test("draws a thing inside its holder", () => {
+    const { boxes, edges } = new SequenceGraphs(sequence).graphOf(1, [0]);
+    assert.deepStrictEqual(boxes.map(({ atom, parts }) => [atom, parts.map(part => part.atom)]), [["Tank", []], ["Guest", ["Key"]], ["Desk", []]]);
+    assert.deepStrictEqual(edges.map(({ from, to, color }) => [from, to, color]), [["Desk", "Guest", "#336699"]]);
+});
+
+test("gives a card the name, the group and the values of a thing", () => {
+    const [tank] = new SequenceGraphs(sequence).graphOf(2, []).boxes;
+    assert.deepStrictEqual([tank.lines, tank.titleLine, tank.values], [["Hotel", "Tank"], 1, [["level", "1"]]]);
+});
+
+test("marks the things that a step changes", () => {
+    const graphs = new SequenceGraphs(sequence);
+    assert.deepStrictEqual([...graphs.changesBetween(0, 1).keys()], ["Key"]);
+    assert.deepStrictEqual([...graphs.changesBetween(1, 2).keys()], ["Tank"]);
+});
+
+test("has a column for each thing that a step uses, in the order of the steps", () => {
+    const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined));
+    assert.deepStrictEqual(columns.headings.map(({ name }) => name), ["Desk", "Guest", "Tank"]);
+    assert.strictEqual(columns.middleOf(1), 50);
+    assert.deepStrictEqual(columns.changesOf(1), [{ thing: 0, texts: ["level: 0 → 1"] }]);
+});
+
+test("shows only the part of a value that a step changes", () => {
+    const row = value => ({ rows: [{ name: "", value }], holder: null }), texts = (changes, before, after) => changes.textsOf(row(before), row(after));
+    const tla = new SequenceChanges(new TlaTraceValues([])), alloy = new SequenceChanges(undefined);
+    assert.deepStrictEqual(texts(tla, '{"a", "b"}', '{"b", "c"}'), ['+ "c", − "a"']);
+    assert.deepStrictEqual(texts(tla, "<<>>", "<<4>>"), ["+ 4"]);
+    assert.deepStrictEqual(texts(tla, "[x |-> 1, y |-> 2]", "[x |-> 1, y |-> 3]"), ["y: 2 → 3"]);
+    assert.deepStrictEqual(texts(alloy, "none", "Key1"), ["none → Key1"]);
+    assert.deepStrictEqual(texts(alloy, "Key0, Key1", "Key1"), ["− Key0"]);
+    assert.deepStrictEqual(texts(alloy, "Key1", "Key1"), []);
+});

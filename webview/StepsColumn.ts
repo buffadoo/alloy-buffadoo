@@ -52,7 +52,9 @@ export class StepsColumn {
     }
 
     show(trace: Trace | null): void {
-        this.column.style.display = trace ? "block" : "none";
+        // The Sequence view has a diagram of all steps itself.
+        const isShown = trace !== null && this.instance.view?.mode !== "sequence";
+        this.column.style.display = isShown ? "block" : "none";
         const scroll = this.column.scrollTop;
         this.column.textContent = "";
         if (!trace)

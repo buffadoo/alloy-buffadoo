@@ -1,0 +1,49 @@
+/* The Sequence view. Its cards and arrows look as those of the graphs in VizCards.css. */
+#sequence { display: none; flex: 1 1 auto; min-height: 0; }
+body.modern #sequence.on { display: flex; }
+#sequence:not(.unreadable) > .pane-error, #sequence.unreadable > :not(.pane-error) { display: none; }
+.sequence-picture { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; }
+.values:has(> .name:empty) { column-gap: 0; }
+.pane-title .play { display: inline; margin-left: 8px; }
+.sequence-dot { fill: var(--accent); animation: sequence-dot 0.9s ease-in-out forwards; }
+@keyframes sequence-dot { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.sequence-diagram { flex: 1.1 1 0; min-width: 0; overflow: auto; border-left: 1px solid var(--line); font: 12px var(--ui); }
+/* A column is as wide as the longest word of the names, and the columns fill the pane. */
+.sequence-content { width: min-content; min-width: 100%; }
+.sequence-heads { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(var(--columns), minmax(104px, 1fr)); align-items: end; padding: 10px 0 8px 40px; background: var(--page); border-bottom: 1px solid var(--line); }
+.sequence-heads .card { margin: 0 3px; padding: 4px 5px; text-align: center; font-size: 12px; line-height: 1.3; }
+.sequence-heads .card-title { font-size: 12px; }
+/* The names of the steps do not make the columns wider. */
+.sequence-steps { position: relative; padding: 6px 0; contain: inline-size; }
+.sequence-lines { position: absolute; inset: 0 0 0 40px; display: flex; pointer-events: none; }
+.sequence-lines div { flex: 1 1 0; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
+.sequence-step { position: relative; box-sizing: border-box; min-height: 48px; padding: 8px 0 10px 40px; border: 1px solid transparent; border-width: 1px 0; cursor: default; }
+.sequence-step:not(.shown):hover { background: var(--hover); }
+.sequence-step.shown { background: color-mix(in srgb, var(--accent) 13%, transparent); border-color: var(--accent); }
+.sequence-step > .label { position: absolute; left: 10px; top: 13px; width: 20px; height: 20px; border-radius: 50%; line-height: 20px; text-align: center;
+                          font-size: 11px; font-weight: 600; background: var(--hover); color: var(--text); }
+.sequence-step.shown > .label { background: var(--accent); color: var(--page); }
+.sequence-arrow { position: relative; display: flex; justify-content: safe center; box-sizing: border-box; min-height: 16px; border-bottom: 1.5px solid var(--muted); }
+.sequence-arrow::after { content: ""; position: absolute; right: 0; bottom: -5.25px; border: 4.5px solid transparent; border-left: 8px solid var(--muted); border-right: none; }
+.sequence-arrow.to-left::after { right: auto; left: 0; border-left: none; border-right: 8px solid var(--muted); }
+.shown .sequence-arrow { border-bottom-color: var(--accent); }
+.shown .sequence-arrow::after { border-left-color: var(--accent); }
+.shown .sequence-arrow.to-left::after { border-left-color: transparent; border-right-color: var(--accent); }
+.step-name { display: block; padding: 0 6px 3px; font-size: 12.5px; line-height: 1.2; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.shown .step-name { font-weight: 600; }
+/* A step on one thing, and what a step changes, are in the column of the thing. */
+.sequence-step { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); row-gap: 5px; }
+.sequence-step > .sequence-arrow { grid-column: 1 / -1; }
+.sequence-own { align-self: end; text-align: center; }
+.sequence-own .step-name { width: fit-content; margin: 0 auto; background: var(--page); }
+.shown .sequence-own .step-name { background: color-mix(in srgb, var(--accent) 13%, var(--page)); }
+/* An arrow from the line of the thing back to it. */
+.sequence-own:not(.still)::after { content: ""; display: block; box-sizing: border-box; width: 26px; height: 13px; margin: 1px 0 5px 50%; border: 1.5px solid var(--muted); border-left: none; border-radius: 0 6px 6px 0; }
+.sequence-own:not(.still)::before { content: ""; position: absolute; left: 50%; bottom: 1px; border: 4.5px solid transparent; border-left: none; border-right: 8px solid var(--muted); }
+.sequence-own:not(.still) { position: relative; }
+.shown .sequence-own::after { border-color: var(--accent); }
+.shown .sequence-own::before { border-right-color: var(--accent); }
+.sequence-own.still { grid-column: 1 / -1; color: var(--muted); }
+.sequence-changes { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+.sequence-change { justify-self: center; max-width: calc(100% - 8px); box-sizing: border-box; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--changed, #c98a1b) 28%, var(--page)); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.sequence-change div { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }

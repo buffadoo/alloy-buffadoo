@@ -148,7 +148,31 @@ export interface EvaluatorContent {
     inputChanges: number;
 }
 
-export type ViewMode = "viz" | "txt" | "table" | "tree";
+export type ViewMode = "viz" | "txt" | "table" | "tree" | "sequence";
+
+/** Something that has a card in the Sequence view, such as an atom or a variable. */
+export interface SequenceThing {
+    name: string;
+    /** What it belongs to, such as the module of a variable, or "". */
+    group: string;
+    color: string | null;
+}
+
+export interface SequenceBox {
+    /** The name is "" when the box is that of one variable. */
+    rows: { name: string, value: string }[];
+    /** The number of the thing in which it is drawn. */
+    holder: number | null;
+}
+
+/** What the Sequence view shows of a trace. */
+export interface Sequence {
+    things: SequenceThing[];
+    /** For each state, the box of each thing. */
+    states: SequenceBox[][];
+    /** For the step from each state, its arrows between the numbers of two things. */
+    steps: { from: number, to: number }[][];
+}
 
 export interface View {
     id: number;
@@ -169,4 +193,6 @@ export interface View {
     themePanel: ThemePanelContent | null;
     trace: { height: number, commands: DrawCommand[] } | null;
     variables: Trace | null;
+    /** Null in the other views. */
+    sequence: Sequence | null;
 }

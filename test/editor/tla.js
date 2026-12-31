@@ -48,6 +48,11 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         await until(() => results.shownFile === fs.realpathSync(link.slice(5)), "trace of the TLA+ model");
         const { variables } = visualizer.viewMessages.find(({ method }) => method === "showViz").data;
         assert.deepStrictEqual([variables.predicates[0], variables.hasEnd], [["Break"], true]);
+        const setMode = mode => actionsOfPage.get("vizAction")({ id: visualizer.shownId, action: "mode", mode });
+        await setMode("sequence");
+        const { sequence } = await until(() => visualizer.viewMessages.findLast(({ method, data }) => method === "showViz" && data.mode === "sequence")?.data, "sequence of the TLA+ model");
+        assert.deepStrictEqual(sequence.things.map(({ name, group }) => group + "." + name).sort(), Object.values(variables.states[0]).map(({ name }) => name).sort());
+        await setMode("viz");
         await actionsOfPage.get("openStepSource")({ id: visualizer.shownId });
         const { document, selection } = vscode.window.activeTextEditor;
         assert.match(document.lineAt(selection.active.line).text, /^Break ==/);

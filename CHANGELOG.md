@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.44
+
+- The new view *Sequence* shows the steps of a trace as a sequence diagram, for Alloy and for TLA+. Each atom with variable fields, each element for which a TLA+ variable has a value, and each other variable has a column. An arrow goes from the thing that a step uses to the thing that the step changes, and Vet finds the arrows from the formulas of the model. Below the arrows, the diagram shows which values the step changes. An element that is in one thing at a time, such as a disk on a tower, is drawn inside the card of that thing. *Play* shows the steps one after the other.
+
 ## 0.3.43
 
 - When an expression of a TLA+ model has no value in some state, you see the steps to that state.

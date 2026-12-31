@@ -6,6 +6,7 @@ export const toolbarButtons: { [name: string]: { image: ImageName, tooltip: stri
     txt: { image: "24_plaintext", tooltip: "Show the textual output for the Graph" },
     table: { image: "24_plaintext", tooltip: "Show the table output for the Graph" },
     tree: { image: "24_texttree", tooltip: "Show Tree" },
+    sequence: { image: "24_graph", tooltip: "Show each step as arrows between the atoms and variables" },
     closeTheme: { image: "24_settings_close2", tooltip: "Close the theme customization panel" },
     applyTheme: { image: "24_settings_apply2", tooltip: "Apply the changes to the current theme" },
     openTheme: { image: "24_settings", tooltip: "Open the theme customization panel" },

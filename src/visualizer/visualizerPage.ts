@@ -8,7 +8,7 @@ export class VisualizerPage {
     constructor(extensionFolder: string) {
         const read = (name: string) => readFileSync(path.join(extensionFolder, name), 'utf8');
         this.html = read('webview/VizPanel.html')
-            .replace(/<link rel="stylesheet" href="(VizCards|RunResults)\.css">/g, (_, name) => `<style>${read(`webview/${name}.css`)}</style>`)
+            .replace(/<link rel="stylesheet" href="(VizCards|Sequence|RunResults)\.css">/g, (_, name) => `<style>${read(`webview/${name}.css`)}</style>`)
             .replace('<script src="../out/visualizer.js"></script>', () => `<script>${read('out/visualizer.js')}</script>`);
     }
 
