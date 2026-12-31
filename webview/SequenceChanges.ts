@@ -9,6 +9,12 @@ export interface ThingChange {
     texts: string[];
 }
 
+/** A change of a variable or of a part of its value. The place is "" when the box is that of the variable. */
+interface PlacedChange {
+    place: string;
+    text: string;
+}
+
 /** What steps change in the boxes of the things, as texts. */
 export class SequenceChanges {
     /** The values of an Alloy trace are sets of atoms, and have no trace values. */
@@ -16,32 +22,31 @@ export class SequenceChanges {
 
     /** The changes between two states, for the things that are not inside another one. */
     between(things: SequenceThing[], before: SequenceBox[], after: SequenceBox[]): ThingChange[] {
-        const textsOfThings = new Map<number, string[]>();
-        const add = (boxes: SequenceBox[], thing: number, texts: string[]) => {
-            const outer = outermost(boxes, thing);
-            if (texts.length > 0)
-                textsOfThings.set(outer, [...textsOfThings.get(outer) ?? [], ...texts]);
+        const placesOfThings = new Map<number, Map<string, string[]>>();
+        const add = (boxes: SequenceBox[], thing: number, { place, text }: PlacedChange) => {
+            const outer = outermost(boxes, thing), places = placesOfThings.get(outer) ?? new Map<string, string[]>();
+            placesOfThings.set(outer, places.set(place, [...places.get(place) ?? [], text]));
         };
         things.forEach(({ name }, thing) => {
             const old = before[thing].holder, now = after[thing].holder;
-            if (old !== now && old !== null)
-                add(before, old, ["− " + name]);
-            if (old !== now && now !== null)
-                add(after, now, ["+ " + name]);
-            const texts = this.textsOf(before[thing], after[thing]);
-            add(after, thing, now === null ? texts : texts.map(text => name + " " + text));
+            const isMoved = JSON.stringify(old) !== JSON.stringify(now);
+            if (isMoved && old)
+                add(before, old.thing, { place: old.variable, text: "− " + name });
+            if (isMoved && now)
+                add(after, now.thing, { place: now.variable, text: "+ " + name });
+            for (const { place, text } of this.changesInBox(before[thing], after[thing]))
+                add(after, thing, { place: now ? `${name} ${place}`.trim() : place, text });
         });
-        return [...textsOfThings].map(([thing, texts]) => ({ thing, texts }));
+        return [...placesOfThings].map(([thing, places]) =>
+            ({ thing, texts: [...places].map(([place, texts]) => (place ? place + ": " : "") + texts.join(", ")) }));
     }
 
-    /** The changes between two boxes, one text for each changed part of a value. */
-    textsOf(before: SequenceBox, after: SequenceBox): string[] {
+    /** The changes between two boxes, one for each changed part of a value. */
+    private changesInBox(before: SequenceBox, after: SequenceBox): PlacedChange[] {
         const valueIn = ({ rows }: SequenceBox, name: string) => rows.find(row => row.name === name)?.value;
         const names = [...new Set([...before.rows, ...after.rows].map(({ name }) => name))];
-        return names.flatMap(name => this.changesOf(valueIn(before, name), valueIn(after, name)).map(change => {
-            const place = [name, ...change.path].filter(part => part !== "").join(".");
-            return (place ? place + ": " : "") + textOfChange(change);
-        }));
+        return names.flatMap(name => this.changesOf(valueIn(before, name), valueIn(after, name)).map(change =>
+            ({ place: [name, ...change.path].filter(part => part !== "").join("."), text: textOfChange(change) })));
     }
 
     private changesOf(before: string | undefined, after: string | undefined): PartChange[] {
@@ -56,7 +61,7 @@ export class SequenceChanges {
 
 function outermost(boxes: SequenceBox[], thing: number): number {
     const { holder } = boxes[thing];
-    return holder === null ? thing : outermost(boxes, holder);
+    return holder === null ? thing : outermost(boxes, holder.thing);
 }
 
 function textOfChange({ before, after, hasElements }: PartChange): string {

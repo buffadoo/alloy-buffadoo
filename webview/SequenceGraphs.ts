@@ -13,7 +13,7 @@ export class SequenceGraphs {
         const boxes = this.sequence.states[state], cards = this.sequence.things.map((_, thing) => this.boxOf(thing, boxes[thing]));
         boxes.forEach(({ holder }, thing) => {
             if (holder !== null)
-                cards[holder].parts.push(cards[thing]);
+                cards[holder.thing].parts.push(cards[thing]);
         });
         return { boxes: cards.filter((_, thing) => boxes[thing].holder === null), edges: steps.flatMap(step => this.arrowsOf(step)) };
     }
