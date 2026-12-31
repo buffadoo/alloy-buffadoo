@@ -1,29 +1,10 @@
-// What a user does with a model, with the language server of the extension.
+// What a user does with an Alloy model, with the language server of the extension.
 const assert = require("assert"), fs = require("fs"), path = require("path");
 const vscode = require("vscode");
+const { until, step, openModel, runOf } = require("./extensionWindow");
 
-async function until(condition, what) {
-    for (let i = 0; i < 80; i++) {
-        const value = await condition();
-        if (value) return value;
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    throw new Error("Timeout: " + what);
-}
-
-const start = Date.now();
-const report = line => fs.appendFileSync(process.env.ALLOY_TEST_REPORT, `${line} (${Date.now() - start} ms)\n`);
-
-async function scenario() {
-    const file = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "lights.als"));
-    const editor = await vscode.window.showTextDocument(file);
-    const session = await vscode.extensions.getExtension("Buffadoo.vet").activate();
-    const { history, visualizer } = session;
-    const command = (name, ...parameters) => vscode.commands.executeCommand("vet." + name, ...parameters);
-    const outcomes = () => history.runs[0].commands.map(({ outcome }) => outcome);
-    const finished = number => until(() => history.runs[0]?.number === number && !history.isRunning, "run " + number);
-    const step = async (name, action) => { await action(); report("ok: " + name); };
-
+async function scenario({ history, visualizer, command, outcomes, finished, latestNumber, choose, checked }) {
+    const file = await openModel("lights.als"), editor = vscode.window.activeTextEditor;
     await step("links above the commands", async () => {
         const lenses = await until(async () => {
             const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", file);
@@ -169,28 +150,6 @@ async function scenario() {
         assert.ok(panel.visible);
         await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
     });
-    // Takes the choice at the given place in each list, and the default scope in the last box. In the
-    // list of the variables to hide it marks the variable at the given place, and then takes the choice
-    // at the place compared.
-    const choose = async (name, places, hidden, compared) => {
-        let failure;
-        command(name).then(undefined, error => failure = error);
-        for (const place of hidden === undefined ? [...places, 0] : [...places, hidden, compared, 0]) {
-            await new Promise(resolve => setTimeout(resolve, 700));
-            for (let i = 0; i < place; i++)
-                await vscode.commands.executeCommand("workbench.action.quickOpenSelectNext");
-            if (hidden !== undefined && place === hidden)
-                await vscode.commands.executeCommand("workbench.action.quickPickManyToggle");
-            await vscode.commands.executeCommand("workbench.action.acceptSelectedQuickOpenItem");
-            if (failure) throw failure;
-        }
-    };
-    const checked = async (number, title, outcome) => {
-        await finished(number);
-        const [card] = history.runs[0].commands;
-        assert.deepStrictEqual([card.title, card.outcome], [title, outcome], JSON.stringify(card));
-        return card;
-    };
     // The lists have the predicates in the order of the server.
     const placeIn = async fileName => {
         const model = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, fileName));
@@ -349,152 +308,18 @@ async function scenario() {
         for (const name of ["solver", "recursionDepth", "preventOverflow"])
             await settings.update(name, undefined, true);
     });
-    await step("read and write files in the folder of a TLA+ module", async () => {
-        const pathOf = name => path.join(process.env.ALLOY_TEST_MODELS, name);
-        fs.writeFileSync(pathOf("Books.tla"), '---- MODULE Books ----\nEXTENDS Json, CSV, IOUtils\nASSUME CSVWrite("%1$s %2$s", <<JsonDeserialize("books.json").count, IOExec(<<"cat", "books.json">>).exitValue>>, "books.csv")\n====\n');
-        fs.writeFileSync(pathOf("Books.cfg"), "");
-        fs.writeFileSync(pathOf("books.json"), '{"count": 3}');
-        await vscode.window.showTextDocument(vscode.Uri.file(pathOf("Books.tla")), vscode.ViewColumn.One);
-        await until(() => vscode.window.activeTextEditor?.document.fileName.endsWith("Books.tla"), "editor of the module");
-        const before = history.runs[0].number;
-        await command("tla.checkModel");
+    await step("stop a run", async () => {
+        const before = latestNumber();
+        await openModel("party.als");
+        void command("runAllCommands");
+        await until(() => latestNumber() > before && history.isRunning, "start of the run");
+        await command("stopRun");
         await finished(before + 1);
-        assert.match(JSON.stringify(history.runs[0]), /ASSUME has no counterexample/);
-        assert.strictEqual(fs.readFileSync(pathOf("books.csv"), "utf8"), "3 0\n");
-    });
-    await step("check a TLA+ module", async () => {
-        const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
-        const lampEditor = await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
-        assert.strictEqual(lampEditor.document.languageId, "tlaplus");
-        const before = history.runs[0].number;
-        const lenses = await until(async () => {
-            const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", lamp);
-            return found.length === 2 && found;
-        }, "links of the module");
-        await vscode.commands.executeCommand(lenses[0].command.command);
-        const all = await checked(before + 1, "OnAfterPress", "noCounterexample");
-        assert.strictEqual(all.result[0].text, "OnAfterPress has no counterexample.");
-        const [{ title, commands, notes }] = history.runs;
-        assert.deepStrictEqual([title, commands.map(card => card.title)], ["Check Lamp", ["OnAfterPress", "Deadlock", "What the model can do"]]);
-        assert.match(notes[0], /^8 different states/);
-        await command("tla.openLatestInstance");
-        await until(() => /example\d+\.xml$/.test(visualizer.results.shownFile), "example of the TLA+ model");
-        const { variables: example } = await until(() => visualizer.viewMessages.find(({ method }) => method === "showViz")?.data, "steps of the example");
-        assert.deepStrictEqual(example.predicates.map(names => names[0]).slice(0, 4), ["Press", "Press", "Press", "Break"]);
-        await command("tla.simulateModel");
-        await checked(before + 2, "OnAfterPress", "noCounterexample");
-        assert.strictEqual(history.runs[0].title, "Simulate Lamp");
-        const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", lamp);
-        const names = symbols.filter(({ kind }) => kind === vscode.SymbolKind.Function).map(({ name }) => name);
-        await choose("tla.checkReachability", [names.indexOf("IsOff")]);
-        const off = await checked(before + 3, "IsOff stays reachable", "counterexample");
-        assert.match(off.states, /status = "broken"/);
-        const { link } = off.result[0], { results, actionsOfPage } = visualizer;
-        actionsOfPage.get("openResult")({ link });
-        await until(() => results.shownFile === fs.realpathSync(link.slice(5)), "trace of the TLA+ model");
-        const { variables } = visualizer.viewMessages.find(({ method }) => method === "showViz").data;
-        assert.deepStrictEqual([variables.predicates[0], variables.hasEnd], [["Break"], true]);
-        await actionsOfPage.get("openStepSource")({ id: visualizer.shownId });
-        const { document, selection } = vscode.window.activeTextEditor;
-        assert.match(document.lineAt(selection.active.line).text, /^Break ==/);
-        await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
-        await command("tla.checkClosure");
-        await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
-    });
-    await step("show the text that a TLA+ module without variables prints", async () => {
-        // Without the other columns, the module that is shown is the active editor.
-        await vscode.commands.executeCommand("workbench.action.closeEditorsInOtherGroups");
-        const module = path.join(process.env.ALLOY_TEST_MODELS, "Sum.tla");
-        fs.writeFileSync(module, "---- MODULE Sum ----\nEXTENDS Integers, TLC\nSpec == PrintT(1 + 1) /\\ [][FALSE]_TRUE\n====\n");
-        fs.writeFileSync(module.replace(".tla", ".cfg"), "SPECIFICATION Spec\n");
-        await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
-        await until(() => vscode.window.activeTextEditor?.document.fileName === module, "editor of the module");
-        const before = history.runs[0].number;
-        await command("tla.checkModel");
-        const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result without variables");
-        assert.deepStrictEqual([run.title, run.printed, run.commands], ["Check Sum", "2", []]);
-        assert.match(run.notes[0], /^1 different states/);
-    });
-    await step("check a module with the files of the TLA+ Toolbox", async () => {
-        const folder = path.join(process.env.ALLOY_TEST_MODELS, "toolbox"), module = path.join(folder, "Lamp.tla");
-        fs.mkdirSync(folder);
-        fs.copyFileSync(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"), module);
-        fs.writeFileSync(path.join(folder, "MC.tla"), "---- MODULE MC ----\nEXTENDS Lamp, TLC\nconst_1 == 3\n====\n");
-        fs.writeFileSync(path.join(folder, "MC.cfg"), "CONSTANT MaxPresses <- const_1\nSPECIFICATION Spec\nINVARIANT OnAfterPress\n");
-        await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
-        await until(() => vscode.window.activeTextEditor?.document.fileName === module, "editor of the module");
-        const before = history.runs[0].number;
-        await command("tla.checkModel");
-        const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result with the Toolbox files");
-        assert.strictEqual(run.title, "Check Lamp");
-        assert.deepStrictEqual(run.commands.map(({ outcome }) => outcome), ["noCounterexample", "noCounterexample", "example"]);
-    });
-    await step("replace the shown trace after a new run", async () => {
-        const check = async (name, next) => {
-            const module = path.join(process.env.ALLOY_TEST_MODELS, name + ".tla"), before = history.runs[0].number;
-            fs.writeFileSync(module, `---- MODULE ${name} ----\nEXTENDS Naturals\nVARIABLE x\nInit == x = 0\nNext == ${next}\nSpec == Init /\\ [][Next]_x\n====\n`);
-            fs.writeFileSync(module.replace(".tla", ".cfg"), "SPECIFICATION Spec\n");
-            await vscode.window.showTextDocument(vscode.Uri.file(module), vscode.ViewColumn.One);
-            await until(() => vscode.window.activeTextEditor?.document.fileName === module, "editor of " + name);
-            await command("tla.checkModel");
-            await finished(before + 1);
-            return history.runs[0].commands;
-        };
-        const isShown = link => until(() => visualizer.results.link === link && visualizer.viewMessages.some(({ method, data }) => method === "showViz" && data.file === fs.realpathSync(link.slice(5))), "trace " + link);
-        const linkOf = cards => cards.flatMap(card => card.result).find(({ link }) => link).link;
-        const first = linkOf(await check("Stops", "x < 2 /\\ x' = x + 1"));
-        visualizer.actionsOfPage.get("openResult")({ link: first });
-        await isShown(first);
-        const [error] = await check("Adds", "x' = x + \"a\"");
-        assert.deepStrictEqual([error.title, error.outcome], ["Evaluation of the model", "error"]);
-        assert.match(error.result[0].text, /^Adds\.tla:5:/);
-        await isShown(error.result[0].link);
-        await check("Broken", "x' = (");
-        await until(() => !visualizer.hasInstance, "no trace after a run without one");
-    });
-    await step("check a TLA+ module from its configuration file", async () => {
-        const file = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.cfg"));
-        await vscode.window.showTextDocument(file, vscode.ViewColumn.One);
-        const lenses = await until(async () => {
-            const found = await vscode.commands.executeCommand("vscode.executeCodeLensProvider", file);
-            return found?.length === 2 && found;
-        }, "links above the configuration file");
-        assert.deepStrictEqual(lenses.map(({ command }) => command.command), ["vet.tla.checkModel", "vet.tla.simulateModel"]);
-        const before = history.runs[0].number;
-        await command("tla.checkModel");
-        const run = await until(() => history.runs[0].number > before && !history.runs[0].running && history.runs[0], "result for the configuration file");
-        assert.strictEqual(run.title, "Check Lamp");
-    });
-    await step("errors and definitions in a TLA+ module", async () => {
-        const lamp = vscode.Uri.file(path.join(process.env.ALLOY_TEST_MODELS, "Lamp.tla"));
-        const lampEditor = await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
-        assert.deepStrictEqual(vscode.languages.getDiagnostics(lamp), []);
-        const tokens = await vscode.commands.executeCommand("_workbench.captureSyntaxTokens", lamp);
-        const wordsWith = scope => tokens.filter(({ t }) => t.includes(scope)).map(({ c }) => c.trim());
-        assert.deepStrictEqual(wordsWith("entity.name.function"), ["Init", "Press", "Break", "Spec", "OnAfterPress", "IsOff"]);
-        assert.deepStrictEqual(wordsWith("storage.type"), ["CONSTANT", "VARIABLES"]);
-        assert.deepStrictEqual(wordsWith("constant.numeric"), ["0", "1", "0"]);
-        assert.ok(wordsWith("comment.line").some(text => /it stays dark/.test(text)));
-        const [place] = await vscode.commands.executeCommand("vscode.executeDefinitionProvider", lamp, new vscode.Position(6, 9));
-        assert.strictEqual((place.range ?? place.targetRange).start.line, 4);
-        await lampEditor.edit(edit => edit.insert(new vscode.Position(6, 0), "Dark == lamp\n"));
-        const [error] = await until(() => {
-            const found = vscode.languages.getDiagnostics(lamp);
-            return found.length && found;
-        }, "error in the module");
-        assert.strictEqual(error.message, "The name lamp is not known");
-        await vscode.commands.executeCommand("workbench.action.files.revert");
+        assert.deepStrictEqual(outcomes(), ["stopped"]);
+        await openModel("numbers.als");
+        await command("runAllCommands");
+        await finished(before + 2);
     });
 }
 
-exports.run = async () => {
-    const limit = new Promise((_, reject) => setTimeout(() => reject(new Error("The scenario takes too long.")),
-        60000 + Number(process.env.ALLOY_TEST_WAIT || 0)));
-    try {
-        await Promise.race([scenario(), limit]);
-        report("passed");
-    } catch (error) {
-        report("failed: " + error.stack);
-        throw error;
-    }
-};
+exports.run = runOf(scenario);

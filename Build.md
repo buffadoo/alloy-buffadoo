@@ -34,6 +34,13 @@ npm test
 npm run test:editor
 ```
 
+The second one runs `test/editor/alloy.js` and `test/editor/tla.js` at the same time, each in its own window. To test a package, unpack it and give its folder:
+
+```bash
+unzip -q <package>.vsix -d <folder>
+npm run test:editor -- --extension <folder>/extension
+```
+
 Compare the colours with the tokens of the C++ Alloy lexer:
 
 ```bash
