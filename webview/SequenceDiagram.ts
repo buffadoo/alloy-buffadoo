@@ -1,6 +1,6 @@
 import { element, textSpan } from "./Elements";
-import { SequenceChanges } from "./SequenceChanges";
-import { SequenceColumns, type ThingChange } from "./SequenceColumns";
+import { SequenceChanges, type ThingChange } from "./SequenceChanges";
+import { SequenceColumns } from "./SequenceColumns";
 import type { ShownInstance } from "./ShownInstance";
 import { stepNameText } from "./StepPredicates";
 import { TlaTraceValues } from "./TlaTraceValues";

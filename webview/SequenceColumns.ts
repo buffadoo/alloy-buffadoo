@@ -1,21 +1,18 @@
-import type { SequenceChanges } from "./SequenceChanges";
-import { SequenceGraphs } from "./SequenceGraphs";
+import type { SequenceChanges, ThingChange } from "./SequenceChanges";
 import type { Sequence, SequenceThing } from "./View";
-
-/** What a step changes in a thing. */
-export interface ThingChange {
-    thing: number;
-    texts: string[];
-}
 
 /** The things that have a column in the diagram: those that a step uses or changes. */
 export class SequenceColumns {
     /** The number of the thing of each column, in the order in which the steps use them. */
     private readonly things: number[];
+    /** What each step changes. */
+    private readonly changes: ThingChange[][];
 
-    constructor(private readonly sequence: Sequence, private readonly nextOf: (state: number) => number, private readonly changes: SequenceChanges) {
-        const used = sequence.steps.flatMap((arrows, step) =>
-            [...arrows.flatMap(({ from, to }) => [from, to]), ...this.changedThings(step)]);
+    constructor(private readonly sequence: Sequence, nextOf: (state: number) => number, changes: SequenceChanges) {
+        const { states, steps } = sequence;
+        this.changes = steps.map((_, step) => changes.between(sequence.things, states[step], states[nextOf(step)]));
+        const used = steps.flatMap((arrows, step) =>
+            [...arrows.flatMap(({ from, to }) => [from, to]), ...this.changes[step].map(({ thing }) => thing)]);
         this.things = [...new Set(used)];
     }
 
@@ -34,14 +31,6 @@ export class SequenceColumns {
 
     /** What a step changes, in the order of the columns. */
     changesOf(step: number): ThingChange[] {
-        const { states } = this.sequence, next = states[this.nextOf(step)];
-        return this.changedThings(step).sort((a, b) => this.numberOf(a) - this.numberOf(b))
-            .map(thing => ({ thing, texts: this.changes.textsOf(states[step][thing], next[thing]) }));
-    }
-
-    /** The things that a step changes, without those that are drawn inside another one. */
-    private changedThings(step: number): number[] {
-        const boxes = this.sequence.states[step];
-        return new SequenceGraphs(this.sequence).changedThings(step, this.nextOf(step)).filter(thing => boxes[thing].holder === null);
+        return [...this.changes[step]].sort((a, b) => this.numberOf(a.thing) - this.numberOf(b.thing));
     }
 }
