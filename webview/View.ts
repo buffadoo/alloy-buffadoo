@@ -165,13 +165,19 @@ export interface SequenceBox {
     holder: { thing: number, variable: string } | null;
 }
 
+/** An arrow between the numbers of two things. */
+export interface SequenceArrow {
+    from: number;
+    to: number;
+}
+
 /** What the Sequence view shows of a trace. */
 export interface Sequence {
     things: SequenceThing[];
     /** For each state, the box of each thing. */
     states: SequenceBox[][];
     /** For the step from each state, its arrows between the numbers of two things. */
-    steps: { from: number, to: number }[][];
+    steps: SequenceArrow[][];
 }
 
 export interface View {

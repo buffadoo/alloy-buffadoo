@@ -1,6 +1,7 @@
 // The graphs and columns of the Sequence view: node --test test/sequence.test.js
 const test = require("node:test"), assert = require("node:assert");
 const { SequenceGraphs } = require("../out/test/webview/SequenceGraphs.js");
+const { withMainArrows } = require("../out/test/webview/SequenceMainArrows.js");
 const { SequenceColumns } = require("../out/test/webview/SequenceColumns.js");
 
 const { SequenceChanges } = require("../out/test/webview/SequenceChanges.js");
@@ -33,10 +34,21 @@ test("marks the things that a step changes", () => {
 });
 
 test("has a column for each thing that a step uses, in the order of the steps", () => {
-    const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined));
+    const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), true);
     assert.deepStrictEqual(columns.headings.map(({ name }) => name), ["Desk", "Guest", "Tank"]);
     assert.strictEqual(columns.middleOf(1), 50);
     assert.deepStrictEqual(columns.changesOf(1), [{ thing: 0, texts: ["level: 0 → 1"] }]);
+});
+
+test("has without details only the change of a step that has no arrow", () => {
+    const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), false);
+    assert.deepStrictEqual([0, 1, 2].map(step => columns.changesOf(step).map(({ thing }) => thing)), [[], [0], []]);
+});
+
+test("chooses the arrow along which a thing goes, and otherwise the first arrow", () => {
+    const move = { from: 2, to: 1 }, other = { from: 0, to: 1 }, next = state => Math.min(state + 1, 2);
+    const { steps } = withMainArrows({ ...sequence, steps: [[other, move], [other, move], []] }, next);
+    assert.deepStrictEqual(steps, [[move], [other], []]);
 });
 
 test("shows what goes from one thing to another, and what changes inside a thing", () => {

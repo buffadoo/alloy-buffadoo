@@ -8,9 +8,20 @@ export class SequenceColumns {
     /** What each step changes. */
     private readonly changes: ThingChange[][];
 
-    constructor(private readonly sequence: Sequence, nextOf: (state: number) => number, changes: SequenceChanges) {
+    /**
+     * Without details, a step that has an arrow has no changes here, and another
+     * step only one: at a thing that has a column for its arrows when there is one.
+     */
+    constructor(private readonly sequence: Sequence, nextOf: (state: number) => number, changes: SequenceChanges, hasDetails: boolean) {
         const { states, steps } = sequence;
-        this.changes = steps.map((_, step) => changes.between(sequence.things, states[step], states[nextOf(step)]));
+        const withArrows = new Set(steps.flat().flatMap(({ from, to }) => [from, to]));
+        this.changes = steps.map((_, step) => {
+            const all = changes.between(sequence.things, states[step], states[nextOf(step)]);
+            if (hasDetails)
+                return all;
+            const shown = all.find(({ thing }) => withArrows.has(thing)) ?? all[0];
+            return shown && steps[step].length === 0 ? [shown] : [];
+        });
         const used = steps.flatMap((arrows, step) =>
             [...arrows.flatMap(({ from, to }) => [from, to]), ...this.changes[step].map(({ thing }) => thing)]);
         this.things = [...new Set(used)];

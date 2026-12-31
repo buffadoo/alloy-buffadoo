@@ -1,9 +1,11 @@
 import { element, elementById, textButton } from "./Elements";
 import { SequenceDiagram } from "./SequenceDiagram";
+import { withMainArrows } from "./SequenceMainArrows";
 import { SequencePicture } from "./SequencePicture";
 import type { ShownInstance } from "./ShownInstance";
 import { TlaTraceValues } from "./TlaTraceValues";
-import { isEndOfTrace, stepCount } from "./TraceSteps";
+import { stepNameText } from "./StepPredicates";
+import { isEndOfTrace, stateAfter, stepCount } from "./TraceSteps";
 import type { Trace, View } from "./View";
 
 /** The Sequence view: a picture of the shown step beside the diagram of all steps. */
@@ -14,17 +16,20 @@ export class SequenceView {
     private readonly diagram: SequenceDiagram;
     private timer: number | undefined;
     private shownId: number | undefined;
+    /** Whether the diagram has all arrows and all changes of each step. */
+    private hasDetails = false;
+    private readonly shownStep = element("div", "sequence-shown-step");
 
     constructor(private readonly instance: ShownInstance) {
         this.diagram = new SequenceDiagram(instance);
-        this.container.append(this.picture.div, this.diagram.div,
+        this.container.append(element("div", "sequence-left", this.shownStep, this.picture.div), this.diagram.div,
             element("div", "pane-error", "The model of this trace cannot be read. Run its command again."));
     }
 
-    show({ id, mode, sequence, variables: trace }: View): void {
+    show({ id, mode, sequence: allArrows, variables: trace }: View): void {
         this.container.classList.toggle("on", mode === "sequence");
-        this.container.classList.toggle("unreadable", !sequence);
-        if (!sequence || !trace)
+        this.container.classList.toggle("unreadable", !allArrows);
+        if (!allArrows || !trace)
             return this.stop();
         if (id !== this.shownId)
             this.stop();
@@ -32,10 +37,18 @@ export class SequenceView {
         if (this.timer !== undefined)
             this.playFrom(trace);
         const { before, after } = trace, isEnd = isEndOfTrace(trace, before);
-        this.picture.show(sequence, { before, after, title: isEnd ? "At the end" : `After step ${before + 1} of ${stepCount(trace)}`,
-            tooltip: "The arrows show from where the step takes values", details: this.playButton(trace),
-            traceValues: trace.isTla ? TlaTraceValues.of(trace) : undefined });
-        this.diagram.show(sequence, trace);
+        const sequence = this.hasDetails ? allArrows : withMainArrows(allArrows, state => stateAfter(trace, state));
+        this.shownStep.replaceChildren(element("div", "sequence-number", isEnd ? "At the end" : `Step ${before + 1} of ${stepCount(trace)}`, this.playButton(trace), this.detailsButton()),
+            element("div", "sequence-name", isEnd ? "" : stepNameText(trace, before)));
+        this.picture.show(sequence, { before, after, traceValues: trace.isTla ? TlaTraceValues.of(trace) : undefined });
+        this.diagram.show(sequence, trace, this.hasDetails);
+    }
+
+    private detailsButton(): HTMLElement {
+        return textButton(this.hasDetails ? "Hide details" : "Details", "Show all arrows of each step and the values that it changes", () => {
+            this.hasDetails = !this.hasDetails;
+            this.show(this.instance.view!);
+        }, "fold");
     }
 
     private playButton(trace: Trace): HTMLElement {
@@ -49,7 +62,6 @@ export class SequenceView {
             this.playFrom(isLast ? undefined : trace);
             this.instance.showStep(isLast ? 0 : trace.before + 1);
         }, "fold");
-        button.classList.add("play");
         return button;
     }
 

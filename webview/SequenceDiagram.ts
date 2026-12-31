@@ -4,7 +4,7 @@ import { SequenceColumns } from "./SequenceColumns";
 import type { ShownInstance } from "./ShownInstance";
 import { stepNameText } from "./StepPredicates";
 import { TlaTraceValues } from "./TlaTraceValues";
-import { lastStateOf, stepCount } from "./TraceSteps";
+import { stateAfter, stepCount } from "./TraceSteps";
 import type { Sequence, Trace } from "./View";
 
 // The words of a text such as "WaitingBeforeBridge" or "log_index", between which a line can end.
@@ -25,9 +25,11 @@ export class SequenceDiagram {
         });
     }
 
-    show(sequence: Sequence, trace: Trace): void {
-        const columns = new SequenceColumns(sequence, state => state === lastStateOf(trace) ? trace.loop : state + 1,
-            new SequenceChanges(trace.isTla ? TlaTraceValues.of(trace) : undefined)), { headings } = columns;
+    /** Without details, a step has one line, with at most one arrow. */
+    show(sequence: Sequence, trace: Trace, hasDetails: boolean): void {
+        this.div.classList.toggle("simple", !hasDetails);
+        const columns = new SequenceColumns(sequence, state => stateAfter(trace, state),
+            new SequenceChanges(trace.isTla ? TlaTraceValues.of(trace) : undefined), hasDetails), { headings } = columns;
         const steps = Array.from({ length: stepCount(trace) }, (_, step) => this.stepRow(sequence, trace, step, columns));
         const heads = element("div", "sequence-heads", ...headings.map(({ name, group, color }) => {
             const head = element("div", color ? "card" : "card plain", element("div", "card-title", ...wordsOf(name)), ...(group ? [element("div", "card-kind", ...wordsOf(group))] : []));
@@ -52,6 +54,7 @@ export class SequenceDiagram {
             element("div", "sequence-changes", ...changes.map(change => this.change(columns, change))));
         row.title = name + "\nDouble-click to go to it in the model.";
         row.classList.toggle("shown", trace.before === step);
+        row.classList.toggle("later", step > trace.before);
         row.addEventListener("click", () => this.instance.showStep(step));
         return row;
     }
@@ -69,6 +72,7 @@ export class SequenceDiagram {
             return [element("div", "sequence-own still", nameSpan)];
         return changes.map(({ thing }, i) => {
             const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []));
+            div.classList.toggle("at-right", columns.middleOf(thing) > 60);
             this.placeInColumn(div, columns, thing);
             return div;
         });

@@ -4,7 +4,10 @@ body.modern #sequence.on { display: flex; }
 #sequence:not(.unreadable) > .pane-error, #sequence.unreadable > :not(.pane-error) { display: none; }
 .sequence-picture { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; }
 .values:has(> .name:empty) { column-gap: 0; }
-.pane-title .play { display: inline; margin-left: 8px; }
+.sequence-left { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+.sequence-shown-step { flex: none; box-sizing: border-box; height: 78px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.sequence-number { display: flex; gap: 12px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.sequence-name { margin-top: 4px; font-size: 17px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sequence-dot { fill: var(--accent); animation: sequence-dot 0.9s ease-in-out forwards; }
 @keyframes sequence-dot { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 .sequence-diagram { flex: 1.1 1 0; min-width: 0; overflow: auto; border-left: 1px solid var(--line); font: 12px var(--ui); }
@@ -47,3 +50,16 @@ body.modern #sequence.on { display: flex; }
 .sequence-changes { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
 .sequence-change { justify-self: center; max-width: calc(100% - 8px); box-sizing: border-box; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--changed, #c98a1b) 28%, var(--page)); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .sequence-change div { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* Without details, all steps are equally high, and those after the shown one are lighter. */
+.simple .sequence-step { height: 54px; min-height: 0; padding-top: 4px; padding-bottom: 14px; align-items: end; }
+.simple .sequence-step.later > * { opacity: 0.4; }
+.simple .sequence-step > .label { top: 17px; }
+.simple .sequence-step > .sequence-changes:last-child { display: none; }
+.simple .step-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.simple .sequence-arrow .step-name { flex: none; width: max-content; max-width: max(100%, 180px); box-sizing: border-box; }
+.simple .sequence-arrow { justify-content: center; }
+.simple .sequence-own { height: 13px; }
+.simple .sequence-own .step-name { position: absolute; left: calc(50% + 32px); bottom: -2px; width: max-content; max-width: 180px; padding-bottom: 0; text-align: left; }
+.simple .sequence-own:not(.still)::after { margin: 0 0 0 50%; }
+.simple .sequence-own:not(.still)::before { bottom: -4px; }
+.simple .sequence-own.at-right .step-name { left: auto; right: calc(50% + 6px); text-align: right; }

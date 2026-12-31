@@ -10,6 +10,11 @@ export function lastStateOf(trace: Trace): number {
     return trace.states.length - 1;
 }
 
+// The state after the step from a state.
+export function stateAfter(trace: Trace, state: number): number {
+    return state === lastStateOf(trace) ? trace.loop : state + 1;
+}
+
 // The variables of a state without what the step to it changes.
 export function valuesOf(trace: Trace, state: number): StateVariable[] {
     return trace.states[state].map(v => ({ ...v, added: [], removed: [] }));

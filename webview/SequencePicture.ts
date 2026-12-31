@@ -15,8 +15,8 @@ import type { TlaTraceValues } from "./TlaTraceValues";
 import type { Sequence } from "./View";
 import { layoutCards } from "./VizLayout";
 
-/** The step that the picture shows, with the title of the state after it. */
-export interface PicturedStep extends Pick<GraphState, "title" | "tooltip" | "details" | "traceValues"> {
+/** The step that the picture shows. */
+export interface PicturedStep extends Pick<GraphState, "traceValues"> {
     before: number;
     after: number;
 }
