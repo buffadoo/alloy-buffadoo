@@ -1,3 +1,4 @@
+import { ChangeLabels } from "./ChangeLabels";
 import { element, textSpan } from "./Elements";
 import { SequenceChanges, type ThingChange } from "./SequenceChanges";
 import { SequenceColumns } from "./SequenceColumns";
@@ -15,10 +16,14 @@ function wordsOf(name: string): (Node | string)[] {
 /** The steps of a trace below each other, with their arrows between the columns of the things. */
 export class SequenceDiagram {
     readonly div = element("div", "sequence-diagram");
+    readonly labels = new ChangeLabels();
 
     constructor(private readonly instance: ShownInstance) {
         // The first click makes the rows again, so the diagram gets the double click.
-        this.div.addEventListener("dblclick", () => instance.post("openStepSource"));
+        this.div.addEventListener("dblclick", ({ clientX, clientY }) => {
+            if (!this.labels.toggleAt(clientX, clientY))
+                instance.post("openStepSource");
+        });
         this.div.addEventListener("mousedown", event => {
             if (event.detail > 1)
                 event.preventDefault();
@@ -44,6 +49,7 @@ export class SequenceDiagram {
         const scroll = this.div.scrollTop, content = element("div", "sequence-content", heads, element("div", "sequence-steps", lines, ...steps));
         content.style.setProperty("--columns", String(headings.length));
         this.div.replaceChildren(content);
+        this.labels.fitRows(steps);
         this.div.scrollTop = scroll;
         const shown = steps[trace.before];
         shown?.scrollIntoView({ block: "nearest" });
@@ -53,11 +59,9 @@ export class SequenceDiagram {
     private stepRow(sequence: Sequence, trace: Trace, step: number, columns: SequenceColumns): HTMLElement {
         const arrows = sequence.steps[step], name = stepNameText(trace, step), changes = columns.changesOf(step);
         const row = element("div", "sequence-step", textSpan(String(step + 1), "label"),
-            ...(arrows.length > 0 ? arrows.map((arrow, i) => this.arrow(columns.middleOf(arrow.from), columns.middleOf(arrow.to), i === 0 ? name : "", columns.textsOf(step, [arrow.from, arrow.to])))
+            ...(arrows.length > 0 ? arrows.map((arrow, i) => this.arrow(columns.middleOf(arrow.from), columns.middleOf(arrow.to), i === 0 ? name : "", this.labels.labelOf(step, columns.textsOf(step, [arrow.from, arrow.to]))))
                 : [element("div", "sequence-changes", ...this.ownArrows(columns, step, name))]),
             element("div", "sequence-changes", ...changes.map(change => this.change(columns, change))));
-        const lineCounts = Array.from(row.querySelectorAll(".step-change"), ({ childElementCount }) => childElementCount);
-        row.style.setProperty("--lines", String(Math.max(1, ...lineCounts)));
         row.title = name + "\nDouble-click to go to it in the model.";
         row.classList.toggle("shown", trace.before === step);
         row.classList.toggle("later", step > trace.before);
@@ -65,8 +69,8 @@ export class SequenceDiagram {
         return row;
     }
 
-    private arrow(from: number, to: number, name: string, changes: string[]): HTMLElement {
-        const div = element("div", from < to ? "sequence-arrow" : "sequence-arrow to-left", element("span", "step-name", ...wordsOf(name)), this.changedValues(changes));
+    private arrow(from: number, to: number, name: string, label: HTMLElement): HTMLElement {
+        const div = element("div", from < to ? "sequence-arrow" : "sequence-arrow to-left", element("span", "step-name", ...wordsOf(name)), label);
         const middle = (from + to) / 2;
         this.setRoom(div, 2 * Math.min(middle, 100 - middle));
         Object.assign(div.style, { marginLeft: Math.min(from, to) + "%", width: Math.abs(from - to) + "%" });
@@ -79,20 +83,13 @@ export class SequenceDiagram {
         if (changes.length === 0)
             return [element("div", "sequence-own still", nameSpan)];
         return changes.map(({ thing }, i) => {
-            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []), this.changedValues(columns.textsOf(step, [thing])));
+            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []), this.labels.labelOf(step, columns.textsOf(step, [thing])));
             const middle = columns.middleOf(thing);
             div.classList.toggle("at-right", middle > 50);
             this.setRoom(div, Math.max(middle, 100 - middle));
             this.placeInColumn(div, columns, thing);
             return div;
         });
-    }
-
-    // What the step changes, which the diagram without details has below the arrow, with a line for each variable.
-    private changedValues(changes: string[]): HTMLElement {
-        const div = element("div", "step-change", ...changes.map(change => element("div", "", change)));
-        div.title = changes.join("\n");
-        return div;
     }
 
     // The width that the name of a step can have, in percents of the width of the steps.

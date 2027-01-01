@@ -31,8 +31,10 @@ export class SequenceView {
         this.container.classList.toggle("unreadable", !allArrows);
         if (!allArrows || !trace)
             return this.stop();
-        if (id !== this.shownId)
+        if (id !== this.shownId) {
             this.stop();
+            this.diagram.labels.foldAll();
+        }
         this.shownId = id;
         if (this.timer !== undefined)
             this.playFrom(trace);
