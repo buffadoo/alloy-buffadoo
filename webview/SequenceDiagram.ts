@@ -65,6 +65,8 @@ export class SequenceDiagram {
 
     private arrow(from: number, to: number, name: string): HTMLElement {
         const div = element("div", from < to ? "sequence-arrow" : "sequence-arrow to-left", element("span", "step-name", ...wordsOf(name)));
+        const middle = (from + to) / 2;
+        this.setRoom(div, 2 * Math.min(middle, 100 - middle));
         Object.assign(div.style, { marginLeft: Math.min(from, to) + "%", width: Math.abs(from - to) + "%" });
         return div;
     }
@@ -76,10 +78,17 @@ export class SequenceDiagram {
             return [element("div", "sequence-own still", nameSpan)];
         return changes.map(({ thing }, i) => {
             const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []));
-            div.classList.toggle("at-right", columns.middleOf(thing) > 60);
+            const middle = columns.middleOf(thing);
+            div.classList.toggle("at-right", middle > 50);
+            this.setRoom(div, Math.max(middle, 100 - middle));
             this.placeInColumn(div, columns, thing);
             return div;
         });
+    }
+
+    // The width that the name of a step can have, in percents of the width of the steps.
+    private setRoom(div: HTMLElement, percents: number): void {
+        div.style.setProperty("--room", String(percents / 100));
     }
 
     private change(columns: SequenceColumns, { thing, texts }: ThingChange): HTMLElement {

@@ -14,8 +14,11 @@ export class GraphView {
     /** The distance from the top of a graph that is higher than its pane. */
     private scrolled = 0;
 
-    /** The top is the room above the graphs, such as for the name of a pane. */
-    constructor(private readonly top = 52) {}
+    /**
+     * The top is the room above the graphs, such as for the name of a pane. Graphs that are always
+     * readable do not get smaller to fit in the height of the pane, as those with the values of a trace.
+     */
+    constructor(private readonly top = 52, private readonly isAlwaysReadable = false) {}
 
     /** The width of a card that is readable in a pane of this width. */
     static readableWidth(paneWidth: number): number {
@@ -49,7 +52,7 @@ export class GraphView {
 
     private fittingScale({ width, height }: { width: number, height: number }, { clientWidth, clientHeight }: { clientWidth: number, clientHeight: number }): number {
         const scaleOfWidth = (clientWidth - 2 * GraphView.margin) / width, heightInPane = clientHeight - this.top - GraphView.margin;
-        const smallest = this.panes[0]?.traceValues ? Math.min(GraphView.smallestReadableScale, scaleOfWidth) : 0;
+        const smallest = this.isScrolled ? Math.min(GraphView.smallestReadableScale, scaleOfWidth) : 0;
         return Math.max(0.1, smallest, Math.min(1.15, scaleOfWidth, heightInPane / height));
     }
 
@@ -70,10 +73,24 @@ export class GraphView {
 
     /** Scrolls the fitted values of a trace between their top and bottom, and moves any other graphs. */
     scroll(distance: Point): void {
-        if (!this.isFitted || !this.panes[0]?.traceValues)
+        if (!this.isFitted || !this.isScrolled)
             return this.move(distance);
         this.scrolled -= distance.y;
         this.fit();
+    }
+
+    /** Scrolls the fitted graphs so that this part of their height is in sight, or else its top. */
+    reveal(top: number, bottom: number): void {
+        if (!this.isFitted || this.panes.length === 0)
+            return;
+        const heightInPane = this.panes[0].div.clientHeight - this.top - GraphView.margin;
+        this.scrolled = Math.min(top * this.scale, Math.max(this.scrolled, bottom * this.scale - heightInPane));
+        this.fit();
+    }
+
+    // Whether fitted graphs that are higher than the pane are scrolled.
+    private get isScrolled(): boolean {
+        return this.isAlwaysReadable || this.panes[0]?.traceValues !== undefined;
     }
 
     move({ x, y }: Point): void {

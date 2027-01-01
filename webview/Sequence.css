@@ -17,8 +17,9 @@ body.modern #sequence.on { display: flex; }
 .sequence-heads { box-sizing: border-box; min-height: 72px; position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(var(--columns), minmax(104px, 1fr)); align-items: end; padding: 10px 0 8px 40px; background: var(--page); border-bottom: 1px solid var(--line); }
 .sequence-heads .card { margin: 0 3px; padding: 4px 5px; text-align: center; font-size: 12px; line-height: 1.3; }
 .sequence-heads .card-title { font-size: 12px; }
+.sequence-heads .card-title, .sequence-heads .card-kind { overflow-wrap: anywhere; }
 /* The names of the steps do not make the columns wider. */
-.sequence-steps { position: relative; padding: 6px 0; contain: inline-size; }
+.sequence-steps { position: relative; padding: 6px 0; container-type: inline-size; }
 .sequence-lines { position: absolute; inset: 0 0 0 40px; display: flex; pointer-events: none; }
 .sequence-lines div { flex: 1 1 0; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
 .sequence-step { position: relative; box-sizing: border-box; min-height: 48px; padding: 8px 0 10px 40px; border: 1px solid transparent; border-width: 1px 0; cursor: default; }
@@ -57,10 +58,13 @@ body.modern #sequence.on { display: flex; }
 .simple .sequence-step > .label { top: 17px; }
 .simple .sequence-step > .sequence-changes:last-child { display: none; }
 .simple .step-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.simple .sequence-arrow .step-name { flex: none; width: max-content; max-width: max(100%, 180px); box-sizing: border-box; }
+.simple .sequence-arrow .step-name { flex: none; width: max-content; max-width: min(max(100%, 180px), calc((100cqw - 40px) * var(--room))); box-sizing: border-box; }
 .simple .sequence-arrow { justify-content: center; }
 .simple .sequence-own { height: 13px; }
-.simple .sequence-own .step-name { position: absolute; left: calc(50% + 32px); bottom: -2px; width: max-content; max-width: 180px; padding-bottom: 0; text-align: left; }
+.simple .sequence-own .step-name { position: absolute; left: calc(50% + 32px); bottom: -2px; box-sizing: border-box; width: max-content; max-width: min(180px, calc((100cqw - 40px) * var(--room) - 32px)); padding-bottom: 0; text-align: left; }
 .simple .sequence-own:not(.still)::after { margin: 0 0 0 50%; }
 .simple .sequence-own:not(.still)::before { bottom: -4px; }
 .simple .sequence-own.at-right .step-name { left: auto; right: calc(50% + 6px); text-align: right; }
+/* The name of a step that changes nothing is in the middle of its row. */
+.simple .sequence-own.still { height: auto; }
+.simple .sequence-own.still .step-name { position: static; max-width: 100%; text-align: center; }

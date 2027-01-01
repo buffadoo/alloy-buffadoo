@@ -11,7 +11,6 @@ import { PaneArrows } from "./PaneArrows";
 import { PaneCards } from "./PaneCards";
 import { PaneMouse } from "./PaneMouse";
 import { SequenceGraphs } from "./SequenceGraphs";
-import type { TlaTraceValues } from "./TlaTraceValues";
 import type { Sequence } from "./View";
 import { layoutCards } from "./VizLayout";
 
@@ -19,6 +18,8 @@ import { layoutCards } from "./VizLayout";
 export interface PicturedStep extends Pick<GraphState, "traceValues"> {
     before: number;
     after: number;
+    /** The state after the step from a state. */
+    nextOf: (state: number) => number;
 }
 
 /**
@@ -29,7 +30,7 @@ export class SequencePicture implements CardActions {
     readonly opened = new Set<string>();
     readonly foldedParts = new FoldedParts(() => this.layOutAgain());
     readonly div = element("div", "sequence-picture");
-    private readonly view = new GraphView(20);
+    private readonly view = new GraphView(20, true);
     private sequence: Sequence | undefined;
     private step: PicturedStep | undefined;
     /** The places of the cards and the trace that they are for. The server sends the trace again for each step. */
@@ -44,7 +45,7 @@ export class SequencePicture implements CardActions {
         const isNewStep = this.step?.before !== step.before;
         this.sequence = sequence;
         this.step = step;
-        this.showAgain();
+        this.showAgain(isNewStep);
         if (isNewStep)
             this.moveDots();
     }
@@ -62,17 +63,16 @@ export class SequencePicture implements CardActions {
         this.showAgain();
     }
 
-    private showAgain(): void {
+    private showAgain(isNewStep = false): void {
         if (!this.sequence || !this.step || this.div.clientWidth === 0)
             return;
         const graphs = new SequenceGraphs(this.sequence), { before, after } = this.step, trace = JSON.stringify(this.sequence);
         if (this.layout?.trace !== trace)
-            this.layout = { trace, places: this.layoutOf(graphs, this.step.traceValues) };
+            this.layout = { trace, places: this.layoutOf(graphs, this.step) };
         const layout = this.layout.places;
         this.container.style.setProperty("--picture", this.view.fittingWidth(layout, this.largestSize) + "px");
-        const old = new GraphPane({ graph: graphs.graphOf(before, []) }), pane = new GraphPane({ ...this.step, graph: graphs.graphOf(after, [before]) });
+        const { pane, changes } = this.paneOfStep(graphs, this.step, [before]);
         this.div.replaceChildren(pane.div);
-        const changes = new AtomChanges(before === after ? new Map() : graphs.changesBetween(before, after), [old, pane]);
         this.addCards(pane, changes);
         pane.placeCards(layout.places);
         const arrows = new GraphArrows([pane], changes).in(pane).filter(({ ends }) => ends.from !== ends.to);
@@ -81,6 +81,23 @@ export class SequencePicture implements CardActions {
         this.view.panes = [pane];
         this.view.drawing = layout;
         this.view.show(this.div);
+        if (isNewStep)
+            this.reveal(pane, before === after ? [] : [...graphs.changesBetween(before, after).keys()], layout.places);
+    }
+
+    // The state after a step with what the step changes, and with the arrows of some steps.
+    private paneOfStep(graphs: SequenceGraphs, { before, after, traceValues }: Omit<PicturedStep, "nextOf">, arrowSteps: number[]): { pane: GraphPane, changes: AtomChanges } {
+        const old = new GraphPane({ graph: graphs.graphOf(before, []) }), pane = new GraphPane({ traceValues, graph: graphs.graphOf(after, arrowSteps) });
+        return { pane, changes: new AtomChanges(before === after ? new Map() : graphs.changesBetween(before, after), [old, pane]) };
+    }
+
+    // Brings the cards that the step changes in sight, and above all those at its arrows.
+    private reveal(pane: GraphPane, changedAtoms: string[], places: Layout["places"]): void {
+        for (const atoms of [changedAtoms, pane.graph.edges.flatMap(({ from, to }) => [from, to])]) {
+            const areas = atoms.map(atom => places.get(pane.rootAtomOf(atom))!);
+            if (areas.length > 0)
+                this.view.reveal(Math.min(...areas.map(({ y }) => y)), Math.max(...areas.map(({ y, h }) => y + h)));
+        }
     }
 
     // The picture can have half of the width. The rest is for the diagram.
@@ -93,12 +110,14 @@ export class SequencePicture implements CardActions {
         new PaneCards(pane, changes, true, this).add();
     }
 
-    // The places of the cards, each as large as in the state in which it is largest.
-    private layoutOf(graphs: SequenceGraphs, traceValues: TlaTraceValues | undefined): Layout {
+    // The places of the cards, each as large as after the step after which it is largest.
+    private layoutOf(graphs: SequenceGraphs, { traceValues, nextOf }: PicturedStep): Layout {
         const { states, steps } = this.sequence!, sizes = new Map<string, Size>(), noChanges = new AtomChanges(new Map(), []);
-        const panes = states.map((_, state) => new GraphPane({ graph: graphs.graphOf(state, steps.map((_, step) => step)), traceValues }));
+        const allSteps = steps.map((_, step) => step), last = states.length - 1;
+        const shownSteps = [...allSteps.map(before => ({ before, after: nextOf(before) })), { before: last, after: last }];
+        const shownPanes = shownSteps.map(step => this.paneOfStep(graphs, { ...step, traceValues }, allSteps)), panes = shownPanes.map(({ pane }) => pane);
         this.div.replaceChildren(...panes.map(({ div }) => div));
-        panes.forEach(pane => this.addCards(pane, noChanges));
+        shownPanes.forEach(({ pane, changes }) => this.addCards(pane, changes));
         for (const [atom, { offsetWidth, offsetHeight }] of panes.flatMap(({ roots }) => [...roots])) {
             const { w, h } = sizes.get(atom) ?? { w: 0, h: 0 };
             sizes.set(atom, { w: Math.max(w, offsetWidth + 2), h: Math.max(h, offsetHeight) });

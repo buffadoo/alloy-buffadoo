@@ -36,11 +36,11 @@ export class SequenceView {
         this.shownId = id;
         if (this.timer !== undefined)
             this.playFrom(trace);
-        const { before, after } = trace, isEnd = isEndOfTrace(trace, before);
-        const sequence = this.hasDetails ? allArrows : withMainArrows(allArrows, state => stateAfter(trace, state));
+        const { before, after } = trace, nextOf = (state: number) => stateAfter(trace, state), isEnd = isEndOfTrace(trace, before);
+        const sequence = this.hasDetails ? allArrows : withMainArrows(allArrows, nextOf);
         this.shownStep.replaceChildren(element("div", "sequence-number", isEnd ? "At the end" : `Step ${before + 1} of ${stepCount(trace)}`, this.playButton(trace), this.detailsButton()),
             element("div", "sequence-name", isEnd ? "" : stepNameText(trace, before)));
-        this.picture.show(sequence, { before, after, traceValues: trace.isTla ? TlaTraceValues.of(trace) : undefined });
+        this.picture.show(sequence, { before, after, nextOf, traceValues: trace.isTla ? TlaTraceValues.of(trace) : undefined });
         this.diagram.show(sequence, trace, this.hasDetails);
         // The lines below the name of the step and below the heads of the columns are at the same height.
         this.container.style.setProperty("--heads", this.diagram.headsHeight + "px");
