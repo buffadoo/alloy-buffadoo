@@ -1,6 +1,13 @@
 import type { SequenceChanges, ThingChange } from "./SequenceChanges";
 import type { Sequence, SequenceThing } from "./View";
 
+/** A line of the label below an arrow. */
+export interface ChangeLine {
+    text: string;
+    /** Whether it is the first change of a thing at an end of the arrow. */
+    isFirstAtEnd: boolean;
+}
+
 /** The things that have a column in the diagram: those that a step uses or changes. */
 export class SequenceColumns {
     /** The number of the thing of each column, in the order in which the steps use them. */
@@ -42,10 +49,11 @@ export class SequenceColumns {
         return this.things.indexOf(thing);
     }
 
-    /** All that a step changes, with one text for each variable. Those of the first things come first. */
-    textsOf(step: number, firstThings: number[]): string[] {
-        const all = this.allChanges[step], first = firstThings.flatMap(thing => all.filter(change => change.thing === thing));
-        return [...first, ...all.filter(change => !first.includes(change))].flatMap(({ texts }) => texts);
+    /** All that a step changes, with one line for each variable. Those of the things at the ends of its arrow come first. */
+    linesOf(step: number, ends: number[]): ChangeLine[] {
+        const all = this.allChanges[step], atEnds = ends.flatMap(thing => all.filter(change => change.thing === thing));
+        return [...atEnds, ...all.filter(change => !atEnds.includes(change))].flatMap(change =>
+            change.texts.map((text, i) => ({ text, isFirstAtEnd: i === 0 && atEnds.includes(change) })));
     }
 
     /** What a step changes, in the order of the columns. */

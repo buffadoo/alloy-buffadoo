@@ -55,8 +55,18 @@ test("has without details only the change of a step that has no arrow", () => {
 
 test("has all changes of a step, first those at both ends of its arrow", () => {
     const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), false);
-    assert.deepStrictEqual([[0, 2, 1], [1, 1, 0], [1, 1, 2]].map(([step, from, to]) => columns.textsOf(step, [from, to])),
+    assert.deepStrictEqual([[0, 2, 1], [1, 1, 0], [1, 1, 2]].map(([step, from, to]) => columns.linesOf(step, [from, to]).map(({ text }) => text)),
         [["Desk.keys: − Key", "Guest.keys: + Key"], ["Tank.level: 0 → 1"], ["Tank.level: 0 → 1"]]);
+});
+
+test("knows the first change at each end of an arrow", () => {
+    const row = (name, value) => ({ name, value }), node = (...rows) => ({ rows, holder: null });
+    const states = [[node(row("term", "0"), row("state", "Follower")), node(row("term", "0")), node(row("x", "0"))],
+        [node(row("term", "1"), row("state", "Leader")), node(row("term", "1")), node(row("x", "1"))]];
+    const nodes = { things: ["n3", "n2", "other"].map(name => ({ name, group: "", color: null })), states, steps: [[{ from: 0, to: 1 }], []] };
+    const columns = new SequenceColumns(nodes, state => Math.min(state + 1, 1), new SequenceChanges(undefined), false);
+    assert.deepStrictEqual(columns.linesOf(0, [0, 1]).map(({ text, isFirstAtEnd }) => [text, isFirstAtEnd]),
+        [["n3.term: 0 → 1", true], ["n3.state: Follower → Leader", false], ["n2.term: 0 → 1", true], ["other.x: 0 → 1", false]]);
 });
 
 test("chooses the arrow along which a thing goes, and otherwise the first arrow", () => {

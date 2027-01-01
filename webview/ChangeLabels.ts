@@ -1,6 +1,7 @@
 import { element } from "./Elements";
+import type { ChangeLine } from "./SequenceColumns";
 
-/** The labels below the arrows of the diagram, with what the steps change. A long label is folded until a double click opens it. */
+/** The labels below the arrows of the diagram, with what the steps change. A long label is folded until a double click opens it, and then shows a change at each end of the arrow. */
 export class ChangeLabels {
     private static readonly mostLines = 3;
     private static readonly linesWhenFolded = 2;
@@ -11,12 +12,13 @@ export class ChangeLabels {
         this.openedSteps.clear();
     }
 
-    /** The label of a step, with a line for each text. */
-    labelOf(step: number, texts: string[]): HTMLElement {
-        const isLong = texts.length > ChangeLabels.mostLines, lines = texts.map(text => element("div", "", text));
+    /** The label of a step, with its lines. */
+    labelOf(step: number, changes: ChangeLine[]): HTMLElement {
+        const isLong = changes.length > ChangeLabels.mostLines, lines = changes.map(({ text }) => element("div", "", text));
         if (isLong) {
-            lines.slice(ChangeLabels.linesWhenFolded).forEach(line => line.classList.add("extra"));
-            lines.push(element("div", "more", texts.length - ChangeLabels.linesWhenFolded + " more changes"));
+            const mainFirst = [true, false].flatMap(isMain => lines.filter((_, i) => changes[i].isFirstAtEnd === isMain));
+            mainFirst.slice(ChangeLabels.linesWhenFolded).forEach(line => line.classList.add("extra"));
+            lines.push(element("div", "more", changes.length - ChangeLabels.linesWhenFolded + " more changes"));
         }
         const label = element("div", "step-change", ...lines);
         label.dataset.step = String(step);
