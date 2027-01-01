@@ -48,6 +48,7 @@ export class ModernToolbar {
             ...(views.length > 0 ? [element("div", "views", ...views)] : []),
             ...(trace ? this.stepButtons(trace) : []), textSpan("", "space"),
             ...(mode === "table" ? this.changesButton(view) : []), ...this.copyButtons(),
+            ...(mode === "sequence" && trace && !trace.isTla ? this.insideButtons(view) : []),
             ...others.flatMap(b => b.name === "projection" ? this.projectionButtons(b, view) :
                 [this.buttonOf(b, otherNames[b.name] ?? sentenceCase(b.text))]),
             element("div", "last", ...this.newButtons(named(newNames)), textButton("\u22ef", "More", button => this.moreMenu.openBelow(button))));
@@ -100,14 +101,16 @@ export class ModernToolbar {
     }
 
     private projectionButtons(b: ActionItem, view: View): HTMLElement[] {
-        const buttons = this.changesButton(view), { inside } = view.projection;
-        if (inside && inside.length > 0) {
-            const button = this.projectionMenus.insideButton(inside, "Inside");
-            button.className = inside.some(item => item.on) ? "chip on" : "chip";
-            buttons.push(button);
-        }
         const projection = this.buttonOf(b, withoutModulePaths(b.text.replace(": none", "")));
         projection.id = "projection";
-        return [...buttons, projection];
+        return [...this.changesButton(view), ...this.insideButtons(view), projection];
+    }
+
+    private insideButtons({ projection: { inside } }: View): HTMLElement[] {
+        if (!inside || inside.length === 0)
+            return [];
+        const button = this.projectionMenus.insideButton(inside, "Inside");
+        button.className = inside.some(item => item.on) ? "chip on" : "chip";
+        return [button];
     }
 }

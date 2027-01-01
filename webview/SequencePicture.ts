@@ -29,14 +29,15 @@ export class SequencePicture implements CardActions {
     readonly opened = new Set<string>();
     readonly foldedParts = new FoldedParts(() => this.layOutAgain());
     readonly div = element("div", "sequence-picture");
-    private readonly view = new GraphView();
+    private readonly view = new GraphView(20);
     private sequence: Sequence | undefined;
     private step: PicturedStep | undefined;
     /** The places of the cards and the trace that they are for. The server sends the trace again for each step. */
     private layout: { trace: string, places: Layout } | undefined;
 
-    constructor() {
-        new ResizeObserver(() => this.layOutAgain()).observe(this.div);
+    /** The container has the picture and the diagram beside it. */
+    constructor(private readonly container: HTMLElement) {
+        new ResizeObserver(() => this.layOutAgain()).observe(container);
     }
 
     show(sequence: Sequence, step: PicturedStep): void {
@@ -68,6 +69,7 @@ export class SequencePicture implements CardActions {
         if (this.layout?.trace !== trace)
             this.layout = { trace, places: this.layoutOf(graphs, this.step.traceValues) };
         const layout = this.layout.places;
+        this.container.style.setProperty("--picture", this.view.fittingWidth(layout, this.largestSize) + "px");
         const old = new GraphPane({ graph: graphs.graphOf(before, []) }), pane = new GraphPane({ ...this.step, graph: graphs.graphOf(after, [before]) });
         this.div.replaceChildren(pane.div);
         const changes = new AtomChanges(before === after ? new Map() : graphs.changesBetween(before, after), [old, pane]);
@@ -81,8 +83,13 @@ export class SequencePicture implements CardActions {
         this.view.show(this.div);
     }
 
+    // The picture can have half of the width. The rest is for the diagram.
+    private get largestSize(): { clientWidth: number, clientHeight: number } {
+        return { clientWidth: this.container.clientWidth / 2, clientHeight: this.div.clientHeight };
+    }
+
     private addCards(pane: GraphPane, changes: AtomChanges): void {
-        pane.limitCardWidth(GraphView.readableWidth(this.div.clientWidth) - 2);
+        pane.limitCardWidth(GraphView.readableWidth(this.largestSize.clientWidth) - 2);
         new PaneCards(pane, changes, true, this).add();
     }
 
@@ -98,7 +105,7 @@ export class SequencePicture implements CardActions {
         }
         const edges = panes.flatMap(pane => new GraphArrows([pane], noChanges).layoutEdges());
         const edgesByKey = new Map(edges.map(edge => [edge.key, edge]));
-        return layoutCards(sizes, [...edgesByKey.values()], this.div.clientWidth / Math.max(1, this.div.clientHeight));
+        return layoutCards(sizes, [...edgesByKey.values()], this.largestSize.clientWidth / Math.max(1, this.largestSize.clientHeight));
     }
 
     // Moves a dot along each arrow of the step.

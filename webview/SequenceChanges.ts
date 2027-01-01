@@ -20,11 +20,11 @@ export class SequenceChanges {
     /** The values of an Alloy trace are sets of atoms, and have no trace values. */
     constructor(private readonly traceValues: TlaTraceValues | undefined) {}
 
-    /** The changes between two states, for the things that are not inside another one. */
+    /** The changes between two states. Those of a thing without own values are at the thing that it is inside. */
     between(things: SequenceThing[], before: SequenceBox[], after: SequenceBox[]): ThingChange[] {
         const placesOfThings = new Map<number, Map<string, string[]>>();
         const add = (boxes: SequenceBox[], thing: number, { place, text }: PlacedChange) => {
-            const outer = outermost(boxes, thing), places = placesOfThings.get(outer) ?? new Map<string, string[]>();
+            const outer = thingWithValues(boxes, thing), places = placesOfThings.get(outer) ?? new Map<string, string[]>();
             placesOfThings.set(outer, places.set(place, [...places.get(place) ?? [], text]));
         };
         things.forEach(({ name }, thing) => {
@@ -34,8 +34,8 @@ export class SequenceChanges {
                 add(before, old.thing, { place: old.variable, text: "− " + name });
             if (isMoved && now)
                 add(after, now.thing, { place: now.variable, text: "+ " + name });
-            for (const { place, text } of this.changesInBox(before[thing], after[thing]))
-                add(after, thing, { place: now ? `${name} ${place}`.trim() : place, text });
+            for (const change of this.changesInBox(before[thing], after[thing]))
+                add(after, thing, change);
         });
         return [...placesOfThings].map(([thing, places]) =>
             ({ thing, texts: [...places].map(([place, texts]) => (place ? place + ": " : "") + texts.join(", ")) }));
@@ -59,9 +59,10 @@ export class SequenceChanges {
     }
 }
 
-function outermost(boxes: SequenceBox[], thing: number): number {
-    const { holder } = boxes[thing];
-    return holder === null ? thing : outermost(boxes, holder.thing);
+// A thing that has own values, or that is not inside another one.
+function thingWithValues(boxes: SequenceBox[], thing: number): number {
+    const { holder, rows } = boxes[thing];
+    return holder === null || rows.length > 0 ? thing : thingWithValues(boxes, holder.thing);
 }
 
 function textOfChange({ before, after, hasElements }: PartChange): string {

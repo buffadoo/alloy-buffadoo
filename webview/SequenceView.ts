@@ -12,7 +12,7 @@ import type { Trace, View } from "./View";
 export class SequenceView {
     private static readonly millisecondsPerStep = 1700;
     private readonly container = elementById("sequence");
-    private readonly picture = new SequencePicture();
+    private readonly picture = new SequencePicture(this.container);
     private readonly diagram: SequenceDiagram;
     private timer: number | undefined;
     private shownId: number | undefined;
@@ -42,6 +42,8 @@ export class SequenceView {
             element("div", "sequence-name", isEnd ? "" : stepNameText(trace, before)));
         this.picture.show(sequence, { before, after, traceValues: trace.isTla ? TlaTraceValues.of(trace) : undefined });
         this.diagram.show(sequence, trace, this.hasDetails);
+        // The lines below the name of the step and below the heads of the columns are at the same height.
+        this.container.style.setProperty("--heads", this.diagram.headsHeight + "px");
     }
 
     private detailsButton(): HTMLElement {

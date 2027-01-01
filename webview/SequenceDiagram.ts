@@ -25,6 +25,10 @@ export class SequenceDiagram {
         });
     }
 
+    get headsHeight(): number {
+        return this.div.querySelector<HTMLElement>(".sequence-heads")?.offsetHeight ?? 0;
+    }
+
     /** Without details, a step has one line, with at most one arrow. */
     show(sequence: Sequence, trace: Trace, hasDetails: boolean): void {
         this.div.classList.toggle("simple", !hasDetails);

@@ -55,7 +55,7 @@ test("shows what goes from one thing to another, and what changes inside a thing
     const { things, states: [before] } = sequence, changes = new SequenceChanges(undefined), byName = after =>
         Object.fromEntries(changes.between(things, before, after).map(({ thing, texts }) => [things[thing].name, texts]));
     assert.deepStrictEqual(byName(sequence.states[1]), { Desk: ["keys: − Key"], Guest: ["keys: + Key"] });
-    assert.deepStrictEqual(byName([box("0"), box(), box(), box("2", inside(2))]), { Desk: ["Key level: none → 2"] });
+    assert.deepStrictEqual(byName([box("0"), box(), box(), box("2", inside(2))]), { Key: ["level: none → 2"] });
     assert.deepStrictEqual(byName([box("0"), box(undefined, inside(2)), box(), box(undefined, inside(1))]), { Desk: ["keys: + Guest, − Key, + Key"] });
     assert.deepStrictEqual(byName([box("0"), box(), box(), box(undefined, inside(2, "lost"))]), { Desk: ["keys: − Key", "lost: + Key"] });
     assert.deepStrictEqual(byName([box("0"), box(), box(), box(undefined, inside(2, ""))]), { Desk: ["keys: − Key", "+ Key"] });

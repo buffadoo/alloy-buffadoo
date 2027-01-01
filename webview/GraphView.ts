@@ -14,6 +14,9 @@ export class GraphView {
     /** The distance from the top of a graph that is higher than its pane. */
     private scrolled = 0;
 
+    /** The top is the room above the graphs, such as for the name of a pane. */
+    constructor(private readonly top = 52) {}
+
     /** The width of a card that is readable in a pane of this width. */
     static readableWidth(paneWidth: number): number {
         return (paneWidth - 2 * GraphView.margin) / GraphView.smallestReadableScale;
@@ -31,13 +34,23 @@ export class GraphView {
         this.isFitted = true;
         if (!this.drawing || !paneSize)
             return;
-        const { clientWidth, clientHeight } = paneSize, { width, height } = this.drawing, { margin } = GraphView, top = 52;
-        const scaleOfWidth = (clientWidth - 2 * margin) / width, heightInPane = clientHeight - top - margin;
-        const smallest = this.panes[0]?.traceValues ? Math.min(GraphView.smallestReadableScale, scaleOfWidth) : 0;
-        this.scale = Math.max(0.1, smallest, Math.min(1.15, scaleOfWidth, heightInPane / height));
+        const { clientWidth, clientHeight } = paneSize, { width, height } = this.drawing, { margin } = GraphView, { top } = this;
+        const heightInPane = clientHeight - top - margin;
+        this.scale = this.fittingScale(this.drawing, paneSize);
         this.scrolled = Math.max(0, Math.min(this.scrolled, height * this.scale - heightInPane));
         this.origin = { x: Math.max(margin, (clientWidth - width * this.scale) / 2), y: top - this.scrolled };
         this.apply();
+    }
+
+    /** The width that a drawing takes in a pane of at most this size. */
+    fittingWidth(drawing: { width: number, height: number }, paneSize: { clientWidth: number, clientHeight: number }): number {
+        return Math.ceil(drawing.width * this.fittingScale(drawing, paneSize)) + 2 * GraphView.margin;
+    }
+
+    private fittingScale({ width, height }: { width: number, height: number }, { clientWidth, clientHeight }: { clientWidth: number, clientHeight: number }): number {
+        const scaleOfWidth = (clientWidth - 2 * GraphView.margin) / width, heightInPane = clientHeight - this.top - GraphView.margin;
+        const smallest = this.panes[0]?.traceValues ? Math.min(GraphView.smallestReadableScale, scaleOfWidth) : 0;
+        return Math.max(0.1, smallest, Math.min(1.15, scaleOfWidth, heightInPane / height));
     }
 
     // Zooms by the factor and keeps the point of the pane at its place.
