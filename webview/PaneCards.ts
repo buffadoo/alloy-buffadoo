@@ -54,8 +54,7 @@ export class PaneCards {
         if (content.kind)
             card.append(element("div", "card-kind", content.kind));
         card.append(...noteElements(content.notes, change.sets), ...this.valueElements(atom, content.values));
-        if (parts.length > 0)
-            card.append(element("div", parts.length > 3 ? "parts wide" : "parts", ...parts.map(part => this.makeCard(part))));
+        card.append(...this.partElements(parts));
         card.addEventListener("mouseover", ev => {
             ev.stopPropagation();
             this.actions.highlight(atom);
@@ -63,6 +62,13 @@ export class PaneCards {
         card.addEventListener("mouseleave", () => this.actions.highlight(null));
         this.pane.cards.set(atom, card);
         return card;
+    }
+
+    // The cards inside a card, below the names of their relations.
+    private partElements(parts: Box[]): HTMLElement[] {
+        return [...Map.groupBy(parts, ({ partBy }) => partBy ?? "")].flatMap(([name, held]) => [
+            ...(name ? [element("div", "parts-name", name)] : []),
+            element("div", held.length > 3 ? "parts wide" : "parts", ...held.map(part => this.makeCard(part)))]);
     }
 
     // The values that changed, and the others folded when there are many.

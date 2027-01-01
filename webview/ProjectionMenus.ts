@@ -36,8 +36,8 @@ export class ProjectionMenus {
         button.id = "inside";
         button.textContent = label + ": " + (count === 0 ? "none" : count === 1 ? "1 relation" : count + " relations");
         button.title = "Draw the atoms of a relation inside each other";
-        button.addEventListener("click", () => this.open(this.insideMenu, button, items.map((item, index) => {
-            const row = this.item(item.on, fieldName(item), { action: "drawInside", index });
+        button.addEventListener("click", () => this.open(this.insideMenu, button, items.map(item => {
+            const row = this.item(item.on, fieldName(item), { action: "drawInside", relations: { [item.title]: !item.on } });
             row.title = item.title;
             return row;
         })));

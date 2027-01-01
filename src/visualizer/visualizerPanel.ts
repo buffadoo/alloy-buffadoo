@@ -9,6 +9,7 @@ import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
 import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
+import { InsideChoices } from './insideChoices';
 import { ModelPlace } from './modelPlace';
 import { RunContent } from './runContent';
 import { ServerLayout } from './serverLayout';
@@ -31,6 +32,7 @@ export class VisualizerPanel {
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
+    private readonly insideChoices: InsideChoices;
     private readonly actionsOfPage: Map<string, (data: any) => unknown>;
     private panel: vscode.WebviewPanel | undefined;
     private pageIsReady = false;
@@ -55,6 +57,7 @@ export class VisualizerPanel {
         actionsOfResults: { stop(): void, open(link: string): void }
     ) {
         const { client } = server;
+        this.insideChoices = new InsideChoices(savedChoices);
         this.results = new RunResultsColumn(history, actionsOfResults, (method, data) => this.post({ method, data }));
         this.instanceQueue = new InstanceQueue(link => {
             this.serverLayout.noteInstance(!Settings.modernTheme);
@@ -165,7 +168,7 @@ export class VisualizerPanel {
             return;
         const panel = this.openPanel();
         this.shownId = view.id;
-        const action = this.defaults.actionBefore(view);
+        const action = this.defaults.actionBefore(view) ?? this.insideChoices.actionBefore(view);
         if (action) {
             this.requests.do(action);
             return;
@@ -237,6 +240,7 @@ export class VisualizerPanel {
         if (action.action === 'mode')
             void this.savedChoices.update(VisualizerPanel.modeName, action.mode);
         this.defaults.noteActionOfUser(action.action);
+        this.insideChoices.noteActionOfUser(action);
         this.requests.do(action);
     }
 

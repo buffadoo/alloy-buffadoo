@@ -9,8 +9,6 @@ body.modern #sequence.on { display: flex; }
 .sequence-shown-step { flex: none; box-sizing: border-box; height: var(--heads, 72px); padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .sequence-number { display: flex; gap: 12px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .sequence-name { margin-top: 4px; font-size: 17px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sequence-dot { fill: var(--accent); animation: sequence-dot 0.9s ease-in-out forwards; }
-@keyframes sequence-dot { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 .sequence-diagram { flex: 1 1 0; min-width: 0; overflow: auto; border-left: 1px solid var(--line); font: 12px var(--ui); }
 /* A column is as wide as the longest word of the names, and the columns fill the pane. */
 .sequence-content { width: min-content; min-width: 100%; }

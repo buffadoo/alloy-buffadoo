@@ -12,6 +12,8 @@ export interface Box {
     border: string;
     isBold: boolean;
     parts: Box[];
+    /** The name of the relation or variable by which it is a part of another box. */
+    partBy?: string;
     /** The values by name, when they are not in the lines. */
     values?: [string, string][];
 }

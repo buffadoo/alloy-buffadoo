@@ -1,13 +1,11 @@
 import { AtomChanges } from "./AtomChanges";
 import type { CardActions } from "./CardActions";
-import { element, svgElement } from "./Elements";
+import { element } from "./Elements";
 import { FoldedParts } from "./FoldedParts";
 import type { GraphState } from "./Graph";
-import { GraphArrows } from "./GraphArrows";
 import { GraphPane } from "./GraphPane";
 import { GraphView } from "./GraphView";
 import type { Layout, Size } from "./Layout";
-import { PaneArrows } from "./PaneArrows";
 import { PaneCards } from "./PaneCards";
 import { PaneMouse } from "./PaneMouse";
 import { SequenceGraphs } from "./SequenceGraphs";
@@ -23,7 +21,7 @@ export interface PicturedStep extends Pick<GraphState, "traceValues"> {
 }
 
 /**
- * The cards of the state after a step, with the arrows of the step. A card has
+ * The cards of the state after a step. The diagram beside them has the arrows. A card has
  * the same place in all states, so that only what a step changes moves.
  */
 export class SequencePicture implements CardActions {
@@ -46,8 +44,6 @@ export class SequencePicture implements CardActions {
         this.sequence = sequence;
         this.step = step;
         this.showAgain(isNewStep);
-        if (isNewStep)
-            this.moveDots();
     }
 
     toggleValues(atom: string): void {
@@ -75,8 +71,6 @@ export class SequencePicture implements CardActions {
         this.div.replaceChildren(pane.div);
         this.addCards(pane, changes);
         pane.placeCards(layout.places);
-        const arrows = new GraphArrows([pane], changes).in(pane).filter(({ ends }) => ends.from !== ends.to);
-        new PaneArrows(pane, arrows, layout).draw();
         new PaneMouse(pane, this.view, () => {});
         this.view.panes = [pane];
         this.view.drawing = layout;
@@ -112,7 +106,7 @@ export class SequencePicture implements CardActions {
 
     // The places of the cards, each as large as after the step after which it is largest.
     private layoutOf(graphs: SequenceGraphs, { traceValues, nextOf }: PicturedStep): Layout {
-        const { states, steps } = this.sequence!, sizes = new Map<string, Size>(), noChanges = new AtomChanges(new Map(), []);
+        const { states, steps } = this.sequence!, sizes = new Map<string, Size>();
         const allSteps = steps.map((_, step) => step), last = states.length - 1;
         const shownSteps = [...allSteps.map(before => ({ before, after: nextOf(before) })), { before: last, after: last }];
         const shownPanes = shownSteps.map(step => this.paneOfStep(graphs, { ...step, traceValues }, allSteps)), panes = shownPanes.map(({ pane }) => pane);
@@ -122,22 +116,6 @@ export class SequencePicture implements CardActions {
             const { w, h } = sizes.get(atom) ?? { w: 0, h: 0 };
             sizes.set(atom, { w: Math.max(w, offsetWidth + 2), h: Math.max(h, offsetHeight) });
         }
-        const edges = panes.flatMap(pane => new GraphArrows([pane], noChanges).layoutEdges());
-        const edgesByKey = new Map(edges.map(edge => [edge.key, edge]));
-        return layoutCards(sizes, [...edgesByKey.values()], this.largestSize.clientWidth / Math.max(1, this.largestSize.clientHeight));
-    }
-
-    // Moves a dot along each arrow of the step.
-    private moveDots(): void {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches)
-            return;
-        for (const line of this.div.querySelectorAll<SVGPathElement>(".edge:not(.head)")) {
-            const dot = svgElement("circle");
-            dot.setAttribute("class", "sequence-dot");
-            dot.setAttribute("r", "6");
-            dot.style.offsetPath = `path("${line.getAttribute("d")}")`;
-            line.after(dot);
-            dot.addEventListener("animationend", () => dot.remove());
-        }
+        return layoutCards(sizes, [], this.largestSize.clientWidth / Math.max(1, this.largestSize.clientHeight));
     }
 }

@@ -2,6 +2,8 @@
 export interface VisualizerView {
     id: number;
     file: string;
+    /** The file of the model of the instance. */
+    model: string;
     themeFile: string;
     mode: string;
     /** The trace, with the number of the state before the shown step. */
