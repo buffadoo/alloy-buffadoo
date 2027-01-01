@@ -81,7 +81,10 @@ test("shows only the part of a value that a step changes", () => {
     const texts = (changes, before, after) => changes.between([{ name: "x" }], [row(before)], [row(after)]).flatMap(({ texts }) => texts);
     const tla = new SequenceChanges(new TlaTraceValues([])), alloy = new SequenceChanges(undefined);
     assert.deepStrictEqual(texts(tla, '{"a", "b"}', '{"b", "c"}'), ['+ "c", − "a"']);
-    assert.deepStrictEqual(texts(tla, "<<>>", "<<4>>"), ["+ 4"]);
+    assert.deepStrictEqual(texts(tla, "<<>>", "<<4>>"), ["+ 1: 4"]);
+    assert.deepStrictEqual(texts(tla, "<<4>>", "<<4, 4>>"), ["+ 2: 4"]);
+    assert.deepStrictEqual(texts(tla, "<<4, 5, 6>>", "<<6>>"), ["− 1: 4, − 2: 5"]);
+    assert.deepStrictEqual(texts(tla, "{{<<0, 1>>, <<0, 2>>}}", "{{<<0, 2>>, <<0, 3>>}}"), ["+ {<<0, 2>>, <<0, 3>>}, − {<<0, 1>>, <<0, 2>>}"]);
     assert.deepStrictEqual(texts(tla, "[x |-> 1, y |-> 2]", "[x |-> 1, y |-> 3]"), ["y: 2 → 3"]);
     assert.deepStrictEqual(texts(alloy, "none", "Key1"), ["none → Key1"]);
     assert.deepStrictEqual(texts(alloy, "Key0, Key1", "Key1"), ["− Key0"]);

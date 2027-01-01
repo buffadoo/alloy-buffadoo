@@ -9,6 +9,8 @@ export interface PartChange {
     before: TlaValue[];
     after: TlaValue[];
     hasElements: boolean;
+    /** In a sequence, the number of the first element that it lost or got. */
+    firstNumber?: number;
 }
 
 /** The values of a variable before and after a step, and the parts that the step changes. */
@@ -95,5 +97,5 @@ function changeOfLength(before: TlaValue, after: TlaValue, path: string[]): Part
         start++;
     while (end < shortest - start && old[old.length - 1 - end].text === now[now.length - 1 - end].text)
         end++;
-    return { path, before: old.slice(start, old.length - end), after: now.slice(start, now.length - end), hasElements: true };
+    return { path, before: old.slice(start, old.length - end), after: now.slice(start, now.length - end), hasElements: true, firstNumber: start + 1 };
 }

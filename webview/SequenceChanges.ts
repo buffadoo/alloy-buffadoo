@@ -65,8 +65,9 @@ function thingWithValues(boxes: SequenceBox[], thing: number): number {
     return holder === null || rows.length > 0 ? thing : thingWithValues(boxes, holder.thing);
 }
 
-function textOfChange({ before, after, hasElements }: PartChange): string {
-    const textsOf = (values: TlaValue[]) => values.map(({ shortText }) => shortText);
+// The whole values, with their numbers in a sequence, so that other changes have another text.
+function textOfChange({ before, after, hasElements, firstNumber }: PartChange): string {
+    const textsOf = (values: TlaValue[]) => values.map(({ text }, i) => (firstNumber ? `${firstNumber + i}: ` : "") + text);
     if (hasElements)
         return [...textsOf(after).map(text => "+ " + text), ...textsOf(before).map(text => "− " + text)].join(", ");
     return `${textsOf(before).join(", ") || "none"} → ${textsOf(after).join(", ") || "none"}`;
