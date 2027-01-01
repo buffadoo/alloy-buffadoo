@@ -22,6 +22,14 @@ test("draws a thing inside its holder", () => {
     assert.deepStrictEqual(edges.map(({ from, to, color }) => [from, to, color]), [["Desk", "Guest", "#336699"]]);
 });
 
+test("draws a thing that the steps only name when it has an arrow", () => {
+    const withCook = { ...sequence, things: [...sequence.things, { name: "Cook", group: "", color: null, isOnlyNamed: true }],
+        states: sequence.states.map(boxes => [...boxes, box()]) };
+    const atoms = steps => new SequenceGraphs({ ...withCook, steps }).graphOf(0, []).boxes.map(({ atom }) => atom);
+    assert.deepStrictEqual(atoms(sequence.steps), ["Tank", "Guest", "Desk"]);
+    assert.deepStrictEqual(atoms([[{ from: 4, to: 0 }], [], []]), ["Tank", "Guest", "Desk", "Cook"]);
+});
+
 test("gives a card the name, the group and the values of a thing", () => {
     const [tank] = new SequenceGraphs(sequence).graphOf(2, []).boxes;
     assert.deepStrictEqual([tank.lines, tank.titleLine, tank.values], [["Hotel", "Tank"], 1, [["level", "1"]]]);

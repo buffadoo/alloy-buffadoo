@@ -156,6 +156,8 @@ export interface SequenceThing {
     /** What it belongs to, such as the module of a variable, or "". */
     group: string;
     color: string | null;
+    /** Whether it has no values and is only here because a step names it. */
+    isOnlyNamed: boolean;
 }
 
 export interface SequenceBox {

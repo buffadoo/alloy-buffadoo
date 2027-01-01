@@ -6,16 +6,21 @@ const plainColor = "#5e5e5e";
 
 /** The states and steps of a Sequence view as graphs, for the cards. */
 export class SequenceGraphs {
-    constructor(private readonly sequence: Sequence) {}
+    /** The numbers of the things at the ends of the arrows. */
+    private readonly atArrows: Set<number>;
 
-    /** The things in a state, with the arrows of some steps. */
+    constructor(private readonly sequence: Sequence) {
+        this.atArrows = new Set(sequence.steps.flat().flatMap(({ from, to }) => [from, to]));
+    }
+
+    /** The things in a state, with the arrows of some steps. A thing that the steps only name has a card when it has an arrow. */
     graphOf(state: number, steps: number[]): Graph {
         const boxes = this.sequence.states[state], cards = this.sequence.things.map((_, thing) => this.boxOf(thing, boxes[thing]));
         boxes.forEach(({ holder }, thing) => {
             if (holder !== null)
                 cards[holder.thing].parts.push(cards[thing]);
         });
-        return { boxes: cards.filter((_, thing) => boxes[thing].holder === null), edges: steps.flatMap(step => this.arrowsOf(step)) };
+        return { boxes: cards.filter((_, thing) => boxes[thing].holder === null && this.isShown(thing)), edges: steps.flatMap(step => this.arrowsOf(step)) };
     }
 
     /** The things that differ between two states, by name. */
@@ -27,6 +32,10 @@ export class SequenceGraphs {
     changedThings(before: number, after: number): number[] {
         const [old, now] = [before, after].map(state => this.sequence.states[state]);
         return this.sequence.things.map((_, thing) => thing).filter(thing => JSON.stringify(old[thing]) !== JSON.stringify(now[thing]));
+    }
+
+    private isShown(thing: number): boolean {
+        return !this.sequence.things[thing].isOnlyNamed || this.atArrows.has(thing);
     }
 
     private boxOf(thing: number, { rows }: SequenceBox): Box {
