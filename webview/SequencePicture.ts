@@ -22,7 +22,7 @@ export interface PicturedStep extends Pick<GraphState, "traceValues"> {
 
 /**
  * The cards of the state after a step. The diagram beside them has the arrows. A card has
- * the same place in all states, so that only what a step changes moves.
+ * the same place and size in all states, so that only what a step changes moves.
  */
 export class SequencePicture implements CardActions {
     readonly opened = new Set<string>();
@@ -31,8 +31,8 @@ export class SequencePicture implements CardActions {
     private readonly view = new GraphView(20, true);
     private sequence: Sequence | undefined;
     private step: PicturedStep | undefined;
-    /** The places of the cards and the trace that they are for. The server sends the trace again for each step. */
-    private layout: { trace: string, places: Layout } | undefined;
+    /** The heights and places of the cards and the trace that they are for. The server sends the trace again for each step. */
+    private layout: { trace: string, heights: Map<string, number>, places: Layout } | undefined;
 
     /** The container has the picture and the diagram beside it. */
     constructor(private readonly container: HTMLElement) {
@@ -64,12 +64,13 @@ export class SequencePicture implements CardActions {
             return;
         const graphs = new SequenceGraphs(this.sequence), { before, after } = this.step, trace = JSON.stringify(this.sequence);
         if (this.layout?.trace !== trace)
-            this.layout = { trace, places: this.layoutOf(graphs, this.step) };
+            this.layout = { trace, ...this.layoutOf(graphs, this.step) };
         const layout = this.layout.places;
         this.container.style.setProperty("--picture", this.view.fittingWidth(layout, this.largestSize) + "px");
         const { pane, changes } = this.paneOfStep(graphs, this.step, [before]);
         this.div.replaceChildren(pane.div);
         this.addCards(pane, changes);
+        pane.keepHeights(this.layout.heights);
         pane.placeCards(layout.places);
         new PaneMouse(pane, this.view, () => {});
         this.view.panes = [pane];
@@ -104,18 +105,22 @@ export class SequencePicture implements CardActions {
         new PaneCards(pane, changes, true, this).add();
     }
 
-    // The places of the cards, each as large as after the step after which it is largest.
-    private layoutOf(graphs: SequenceGraphs, { traceValues, nextOf }: PicturedStep): Layout {
+    // The heights and places of the cards, each as large as after the step after which it is largest.
+    private layoutOf(graphs: SequenceGraphs, { traceValues, nextOf }: PicturedStep): { heights: Map<string, number>, places: Layout } {
         const { states, steps } = this.sequence!, sizes = new Map<string, Size>();
         const allSteps = steps.map((_, step) => step), last = states.length - 1;
         const shownSteps = [...allSteps.map(before => ({ before, after: nextOf(before) })), { before: last, after: last }];
         const shownPanes = shownSteps.map(step => this.paneOfStep(graphs, { ...step, traceValues }, allSteps)), panes = shownPanes.map(({ pane }) => pane);
         this.div.replaceChildren(...panes.map(({ div }) => div));
         shownPanes.forEach(({ pane, changes }) => this.addCards(pane, changes));
+        const heights = new Map<string, number>();
+        for (const [atom, { offsetHeight }] of panes.flatMap(({ cards }) => [...cards]))
+            heights.set(atom, Math.max(heights.get(atom) ?? 0, offsetHeight));
+        panes.forEach(pane => pane.keepHeights(heights));
         for (const [atom, { offsetWidth, offsetHeight }] of panes.flatMap(({ roots }) => [...roots])) {
             const { w, h } = sizes.get(atom) ?? { w: 0, h: 0 };
             sizes.set(atom, { w: Math.max(w, offsetWidth + 2), h: Math.max(h, offsetHeight) });
         }
-        return layoutCards(sizes, [], this.largestSize.clientWidth / Math.max(1, this.largestSize.clientHeight));
+        return { heights, places: layoutCards(sizes, [], this.largestSize.clientWidth / Math.max(1, this.largestSize.clientHeight)) };
     }
 }

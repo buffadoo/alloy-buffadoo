@@ -61,6 +61,12 @@ export class GraphPane {
         this.world.classList.toggle("narrow", width < GraphPane.leastWidthOfTwoColumns);
     }
 
+    /** Gives each card at least the height for its atom, also the cards inside others. */
+    keepHeights(heights: Map<string, number>): void {
+        for (const [atom, card] of this.cards)
+            card.style.minHeight = heights.get(atom) + "px";
+    }
+
     placeCards(places: Map<string, Area>): void {
         for (const [atom, card] of this.roots) {
             const { x, y, w, h } = places.get(atom)!;
