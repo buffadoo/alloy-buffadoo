@@ -53,10 +53,10 @@ test("has without details only the change of a step that has no arrow", () => {
     assert.deepStrictEqual([0, 1, 2].map(step => columns.changesOf(step).map(({ thing }) => thing)), [[], [0], []]);
 });
 
-test("has the changes in the things at both ends of an arrow", () => {
+test("has all changes of a step, first those at both ends of its arrow", () => {
     const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), false);
-    assert.deepStrictEqual([[0, 2, 1], [1, 1, 0], [1, 1, 2]].map(([step, from, to]) => columns.changesAt(step, { from, to })),
-        [["Desk.keys: − Key", "Guest.keys: + Key"], ["Tank.level: 0 → 1"], []]);
+    assert.deepStrictEqual([[0, 2, 1], [1, 1, 0], [1, 1, 2]].map(([step, from, to]) => columns.textsOf(step, [from, to])),
+        [["Desk.keys: − Key", "Guest.keys: + Key"], ["Tank.level: 0 → 1"], ["Tank.level: 0 → 1"]]);
 });
 
 test("chooses the arrow along which a thing goes, and otherwise the first arrow", () => {

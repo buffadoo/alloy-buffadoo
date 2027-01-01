@@ -53,8 +53,8 @@ export class SequenceDiagram {
     private stepRow(sequence: Sequence, trace: Trace, step: number, columns: SequenceColumns): HTMLElement {
         const arrows = sequence.steps[step], name = stepNameText(trace, step), changes = columns.changesOf(step);
         const row = element("div", "sequence-step", textSpan(String(step + 1), "label"),
-            ...(arrows.length > 0 ? arrows.map((arrow, i) => this.arrow(columns.middleOf(arrow.from), columns.middleOf(arrow.to), i === 0 ? name : "", columns.changesAt(step, arrow)))
-                : [element("div", "sequence-changes", ...this.ownArrows(columns, changes, name))]),
+            ...(arrows.length > 0 ? arrows.map((arrow, i) => this.arrow(columns.middleOf(arrow.from), columns.middleOf(arrow.to), i === 0 ? name : "", columns.textsOf(step, [arrow.from, arrow.to])))
+                : [element("div", "sequence-changes", ...this.ownArrows(columns, step, name))]),
             element("div", "sequence-changes", ...changes.map(change => this.change(columns, change))));
         const lineCounts = Array.from(row.querySelectorAll(".step-change"), ({ childElementCount }) => childElementCount);
         row.style.setProperty("--lines", String(Math.max(1, ...lineCounts)));
@@ -74,12 +74,12 @@ export class SequenceDiagram {
     }
 
     // A step that uses no other thing has an arrow from each thing that it changes back to it.
-    private ownArrows(columns: SequenceColumns, changes: ThingChange[], name: string): HTMLElement[] {
-        const nameSpan = element("span", "step-name", ...wordsOf(name));
+    private ownArrows(columns: SequenceColumns, step: number, name: string): HTMLElement[] {
+        const nameSpan = element("span", "step-name", ...wordsOf(name)), changes = columns.changesOf(step);
         if (changes.length === 0)
             return [element("div", "sequence-own still", nameSpan)];
-        return changes.map(({ thing, texts }, i) => {
-            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []), this.changedValues(texts));
+        return changes.map(({ thing }, i) => {
+            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []), this.changedValues(columns.textsOf(step, [thing])));
             const middle = columns.middleOf(thing);
             div.classList.toggle("at-right", middle > 50);
             this.setRoom(div, Math.max(middle, 100 - middle));
@@ -88,7 +88,7 @@ export class SequenceDiagram {
         });
     }
 
-    // What the step changes at the ends of an arrow, which the diagram without details has below the arrow, with a line for each variable.
+    // What the step changes, which the diagram without details has below the arrow, with a line for each variable.
     private changedValues(changes: string[]): HTMLElement {
         const div = element("div", "step-change", ...changes.map(change => element("div", "", change)));
         div.title = changes.join("\n");

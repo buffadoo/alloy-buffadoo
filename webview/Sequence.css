@@ -55,7 +55,7 @@ body.modern #sequence.on { display: flex; }
 /* Without details, all steps are equally high, and those after the shown one are lighter. */
 .step-change { display: none; }
 .simple .step-change:not(:empty) { display: block; position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(max(100%, 180px), calc((100cqw - 40px) * var(--room))); padding: 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--changed, #c98a1b) 22%, var(--page)); font-size: 11.5px; line-height: 16px; }
-.step-change div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step-change div { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .simple .sequence-own .step-change:not(:empty) { left: calc(50% + 32px); transform: none; max-width: calc((100cqw - 40px) * var(--room) - 32px); }
 .simple .sequence-own.at-right .step-change:not(:empty) { left: auto; right: calc(50% + 6px); }
 .simple .sequence-step { height: calc(56px + 16px * var(--lines)); min-height: 0; padding-top: 4px; padding-bottom: calc(14px + 16px * var(--lines)); align-items: end; }
