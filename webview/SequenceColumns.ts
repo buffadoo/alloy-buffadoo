@@ -7,6 +7,8 @@ export class SequenceColumns {
     private readonly things: number[];
     /** What each step changes. */
     private readonly changes: ThingChange[][];
+    /** All that each step changes, also in things without a column. */
+    private readonly allChanges: ThingChange[][];
 
     /**
      * Without details, a step that has an arrow has no changes here, and another
@@ -15,8 +17,8 @@ export class SequenceColumns {
     constructor(private readonly sequence: Sequence, nextOf: (state: number) => number, changes: SequenceChanges, hasDetails: boolean) {
         const { states, steps } = sequence;
         const withArrows = new Set(steps.flat().flatMap(({ from, to }) => [from, to]));
-        this.changes = steps.map((_, step) => {
-            const all = changes.between(sequence.things, states[step], states[nextOf(step)]);
+        this.allChanges = steps.map((_, step) => changes.between(sequence.things, states[step], states[nextOf(step)]));
+        this.changes = this.allChanges.map((all, step) => {
             if (hasDetails)
                 return all;
             const shown = all.find(({ thing }) => withArrows.has(thing)) ?? all[0];
@@ -38,6 +40,11 @@ export class SequenceColumns {
 
     numberOf(thing: number): number {
         return this.things.indexOf(thing);
+    }
+
+    /** What a step changes in a thing, as one text. */
+    changeIn(step: number, thing: number): string {
+        return this.allChanges[step].find(change => change.thing === thing)?.texts.join("; ") ?? "";
     }
 
     /** What a step changes, in the order of the columns. */

@@ -53,7 +53,7 @@ export class SequenceDiagram {
     private stepRow(sequence: Sequence, trace: Trace, step: number, columns: SequenceColumns): HTMLElement {
         const arrows = sequence.steps[step], name = stepNameText(trace, step), changes = columns.changesOf(step);
         const row = element("div", "sequence-step", textSpan(String(step + 1), "label"),
-            ...(arrows.length > 0 ? arrows.map(({ from, to }, i) => this.arrow(columns.middleOf(from), columns.middleOf(to), i === 0 ? name : ""))
+            ...(arrows.length > 0 ? arrows.map(({ from, to }, i) => this.arrow(columns.middleOf(from), columns.middleOf(to), i === 0 ? name : "", columns.changeIn(step, to)))
                 : [element("div", "sequence-changes", ...this.ownArrows(columns, changes, name))]),
             element("div", "sequence-changes", ...changes.map(change => this.change(columns, change))));
         row.title = name + "\nDouble-click to go to it in the model.";
@@ -63,8 +63,8 @@ export class SequenceDiagram {
         return row;
     }
 
-    private arrow(from: number, to: number, name: string): HTMLElement {
-        const div = element("div", from < to ? "sequence-arrow" : "sequence-arrow to-left", element("span", "step-name", ...wordsOf(name)));
+    private arrow(from: number, to: number, name: string, change: string): HTMLElement {
+        const div = element("div", from < to ? "sequence-arrow" : "sequence-arrow to-left", element("span", "step-name", ...wordsOf(name)), this.changedValue(change));
         const middle = (from + to) / 2;
         this.setRoom(div, 2 * Math.min(middle, 100 - middle));
         Object.assign(div.style, { marginLeft: Math.min(from, to) + "%", width: Math.abs(from - to) + "%" });
@@ -76,14 +76,21 @@ export class SequenceDiagram {
         const nameSpan = element("span", "step-name", ...wordsOf(name));
         if (changes.length === 0)
             return [element("div", "sequence-own still", nameSpan)];
-        return changes.map(({ thing }, i) => {
-            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []));
+        return changes.map(({ thing, texts }, i) => {
+            const div = element("div", "sequence-own", ...(i === 0 ? [nameSpan] : []), this.changedValue(texts.join("; ")));
             const middle = columns.middleOf(thing);
             div.classList.toggle("at-right", middle > 50);
             this.setRoom(div, Math.max(middle, 100 - middle));
             this.placeInColumn(div, columns, thing);
             return div;
         });
+    }
+
+    // What the step changes in the thing at the end of an arrow, which the diagram without details has below the arrow.
+    private changedValue(change: string): HTMLElement {
+        const span = element("span", "step-change", change);
+        span.title = change;
+        return span;
     }
 
     // The width that the name of a step can have, in percents of the width of the steps.

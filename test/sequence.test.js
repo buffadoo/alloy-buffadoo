@@ -53,6 +53,12 @@ test("has without details only the change of a step that has no arrow", () => {
     assert.deepStrictEqual([0, 1, 2].map(step => columns.changesOf(step).map(({ thing }) => thing)), [[], [0], []]);
 });
 
+test("has the change in the thing at the end of an arrow", () => {
+    const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), false);
+    assert.deepStrictEqual([columns.changeIn(0, 1), columns.changeIn(0, 2), columns.changeIn(1, 0), columns.changeIn(1, 1)],
+        ["keys: + Key", "keys: − Key", "level: 0 → 1", ""]);
+});
+
 test("chooses the arrow along which a thing goes, and otherwise the first arrow", () => {
     const move = { from: 2, to: 1 }, other = { from: 0, to: 1 }, next = state => Math.min(state + 1, 2);
     const { steps } = withMainArrows({ ...sequence, steps: [[other, move], [other, move], []] }, next);
