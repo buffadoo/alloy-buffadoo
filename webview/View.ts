@@ -158,6 +158,8 @@ export interface SequenceThing {
     color: string | null;
     /** Whether it has no values and is only here because a step names it. */
     isOnlyNamed: boolean;
+    /** The TLA+ text of an element that is an argument of function variables, or "". */
+    argument: string;
 }
 
 export interface SequenceBox {

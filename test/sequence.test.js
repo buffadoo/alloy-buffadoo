@@ -45,7 +45,7 @@ test("has a column for each thing that a step uses, in the order of the steps", 
     const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), true);
     assert.deepStrictEqual(columns.headings.map(({ name }) => name), ["Desk", "Guest", "Tank"]);
     assert.strictEqual(columns.middleOf(1), 50);
-    assert.deepStrictEqual(columns.changesOf(1), [{ thing: 0, texts: ["level: 0 → 1"] }]);
+    assert.deepStrictEqual(columns.changesOf(1), [{ thing: 0, texts: ["Tank.level: 0 → 1"] }]);
 });
 
 test("has without details only the change of a step that has no arrow", () => {
@@ -56,7 +56,7 @@ test("has without details only the change of a step that has no arrow", () => {
 test("has the change in the thing at the end of an arrow", () => {
     const columns = new SequenceColumns(sequence, state => Math.min(state + 1, 2), new SequenceChanges(undefined), false);
     assert.deepStrictEqual([columns.changeIn(0, 1), columns.changeIn(0, 2), columns.changeIn(1, 0), columns.changeIn(1, 1)],
-        ["keys: + Key", "keys: − Key", "level: 0 → 1", ""]);
+        ["Guest.keys: + Key", "Desk.keys: − Key", "Tank.level: 0 → 1", ""]);
 });
 
 test("chooses the arrow along which a thing goes, and otherwise the first arrow", () => {
@@ -68,11 +68,11 @@ test("chooses the arrow along which a thing goes, and otherwise the first arrow"
 test("shows what goes from one thing to another, and what changes inside a thing", () => {
     const { things, states: [before] } = sequence, changes = new SequenceChanges(undefined), byName = after =>
         Object.fromEntries(changes.between(things, before, after).map(({ thing, texts }) => [things[thing].name, texts]));
-    assert.deepStrictEqual(byName(sequence.states[1]), { Desk: ["keys: − Key"], Guest: ["keys: + Key"] });
-    assert.deepStrictEqual(byName([box("0"), box(), box(), box("2", inside(2))]), { Key: ["level: none → 2"] });
-    assert.deepStrictEqual(byName([box("0"), box(undefined, inside(2)), box(), box(undefined, inside(1))]), { Desk: ["keys: + Guest, − Key, + Key"] });
-    assert.deepStrictEqual(byName([box("0"), box(), box(), box(undefined, inside(2, "lost"))]), { Desk: ["keys: − Key", "lost: + Key"] });
-    assert.deepStrictEqual(byName([box("0"), box(), box(), box(undefined, inside(2, ""))]), { Desk: ["keys: − Key", "+ Key"] });
+    assert.deepStrictEqual(byName(sequence.states[1]), { Desk: ["Desk.keys: − Key"], Guest: ["Guest.keys: + Key"] });
+    assert.deepStrictEqual(byName([box("0"), box(), box(), box("2", inside(2))]), { Key: ["Key.level: none → 2"] });
+    assert.deepStrictEqual(byName([box("0"), box(undefined, inside(2)), box(), box(undefined, inside(1))]), { Desk: ["Desk.keys: + Guest, − Key", "Guest.keys: + Key"] });
+    assert.deepStrictEqual(byName([box("0"), box(), box(), box(undefined, inside(2, "lost"))]), { Desk: ["Desk.keys: − Key", "Desk.lost: + Key"] });
+    assert.deepStrictEqual(byName([box("0"), box(), box(), box(undefined, inside(2, ""))]), { Desk: ["Desk.keys: − Key", "Desk: + Key"] });
     assert.deepStrictEqual(byName(before), {});
 });
 
@@ -80,13 +80,15 @@ test("shows only the part of a value that a step changes", () => {
     const row = value => ({ rows: [{ name: "", value }], holder: null });
     const texts = (changes, before, after) => changes.between([{ name: "x" }], [row(before)], [row(after)]).flatMap(({ texts }) => texts);
     const tla = new SequenceChanges(new TlaTraceValues([])), alloy = new SequenceChanges(undefined);
-    assert.deepStrictEqual(texts(tla, '{"a", "b"}', '{"b", "c"}'), ['+ "c", − "a"']);
-    assert.deepStrictEqual(texts(tla, "<<>>", "<<4>>"), ["+ 1: 4"]);
-    assert.deepStrictEqual(texts(tla, "<<4>>", "<<4, 4>>"), ["+ 2: 4"]);
-    assert.deepStrictEqual(texts(tla, "<<4, 5, 6>>", "<<6>>"), ["− 1: 4, − 2: 5"]);
-    assert.deepStrictEqual(texts(tla, "{{<<0, 1>>, <<0, 2>>}}", "{{<<0, 2>>, <<0, 3>>}}"), ["+ {<<0, 2>>, <<0, 3>>}, − {<<0, 1>>, <<0, 2>>}"]);
-    assert.deepStrictEqual(texts(tla, "[x |-> 1, y |-> 2]", "[x |-> 1, y |-> 3]"), ["y: 2 → 3"]);
-    assert.deepStrictEqual(texts(alloy, "none", "Key1"), ["none → Key1"]);
-    assert.deepStrictEqual(texts(alloy, "Key0, Key1", "Key1"), ["− Key0"]);
+    assert.deepStrictEqual(texts(tla, '{"a", "b"}', '{"b", "c"}'), ['x: + "c", − "a"']);
+    assert.deepStrictEqual(texts(tla, "<<>>", "<<4>>"), ["x: + 1: 4"]);
+    assert.deepStrictEqual(texts(tla, "<<4>>", "<<4, 4>>"), ["x: + 2: 4"]);
+    assert.deepStrictEqual(texts(tla, "<<4, 5, 6>>", "<<6>>"), ["x: − 1: 4, − 2: 5"]);
+    assert.deepStrictEqual(texts(tla, "{{<<0, 1>>, <<0, 2>>}}", "{{<<0, 2>>, <<0, 3>>}}"), ["x: + {<<0, 2>>, <<0, 3>>}, − {<<0, 1>>, <<0, 2>>}"]);
+    assert.deepStrictEqual(texts(tla, "[x |-> 1, y |-> 2]", "[x |-> 1, y |-> 3]"), ["x.y: 2 → 3"]);
+    assert.deepStrictEqual(texts(alloy, "none", "Key1"), ["x: none → Key1"]);
+    assert.deepStrictEqual(texts(alloy, "Key0, Key1", "Key1"), ["x: − Key0"]);
     assert.deepStrictEqual(texts(alloy, "Key1", "Key1"), []);
+    const ofNode = { name: "Node 2", argument: "2" }, active = value => ({ rows: [{ name: "active", value }], holder: null });
+    assert.deepStrictEqual(tla.between([ofNode], [active("TRUE")], [active("FALSE")]), [{ thing: 0, texts: ["active[2]: TRUE → FALSE"] }]);
 });

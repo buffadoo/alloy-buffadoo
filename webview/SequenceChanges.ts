@@ -9,7 +9,7 @@ export interface ThingChange {
     texts: string[];
 }
 
-/** A change of a variable or of a part of its value. The place is "" when the box is that of the variable. */
+/** A change of a variable or of a part of its value. The place is its name as the model writes it. */
 interface PlacedChange {
     place: string;
     text: string;
@@ -31,22 +31,22 @@ export class SequenceChanges {
             const old = before[thing].holder, now = after[thing].holder;
             const isMoved = JSON.stringify(old) !== JSON.stringify(now);
             if (isMoved && old)
-                add(before, old.thing, { place: old.variable, text: "− " + name });
+                add(before, old.thing, { place: placeOf(things[old.thing], old.variable), text: "− " + name });
             if (isMoved && now)
-                add(after, now.thing, { place: now.variable, text: "+ " + name });
-            for (const change of this.changesInBox(before[thing], after[thing]))
+                add(after, now.thing, { place: placeOf(things[now.thing], now.variable), text: "+ " + name });
+            for (const change of this.changesInBox(things[thing], before[thing], after[thing]))
                 add(after, thing, change);
         });
         return [...placesOfThings].map(([thing, places]) =>
-            ({ thing, texts: [...places].map(([place, texts]) => (place ? place + ": " : "") + texts.join(", ")) }));
+            ({ thing, texts: [...places].map(([place, texts]) => place + ": " + texts.join(", ")) }));
     }
 
     /** The changes between two boxes, one for each changed part of a value. */
-    private changesInBox(before: SequenceBox, after: SequenceBox): PlacedChange[] {
+    private changesInBox(thing: SequenceThing, before: SequenceBox, after: SequenceBox): PlacedChange[] {
         const valueIn = ({ rows }: SequenceBox, name: string) => rows.find(row => row.name === name)?.value;
         const names = [...new Set([...before.rows, ...after.rows].map(({ name }) => name))];
         return names.flatMap(name => this.changesOf(valueIn(before, name), valueIn(after, name)).map(change =>
-            ({ place: [name, ...change.path].filter(part => part !== "").join("."), text: textOfChange(change) })));
+            ({ place: [placeOf(thing, name), ...change.path].join("."), text: textOfChange(change) })));
     }
 
     private changesOf(before: string | undefined, after: string | undefined): PartChange[] {
@@ -57,6 +57,13 @@ export class SequenceChanges {
             atoms.filter(atom => !others.includes(atom)).map(atom => new TlaValue(atom));
         return before === after ? [] : [{ path: [], before: valuesOf(old, now), after: valuesOf(now, old), hasElements }];
     }
+}
+
+// A variable of a thing: that of an atom in Alloy, or that for an argument in TLA+. The variable is "" when the thing is the variable.
+function placeOf({ name, argument }: SequenceThing, variable: string): string {
+    if (variable === "")
+        return name;
+    return argument ? `${variable}[${argument}]` : `${name}.${variable}`;
 }
 
 // A thing that has own values, or that is not inside another one.
