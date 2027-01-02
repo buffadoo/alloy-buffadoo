@@ -16,6 +16,11 @@ export class Settings {
         return this.values.get<boolean>('modernTheme', true);
     }
 
+    /** Whether to ask before a TLA+ check runs a model with side-effecting modules. */
+    static get tlaConfirmSideEffects(): boolean {
+        return this.values.get<boolean>('tlaConfirmSideEffects', true);
+    }
+
     static async setModernTheme(on: boolean): Promise<void> {
         await this.values.update('modernTheme', on, vscode.ConfigurationTarget.Global);
     }

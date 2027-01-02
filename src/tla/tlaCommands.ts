@@ -2,12 +2,14 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { ModelCommands } from '../runs/modelCommands';
 import { LanguageServer } from '../server/languageServer';
+import { Settings } from '../settings';
 import { TraceCheck } from '../traceChecks/traceCheck';
 import {
     TlaModel, checkOfModel, checkOfRandomTraces, checkOfTlaClosure, checkOfTlaReachability, definitionsWithoutParameters
 } from './tlaChecks';
 import { TlaLinks } from './tlaLinks';
 import { TlaModelFiles, filesWith, isTlaConfiguration, modelFilesOf, modelFilesOfConfiguration } from './tlaModelFiles';
+import { sideEffectGuardFor } from './tlaSideEffects';
 
 /** The condition in package.json that shows the commands for a configuration file. */
 const configurationCondition = 'vet.tla.isConfigurationFile';
@@ -65,7 +67,33 @@ export class TlaCommands {
         const { moduleFile, configurationFile } = files, openModule = isConfiguration ? moduleFile : document.fileName;
         const check = await checkOf({ module: path.basename(openModule, '.tla'), configurationFile }, openModule);
         if (check)
-            await this.models.run(() => this.runCheck(check, moduleFile));
+            await this.models.run(async () => {
+                if (await this.confirmSideEffects(moduleFile))
+                    await this.runCheck(check, moduleFile);
+            });
+    }
+
+    /** Asks before running a model that imports modules that can run programs or use files. */
+    private async confirmSideEffects(moduleFile: string): Promise<boolean> {
+        const decision = sideEffectGuardFor(moduleFile, {
+            isTrusted: vscode.workspace.isTrusted,
+            confirmSideEffects: Settings.tlaConfirmSideEffects
+        });
+        if (decision.action === 'allow')
+            return true;
+        const modelFile = path.basename(moduleFile), modules = decision.modules.join(', ');
+        if (decision.action === 'block') {
+            await vscode.window.showWarningMessage(
+                `Cannot run ${modelFile} in an untrusted workspace.`,
+                { modal: true, detail: `${modelFile} imports ${modules}, which can run programs, read files or change files. Trust the workspace to run this model.` },
+                'OK');
+            return false;
+        }
+        const answer = await vscode.window.showWarningMessage(
+            `${modelFile} can run programs or change files.`,
+            { modal: true, detail: `${modelFile} imports ${modules}. These modules can run external programs, read files and write files on your computer. Only run this model if you trust it.` },
+            'Run', 'Cancel');
+        return answer === 'Run';
     }
 
     /** The module with the configuration file that the user chooses. */
