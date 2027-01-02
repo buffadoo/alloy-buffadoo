@@ -6,7 +6,7 @@ Write, run and visualize [Alloy 6](https://alloytools.org/) models in VS Code. T
 
 Alloy was designed by [Daniel Jackson](https://people.csail.mit.edu/dnj/) and his students at MIT, and is now maintained by the Alloy community. To learn the language, start with the [official documentation of Alloy](https://alloytools.org/documentation.html) or with Jackson's book [Software Abstractions](https://alloytools.org/book.html).
 
-![Running a model: a guest checks in and checks out, and then a counterexample in which a guest checks in to two rooms](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/run.gif)
+![Running a model: a guest checks in and checks out, and then a counterexample in which a guest checks in to two rooms](https://raw.githubusercontent.com/buffadoo/vet/main/images/run.gif)
 
 ## What is Alloy?
 
@@ -64,7 +64,7 @@ Alloy tries all possibilities with a small number of guests and rooms, by defaul
 | *Check Reachability* | Something can always happen again, such as a room that becomes free. |
 | *Check Machine Closure* | An assumption does not leave out more traces than you want. |
 
-![Check Refinement for two detailed models: the first has no counterexample, and in the trace of the second a guest enters the room after check-out](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/refinement.gif)
+![Check Refinement for two detailed models: the first has no counterexample, and in the trace of the second a guest enters the room after check-out](https://raw.githubusercontent.com/buffadoo/vet/main/images/refinement.gif)
 
 **Use a set or a tuple as an atom.** A sig that you declare with `value` has exactly one atom for each value of its fields. Here, `Group[alice + bob]` is the group of the guests Alice and Bob:
 
@@ -74,11 +74,11 @@ value sig Group { guests: some Guest }
 
 Java Alloy cannot open a model with a value sig.
 
-[Examples of the checks and value sigs](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md).
+[Examples of the checks and value sigs](https://github.com/buffadoo/vet/blob/main/docs/checks.md), and [how to run them](https://github.com/buffadoo/vet/blob/main/docs/details.md).
 
 ## Run a model and look at its instances
 
-![A model, and beside it the results of its commands and a trace in the visualizer](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/overview.png)
+![A model, and beside it the results of its commands and a trace in the visualizer](https://raw.githubusercontent.com/buffadoo/vet/main/images/overview.png)
 
 **Run commands.** Each `run` and `check` has a link above it. The results are in a window beside the model, with a card for each command. Click a card to see its instance or counterexample. <kbd>←</kbd> and <kbd>→</kbd> choose between the column with the cards and the column with the steps of a trace. <kbd>↑</kbd> and <kbd>↓</kbd> go to the previous and the next card or step in that column, which has a blue border. *Move Results to a New Window* gives the results a window of their own.
 
@@ -90,7 +90,7 @@ Java Alloy cannot open a model with a value sig.
 
 **Follow a trace in the model.** When you click a step, the editor highlights the predicate of that step, such as `checkIn`. The values at that step are shown after each line, such as `r = Room1`. Double-click the step to move the cursor to the predicate.
 
-![Going through the steps of a trace: the editor highlights the predicates checkIn and checkOut, with the values after each line](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/steps.gif)
+![Going through the steps of a trace: the editor highlights the predicates checkIn and checkOut, with the values after each line](https://raw.githubusercontent.com/buffadoo/vet/main/images/steps.gif)
 
 **Filter the graph.** Right-click a box or an arrow to hide what you do not need:
 
@@ -99,7 +99,7 @@ Java Alloy cannot open a model with a value sig.
 | A box | Show only this atom and the atoms that arrows connect to it, hide the atom, or hide all atoms of its sig. |
 | An arrow | Hide the arrows of its relation, or show only those arrows. |
 
-![A graph with filters, and the menu of a box](https://raw.githubusercontent.com/buffadoo/alloy-buffadoo/main/images/filters.png)
+![A graph with filters, and the menu of a box](https://raw.githubusercontent.com/buffadoo/vet/main/images/filters.png)
 
 A line above the graph names the filters. Click one to remove it, or choose *Show everything*. The filters stay when you go to another step or instance. They apply only to the graph of the modern theme.
 
@@ -107,7 +107,7 @@ A line above the graph names the filters. Click one to remove it, or choose *Sho
 
 ## Check TLA+ models
 
-Is something true in every state that a design can reach? [TLA+](https://lamport.azurewebsites.net/tla/tla.html) is another language for such questions, and this extension also checks its models, without Java. For example, [Lamp.tla](https://github.com/buffadoo/alloy-buffadoo/blob/main/examples/Lamp.tla) describes a lamp with a button. *Check Model* finds no state in which the lamp is on before somebody pressed the button.
+Is something true in every state that a design can reach? [TLA+](https://lamport.azurewebsites.net/tla/tla.html) is another language for such questions, and this extension also checks its models, without Java. For example, [Lamp.tla](https://github.com/buffadoo/vet/blob/main/examples/Lamp.tla) describes a lamp with a button. *Check Model* finds no state in which the lamp is on before somebody pressed the button.
 
 | Command | What it checks |
 |---|---|
@@ -116,7 +116,7 @@ Is something true in every state that a design can reach? [TLA+](https://lamport
 | *Check Reachability* | Something can always happen again. In the example, the lamp can break, and then it is never off again. |
 | *Check Machine Closure* | The fairness in the specification does not leave out more traces than you want. |
 
-You get errors while you type, colours, definitions, references and an outline. [How to check a TLA+ model, and what is not supported](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md#tla-models).
+You get errors while you type, colours, definitions, references and an outline. [How to check a TLA+ model, and what is not supported](https://github.com/buffadoo/vet/blob/main/docs/details.md#tla-models).
 
 ## Commands and keys
 
