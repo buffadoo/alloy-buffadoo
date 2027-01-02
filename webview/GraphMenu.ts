@@ -5,6 +5,7 @@ import { isModern } from "./Look";
 import { hideMenus, showMenu } from "./Menus";
 import type { ShownInstance } from "./ShownInstance";
 import type { VizCards } from "./VizCards";
+import type { ViewerEventKind } from "../src/visualizer/webviewProtocol";
 
 /** The menu of a right click on a graph, and the zoom buttons for all graphs that are shown. */
 export class GraphMenu {
@@ -56,7 +57,7 @@ export class GraphMenu {
             this.zoomCards(kind);
         else {
             pane.isFitted = kind === "zoomToFit";
-            this.panes.sendEvent(pane, kind);
+            this.panes.sendEvent(pane, kind as ViewerEventKind);
         }
     }
 

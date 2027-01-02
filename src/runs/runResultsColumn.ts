@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { realPath } from '../realPath';
 import { RunHistory } from './runHistory';
+import type { HostToWebviewMessage, WebviewToHostHandlers } from '../visualizer/webviewProtocol';
 
 interface RunActions {
     stop(): void;
@@ -12,7 +13,7 @@ export class RunResultsColumn {
     private updateIsPlanned = false;
     private shownLink: string | undefined;
     private shownFile: string | undefined;
-    readonly actionsOfPage: { [method: string]: (data: any) => unknown } = {
+    readonly actionsOfPage: Pick<WebviewToHostHandlers, 'openResult' | 'stopRun' | 'showProblems' | 'clearResults'> = {
         openResult: ({ link }) => this.actions.open(link),
         stopRun: () => this.actions.stop(),
         showProblems: () => vscode.commands.executeCommand('workbench.actions.view.problems'),
@@ -25,7 +26,7 @@ export class RunResultsColumn {
     constructor(
         private readonly history: RunHistory,
         private readonly actions: RunActions,
-        private readonly postToPage: (method: string, data: unknown) => void
+        private readonly postToPage: (message: HostToWebviewMessage) => void
     ) { }
 
     get link(): string | undefined {
@@ -44,7 +45,7 @@ export class RunResultsColumn {
     }
 
     send(): void {
-        this.postToPage('runs', { runs: this.history.runs, shownLink: this.shownLink });
+        this.postToPage({ method: 'runs', data: { runs: this.history.runs, shownLink: this.shownLink } });
     }
 
     markLink(link: string | undefined): void {

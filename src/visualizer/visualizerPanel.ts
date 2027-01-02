@@ -1,6 +1,7 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { State } from 'vscode-languageclient/node';
+import type { TextsToMeasure } from '../../webview/TextMeasures';
 import { RunHistory } from '../runs/runHistory';
 import { RunResultsColumn } from '../runs/runResultsColumn';
 import { LanguageServer } from '../server/languageServer';
@@ -18,12 +19,12 @@ import { ThemeMenu } from './themeMenu';
 import { VisualizerDefaults } from './visualizerDefaults';
 import { VisualizerPage } from './visualizerPage';
 import { VisualizerRequests } from './visualizerRequests';
-import { ViewFileChange, VisualizerView } from './visualizerView';
-
-interface PageMessage {
-    method: string;
-    data: any;
-}
+import { ViewFileChange } from './visualizerView';
+import {
+    dispatchWebviewToHost, parseWebviewToHostMessage,
+    type HostToWebviewMessage, type HostToWebviewMessageOf, type ShowGraph, type ShowViz,
+    type WebviewToHostHandlers, type WebviewToHostMethod
+} from './webviewProtocol';
 
 /** The window with the results of the runs at the left and the visualizer of the C++ language server at the right. */
 export class VisualizerPanel {
@@ -32,11 +33,14 @@ export class VisualizerPanel {
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
-    private readonly actionsOfPage: Map<string, (data: any) => unknown>;
+    /** What the panel does with each message that the page sends. */
+    private readonly pageHandlers: WebviewToHostHandlers;
+    /** The handlers of pageHandlers, for a check of a scenario that calls one directly. */
+    readonly actionsOfPage: Map<string, (data: unknown) => unknown>;
     private panel: vscode.WebviewPanel | undefined;
     private pageIsReady = false;
     /** The messages that make the page show the current view when VS Code loads it again. */
-    private viewMessages: PageMessage[] = [];
+    private viewMessages: HostToWebviewMessage[] = [];
     /** The visualizer that the panel shows, which the server forgets when the panel closes. */
     private shownId: number | undefined;
     private idWithMode: number | undefined;
@@ -57,7 +61,7 @@ export class VisualizerPanel {
         actionsOfResults: { stop(): void, open(link: string): void }
     ) {
         const { client } = server;
-        this.results = new RunResultsColumn(history, actionsOfResults, (method, data) => this.post({ method, data }));
+        this.results = new RunResultsColumn(history, actionsOfResults, message => this.post(message));
         this.instanceQueue = new InstanceQueue(link => {
             this.serverLayout.noteInstance(!Settings.modernTheme);
             void server.openInstance(this.defaults.requestedInstance(link, Settings.modernTheme));
@@ -68,8 +72,8 @@ export class VisualizerPanel {
         this.runContent = new RunContent(history, link => void server.openInstance({ link, actions: [] }));
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
-        const imageExport = new ImageExport(this.requests, (method, data) => this.post({ method, data }));
-        this.actionsOfPage = new Map(Object.entries<(data: any) => unknown>({
+        const imageExport = new ImageExport(this.requests, message => this.post(message));
+        this.pageHandlers = {
             ...this.results.actionsOfPage,
             ready: () => this.showAgain(),
             measuredTexts: data => this.requests.notify('MeasuredTexts', data),
@@ -84,13 +88,14 @@ export class VisualizerPanel {
             modernTheme: data => Settings.setModernTheme(data.on),
             copyInstance: () => this.sendInstanceToCopy(),
             copyRun: data => this.sendRunToCopy(data),
-            openStepSource: ({ id }) => this.stepHighlight.openSource(id),
+            openStepSource: data => this.stepHighlight.openSource(data.id),
             copyRunText: data => vscode.env.clipboard.writeText(data.text),
             createViewFile: () => this.createViewFile(),
             changeViewFile: data => this.changeViewFile(data),
             saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
-        }));
+        };
+        this.actionsOfPage = new Map(Object.entries(this.pageHandlers as { [M in WebviewToHostMethod]: (data: unknown) => unknown }));
         client.onNotification('alloy/measureTexts', data => this.measureTexts(data));
         client.onNotification('alloy/showViz', data => this.showView(data));
         client.onNotification('alloy/showGraph', data => this.showGraph(data));
@@ -158,13 +163,13 @@ export class VisualizerPanel {
             this.results.markLink(undefined);
     }
 
-    private measureTexts(data: { id: number }): void {
+    private measureTexts(data: TextsToMeasure): void {
         this.openPanel();
         this.shownId = data.id;
         this.keepAndPost({ method: 'measureTexts', data });
     }
 
-    private showView(view: VisualizerView): void {
+    private showView(view: ShowViz): void {
         if (this.instanceContent.take(view) || this.runContent.take(view))
             return;
         const panel = this.openPanel();
@@ -216,7 +221,8 @@ export class VisualizerPanel {
     }
 
     private async sendInstanceToCopy(): Promise<void> {
-        const view: VisualizerView | undefined = this.viewMessages.find(({ method }) => method === 'showViz')?.data;
+        const view = this.viewMessages.find((message): message is HostToWebviewMessageOf<'showViz'> =>
+            message.method === 'showViz')?.data;
         if (!view)
             return;
         try {
@@ -243,7 +249,7 @@ export class VisualizerPanel {
             (text === undefined ? 'The instance was not copied. ' : 'The instance was copied without the images of its graphs. ') + reason);
     }
 
-    private showGraph(data: { pane: number }): void {
+    private showGraph(data: ShowGraph): void {
         this.openPanel();
         this.viewMessages = this.viewMessages.filter(
             message => message.method !== 'showGraph' || message.data.pane !== data.pane);
@@ -251,7 +257,7 @@ export class VisualizerPanel {
     }
 
     /** A new visualizer shows the view last chosen, as Java's VizGUI reads it from the preferences. */
-    private restoreMode({ id, mode }: VisualizerView): void {
+    private restoreMode({ id, mode }: ShowViz): void {
         if (id === this.idWithMode)
             return;
         this.idWithMode = id;
@@ -278,10 +284,13 @@ export class VisualizerPanel {
             { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] });
         this.pageIsReady = false;
         this.viewMessages = [];
-        panel.webview.onDidReceiveMessage(({ method, data }: PageMessage) => {
-            const action = this.actionsOfPage.get(method);
-            if (typeof action === 'function')
-                action(data);
+        panel.webview.onDidReceiveMessage((raw: unknown) => {
+            const result = parseWebviewToHostMessage(raw);
+            if (!result.ok) {
+                console.warn('The visualizer ignored a message from its page: ' + result.error);
+                return;
+            }
+            dispatchWebviewToHost(this.pageHandlers, result.message);
         });
         panel.onDidDispose(() => this.forgetPanel());
         panel.webview.html = this.page.withTheme(Settings.modernTheme);
@@ -305,13 +314,13 @@ export class VisualizerPanel {
         this.viewMessages.forEach(message => this.post(message));
     }
 
-    private keepAndPost(message: PageMessage): void {
+    private keepAndPost(message: HostToWebviewMessage): void {
         this.viewMessages.push(message);
         if (this.pageIsReady)
             this.post(message);
     }
 
-    private post(message: PageMessage): void {
+    private post(message: HostToWebviewMessage): void {
         void this.panel?.webview.postMessage(message);
     }
 }

@@ -2,12 +2,13 @@
 // first. The extension sends all runs after each change, as
 // src/runs/runHistory.ts describes them. A click on a card shows its instance.
 import type { CommandResult, Run } from "../src/runs/runHistory";
+import type { Extension } from "./Extension";
 import { element } from "./Elements";
 import { RunCard, instanceLinkOf } from "./RunCard";
 import { type CopiedInstanceOfRun, textOfRun } from "./RunText";
 
 /** Sends a message to the extension. */
-type Post = (method: string, data: object) => void;
+type Post = Extension["post"];
 
 /** A node of the page, with the text of the command that it shows. */
 interface ShownNode {
@@ -58,7 +59,7 @@ export class RunResults {
         if (runs.length === 0)
             sections.push(element("p", "hint", "Run a command of an Alloy model, or check a TLA+ model, to see its result here."));
         else if (runs.some(run => !run.running))
-            sections.push(this.button("Clear results", "clear", "clearResults"));
+            sections.push(this.button("Clear results", "clear", () => this.post("clearResults", {})));
         setChildren(this.column, sections);
         if (isNewRun)
             this.column.scrollTop = 0;
@@ -121,9 +122,9 @@ export class RunResults {
         }
     }
 
-    private button(text: string, className: string, method: string): HTMLButtonElement {
+    private button(text: string, className: string, onClick: () => void): HTMLButtonElement {
         const node = element("button", className, text);
-        node.addEventListener("click", () => this.post(method, {}));
+        node.addEventListener("click", onClick);
         return node;
     }
 
@@ -138,7 +139,7 @@ export class RunResults {
     private head({ number, title, commands: { length: count }, running }: Run): HTMLElement {
         const about = title ?? (count > 1 ? count + " commands" : "");
         return element("div", "head", element("h1", "", "Run " + number + (about ? ": " + about : "")), 
-            running ? this.button("Stop", "stop", "stopRun") : this.copyButton(number));
+            running ? this.button("Stop", "stop", () => this.post("stopRun", {})) : this.copyButton(number));
     }
 
     private copyButton(number: number): HTMLButtonElement {
@@ -156,6 +157,6 @@ export class RunResults {
     }
 
     private note(note: string): HTMLElement {
-        return /errors|warnings/.test(note) ? this.button(note, "problems", "showProblems") : element("p", "", note);
+        return /errors|warnings/.test(note) ? this.button(note, "problems", () => this.post("showProblems", {})) : element("p", "", note);
     }
 }

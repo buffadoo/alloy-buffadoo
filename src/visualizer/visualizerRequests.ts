@@ -7,7 +7,15 @@ import { DerivedViewFile, LineEdit, ViewFileChange, VisualizerAction } from './v
 export interface ExportAnswer {
     message?: string;
     text?: string;
-    width?: number;
+    /** The sizes that the server shows in the image dialog; an inch is as Java writes it. */
+    width?: number | string;
+    height?: number | string;
+    pixelWidth?: number;
+    pixelHeight?: number;
+    ratio?: number;
+    totalWidth?: number;
+    totalHeight?: number;
+    scale?: number;
     commands?: unknown;
     sources?: StepSource[];
 }

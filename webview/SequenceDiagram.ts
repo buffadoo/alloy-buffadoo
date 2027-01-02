@@ -22,7 +22,7 @@ export class SequenceDiagram {
         // The first click makes the rows again, so the diagram gets the double click.
         this.div.addEventListener("dblclick", ({ clientX, clientY }) => {
             if (!this.labels.toggleAt(clientX, clientY))
-                instance.post("openStepSource");
+                instance.post("openStepSource", {});
         });
         this.div.addEventListener("mousedown", event => {
             if (event.detail > 1)

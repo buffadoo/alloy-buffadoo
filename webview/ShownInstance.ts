@@ -1,11 +1,7 @@
 import type { Extension } from "./Extension";
+import type { InstanceBoundData, InstanceBoundWebviewMethod } from "../src/visualizer/webviewProtocol";
+import { instanceMessage } from "../src/visualizer/webviewProtocol";
 import type { Trace, View } from "./View";
-
-/** An action of the user, as VizAction of the server takes it. */
-interface UserAction {
-    action: string;
-    [option: string]: unknown;
-}
 
 /** The instance that the page shows, as the server last sent it. */
 export class ShownInstance {
@@ -24,19 +20,19 @@ export class ShownInstance {
 
     replace(view: View): void {
         if (this.view?.id !== view.id)
-            this.post("closeGraph");
+            this.post("closeGraph", {});
         this.view = view;
     }
 
     /** Sends the extension a message about the instance. */
-    post(method: string, data: object = {}): void {
+    post<M extends InstanceBoundWebviewMethod>(method: M, data: InstanceBoundData<M>): void {
         if (this.view)
-            this.extension.post(method, { id: this.view.id, ...data });
+            this.extension.post(method, instanceMessage(method, this.view.id, data).data);
     }
 
-    sendAction(action: UserAction): void {
+    sendAction(action: InstanceBoundData<"vizAction">): void {
         if (this.view)
-            this.extension.post("vizAction", { ...action, id: this.view.id });
+            this.post("vizAction", action);
     }
 
     showStep(before: number): void {
