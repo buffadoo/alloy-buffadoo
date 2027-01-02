@@ -34,7 +34,7 @@ npm test
 npm run test:editor
 ```
 
-The second one runs `test/editor/alloy.js` and `test/editor/tla.js` at the same time, each in its own window. To test a package, unpack it and give its folder:
+The second one runs `test/editor/alloy.js`, `test/editor/tla.js` and `test/editor/java.js` at the same time, each in its own window. The java test needs the jar of Java Alloy: the path of the setting `ALLOY_JAR`, or the one of a standard checkout of the Alloy repository. Without the jar it is skipped, as is every test without VS Code. `VSCODE_PROGRAM` names the program of the editor, and `ALLOY_TEST_TIMEOUT` and `ALLOY_TEST_UNTIL` give a test, or a single wait, more time. To test a package, unpack it and give its folder:
 
 ```bash
 unzip -q <package>.vsix -d <folder>

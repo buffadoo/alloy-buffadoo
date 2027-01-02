@@ -1,7 +1,7 @@
 // What a user does with an Alloy model, with the language server of the extension.
 const assert = require("assert"), fs = require("fs"), path = require("path");
 const vscode = require("vscode");
-const { until, step, openModel, runOf } = require("./extensionWindow");
+const { until, step, pathBeside, openModel, withDialogs, runOf } = require("./extensionWindow");
 
 async function scenario({ history, visualizer, command, outcomes, finished, latestNumber, choose, checked }) {
     const file = await openModel("lights.als"), editor = vscode.window.activeTextEditor;
@@ -175,6 +175,55 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         actionsOfPage.get("fileMenu")({ id: view().id, item: "closeAll" });
         await until(() => results.shownLink === undefined, "no instance");
         assert.ok(visualizer.isShown);
+    });
+    await step("export the graph of an instance to a PNG and to a PDF", async () => {
+        const { actionsOfPage } = visualizer, view = () => visualizer.viewMessages.find(({ method }) => method === "showViz").data;
+        await command("openLatestInstance");
+        await until(() => visualizer.hasInstance && view(), "the instance for the export");
+        const png = pathBeside(file, "export.png"), pdf = pathBeside(file, "export.pdf");
+        await withDialogs({ showSaveDialog: async () => vscode.Uri.file(png) }, async () => {
+            // The modern theme lays out the graphs only when an export asks for them.
+            await actionsOfPage.get("exportDialog")({ id: view().id, pane: 0 });
+            await until(() => view().panes[0].width > 0, "the drawing for the export");
+            await actionsOfPage.get("exportImage")({ id: view().id, pane: 0, kind: "png", dpi: 72, scale: 1 });
+            await until(() => fs.existsSync(png), "the PNG file");
+        });
+        assert.deepStrictEqual([...fs.readFileSync(png).subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], "a PNG file");
+        assert.ok(fs.statSync(png).size > 1000, "a PNG file with a graph in it");
+        await withDialogs({ showSaveDialog: async () => vscode.Uri.file(pdf) }, async () => {
+            await actionsOfPage.get("exportImage")({ id: view().id, pane: 0, kind: "pdf", dpi: 72, scale: 1 });
+            await until(() => fs.existsSync(pdf), "the PDF file");
+        });
+        assert.strictEqual(fs.readFileSync(pdf).subarray(0, 4).toString(), "%PDF", "a PDF file");
+    });
+    await step("change the theme of the visualizer", async () => {
+        const { actionsOfPage } = visualizer, view = () => visualizer.viewMessages.find(({ method }) => method === "showViz").data;
+        await actionsOfPage.get("vizAction")({ id: view().id, action: "openTheme" });
+        const panel = await until(() => view().settingsOpen === 1 && view().themePanel, "the theme panel");
+        assert.ok(panel.rows.length > 3, "the tree of the theme");
+        assert.strictEqual(panel.selected, 0);
+        // Selecting another row is the themeRow action that the page sends.
+        await actionsOfPage.get("vizAction")({ id: view().id, action: "themeRow", row: 1 });
+        await until(() => view().themePanel.selected === 1, "the selected row");
+        // The save dialog is Java's question for the file of the theme.
+        const theme = pathBeside(file, "export.thm");
+        await withDialogs({ showSaveDialog: async () => vscode.Uri.file(theme) }, () =>
+            actionsOfPage.get("themeMenu")({ id: view().id, item: "save", themeFile: "", changedStates: 0 }));
+        await until(() => fs.existsSync(theme), "the theme file");
+        assert.match(fs.readFileSync(theme, "utf8"), /^<\?xml /);
+        await withDialogs({ showOpenDialog: async () => [vscode.Uri.file(theme)] }, () =>
+            actionsOfPage.get("themeMenu")({ id: view().id, item: "load", themeFile: "", changedStates: 0 }));
+        await until(() => view().themeFile === fs.realpathSync(theme), "the loaded theme");
+        // The reset and the Magic Layout ask Java's questions, and clear the changes.
+        const asked = [];
+        await withDialogs({ showWarningMessage: async message => { asked.push(message); return "Yes, clear them"; } }, async () => {
+            await actionsOfPage.get("themeMenu")({ id: view().id, item: "reset" });
+            await until(() => view().themeFile === "", "the theme without changes");
+            await actionsOfPage.get("themeMenu")({ id: view().id, item: "magic" });
+            await new Promise(resolve => setTimeout(resolve, 500));
+        });
+        assert.deepStrictEqual(asked, ["Are you sure you wish to clear all your customizations?",
+            "This will clear your original customizations. Are you sure?"]);
     });
     await step("close the window and show the results again", async () => {
         visualizer.panel.dispose();
