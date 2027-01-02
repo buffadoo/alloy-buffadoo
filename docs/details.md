@@ -205,6 +205,14 @@ Each lock is now drawn in its room. Vet still decides everything that the file d
 | `Desk in nowhere` | Draws no card for the desk. |
 | `Card.room in nowhere` | Leaves the value `room` out of each card. |
 
+Alloy and TLA+ do not tell whether a field gives the parts of a thing or only a connection with another thing. Vet assumes that it gives parts, which is an aggregation, and draws them inside when each has one place. When a field is only a connection, write that it is an association:
+
+```
+association Channel.link
+```
+
+The linked device then has its own card, and the card of the channel shows the value of `link`. With `aggregation`, Vet draws the values inside also when it does not do so itself. In TLA+, write the name of the variable, such as `association holds`.
+
 The first name is a sig in Alloy, and a constant or a definition of a set in TLA+. It can also be the name of one card. The text after `//` is a comment.
 
 A line that Vet cannot use changes nothing, and the editor shows the reason at that line.

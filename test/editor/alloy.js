@@ -101,10 +101,10 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         assert.deepStrictEqual([sequence.states.length, sequence.steps.length], [variables.states.length, variables.states.length]);
         const placeFile = file.fsPath.replace(/\.als$/, ".view"), pictureIn = async () => (await viewIn("sequence")).sequence.picture;
         assert.strictEqual(await pictureIn(), null);
-        fs.writeFileSync(placeFile, "Light in nowhere\nDesk in Light\n");
+        fs.writeFileSync(placeFile, "Light in nowhere\nDesk in Light\nassociation Light.desk\n");
         await until(async () => (await pictureIn())?.hidden.length > 0, "cards of the place file");
         const problems = await until(() => vscode.languages.getDiagnostics(vscode.Uri.file(placeFile)).length > 0 && vscode.languages.getDiagnostics(vscode.Uri.file(placeFile)), "problem");
-        assert.deepStrictEqual(problems.map(({ message, range }) => [message, range.start.line]), [["The model has no Desk.", 1]]);
+        assert.deepStrictEqual(problems.map(({ message, range }) => [message, range.start.line]), [["The model has no Desk.", 1], ["Light has no desk that connects things.", 2]]);
         fs.rmSync(placeFile);
         await until(async () => await pictureIn() === null, "cards without the place file");
         await setMode("viz");
