@@ -1,14 +1,9 @@
-import { type DrawCommand, contextOf, draw } from "./JavaDrawing";
-
-/** The drawing of a pane at the size of the image, with the choices of the user. */
-export interface ImageToDraw {
-    drawing: { width: number, height: number, commands: DrawCommand[] };
-    [choice: string]: unknown;
-}
+import type { PngPixels, RenderPng } from "../src/visualizer/webviewProtocol";
+import { contextOf, draw } from "./JavaDrawing";
 
 // The pixels of the PNG: the server's drawing on a canvas of the size
 // of the image, as RGB in base64.
-export function pngPixels({ drawing, ...choices }: ImageToDraw): object {
+export function pngPixels({ id, pane, scale, dpi, file, drawing }: RenderPng): PngPixels {
     const { width, height, commands } = drawing, canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -24,5 +19,5 @@ export function pngPixels({ drawing, ...choices }: ImageToDraw): object {
     let binary = "";
     for (let i = 0; i < rgb.length; i += partLength)
         binary += String.fromCharCode(...rgb.subarray(i, i + partLength));
-    return { ...choices, pixels: btoa(binary) };
+    return { id, pane, scale, dpi, file, pixels: btoa(binary) };
 }

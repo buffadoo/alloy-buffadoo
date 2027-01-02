@@ -1,11 +1,11 @@
 import { elementById } from "./Elements";
 import { EvaluatorPanel } from "./EvaluatorPanel";
-import { ExportDialog, type ExportSizes } from "./ExportDialog";
+import { ExportDialog } from "./ExportDialog";
 import type { Extension } from "./Extension";
 import { GraphFilters } from "./GraphFilters";
 import { GraphLinks } from "./GraphLinks";
 import { GraphMenu } from "./GraphMenu";
-import { type InstanceContent, InstanceCopy } from "./InstanceCopy";
+import { InstanceCopy } from "./InstanceCopy";
 import { InstanceMenu } from "./InstanceMenu";
 import { JavaPanes } from "./JavaPanes";
 import { JavaStates } from "./JavaStates";
@@ -14,7 +14,7 @@ import { MenuBar } from "./MenuBar";
 import { hideMenus } from "./Menus";
 import { ModernToolbar } from "./ModernToolbar";
 import { PaneTitles } from "./PaneTitles";
-import { type ImageToDraw, pngPixels } from "./PngImage";
+import { pngPixels } from "./PngImage";
 import { ProjectionMenus } from "./ProjectionMenus";
 import { RunResults } from "./RunResults";
 import { ShownInstance } from "./ShownInstance";
@@ -23,33 +23,18 @@ import { StepChanges } from "./StepChanges";
 import { StepPredicates } from "./StepPredicates";
 import { StepsColumn } from "./StepsColumn";
 import { SequenceView } from "./SequenceView";
-import { type TextsToMeasure, measure } from "./TextMeasures";
+import { measure } from "./TextMeasures";
 import { TextViews } from "./TextViews";
 import { ThemePanel } from "./ThemePanel";
 import { Toolbar } from "./Toolbar";
 import { TraceOverview } from "./TraceOverview";
 import { TypePanels } from "./TypePanels";
 import { type OpenedParts, VariableTree } from "./VariableTree";
-import type { Drawing, View } from "./View";
+import type { View } from "./View";
 import { VisualizerKeys } from "./VisualizerKeys";
 import { VizCards } from "./VizCards";
 import { WindowMenu } from "./WindowMenu";
-
-/** The data of the messages that the extension sends, by method. */
-interface PageMessages {
-    measureTexts: TextsToMeasure;
-    showViz: View;
-    closeViz: object;
-    runs: Parameters<RunResults["show"]>[0];
-    showGraph: Drawing & { id: number, pane: number };
-    exportDialog: ExportSizes;
-    exportDialogDone: { close: boolean };
-    exportDone: { dpi: number };
-    modernTheme: { on: boolean };
-    renderPng: ImageToDraw;
-    instanceToCopy: InstanceContent;
-    runToCopy: Parameters<RunResults["copyRun"]>[0];
-}
+import { dispatchHostToWebview, parseHostToWebviewMessage, type HostToWebviewHandlers, type ShowGraph } from "../src/visualizer/webviewProtocol";
 
 /**
  * The visualizer of the C++ language server, which keeps the state of
@@ -91,7 +76,7 @@ export class Visualizer {
     private readonly instanceCopy: InstanceCopy;
     private readonly keys: VisualizerKeys;
 
-    private readonly messageActions = new Map(Object.entries<(data: never) => void>({
+    private readonly messageActions: HostToWebviewHandlers = {
         measureTexts: texts => this.extension.post("measuredTexts", measure(texts)),
         showViz: view => this.show(view),
         closeViz: () => this.showNoInstance(),
@@ -106,12 +91,12 @@ export class Visualizer {
         renderPng: image => this.extension.post("pngPixels", pngPixels(image)),
         instanceToCopy: content => this.instanceCopy.take(content),
         runToCopy: content => this.results.copyRun(content)
-    } satisfies { [Method in keyof PageMessages]: (data: PageMessages[Method]) => void }));
+    };
 
     constructor(private readonly extension: Extension) {
         const instance = this.instance = new ShownInstance(extension), openedParts: OpenedParts = new Map();
         const tree = new VariableTree(openedParts), predicates = new StepPredicates(), projectionMenus = new ProjectionMenus(instance);
-        this.results = new RunResults(elementById("results"), (method, data) => extension.post(method, data));
+        this.results = new RunResults(elementById("results"), extension.post.bind(extension));
         this.panes = new JavaPanes(instance, extension);
         this.filters = new GraphFilters(extension, this.cards, () => this.showAgain());
         this.overview = new TraceOverview(instance);
@@ -144,17 +129,20 @@ export class Visualizer {
 
     /** Starts to show what the extension sends, and tells it that the page is ready. */
     start(): void {
-        window.addEventListener("message", ({ data: { method, data } }: MessageEvent<{ method: string, data: never }>) => {
-            const action = this.messageActions.get(method);
-            if (typeof action === "function")
-                action(data);
+        window.addEventListener("message", (event: MessageEvent) => {
+            const result = parseHostToWebviewMessage(event.data);
+            if (!result.ok) {
+                console.warn("The visualizer ignored a message from the extension: " + result.error);
+                return;
+            }
+            dispatchHostToWebview(this.messageActions, result.message);
         });
         this.modernItem.addEventListener("click", () => {
             this.setModern(!isModern());
             this.extension.post("modernTheme", { on: isModern() });
         });
         this.setModern(isModern());
-        this.extension.post("ready");
+        this.extension.post("ready", {});
     }
 
     private show(view: View): void {
@@ -207,7 +195,7 @@ export class Visualizer {
         this.keys.update();
     }
 
-    private showDrawing(drawing: PageMessages["showGraph"]): void {
+    private showDrawing(drawing: ShowGraph): void {
         const { view } = this.instance;
         if (drawing.id !== view?.id || !this.panes.at(drawing.pane))
             return;

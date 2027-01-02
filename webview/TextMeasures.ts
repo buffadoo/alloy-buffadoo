@@ -7,13 +7,13 @@ export interface TextsToMeasure {
     bold: string[];
 }
 
-interface MeasuredText {
+export interface MeasuredText {
     text: string;
     width: number;
     height: number;
 }
 
-interface TextMeasures {
+export interface TextMeasures {
     plain: MeasuredText[];
     bold: MeasuredText[];
     maxAscent: number;

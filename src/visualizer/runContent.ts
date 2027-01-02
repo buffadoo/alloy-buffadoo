@@ -2,14 +2,7 @@ import { readFile } from 'fs/promises';
 import { realPath } from '../realPath';
 import { RunHistory } from '../runs/runHistory';
 import { fileOf } from '../runs/runResultsColumn';
-import { VisualizerView } from './visualizerView';
-
-/** An instance of a run: its file, which has all states, and the names of its steps. */
-export interface CopiedInstanceOfRun {
-    link: string;
-    xml: string;
-    variables: VisualizerView['variables'];
-}
+import type { CopiedInstanceOfRun, ShowViz } from './webviewProtocol';
 
 /**
  * What the page needs to copy a run: the instances of all its commands. Only
@@ -19,7 +12,7 @@ export interface CopiedInstanceOfRun {
 export class RunContent {
     private static readonly longestWait = 20000;
     private expectedFile: string | undefined;
-    private onView: ((view: VisualizerView) => void) | undefined;
+    private onView: ((view: ShowViz) => void) | undefined;
 
     constructor(private readonly history: RunHistory, private readonly open: (link: string) => void) { }
 
@@ -41,7 +34,7 @@ export class RunContent {
     }
 
     /** Takes a view that the server sends. True when it is only for the copy. */
-    take(view: VisualizerView): boolean {
+    take(view: ShowViz): boolean {
         if (!this.onView)
             return false;
         if (realPath(view.file) === this.expectedFile)
@@ -49,7 +42,7 @@ export class RunContent {
         return true;
     }
 
-    private viewOf(link: string): Promise<VisualizerView> {
+    private viewOf(link: string): Promise<ShowViz> {
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('The visualizer did not open ' + link)), RunContent.longestWait);
             this.expectedFile = fileOf(link);

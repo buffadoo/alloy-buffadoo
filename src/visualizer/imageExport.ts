@@ -1,23 +1,22 @@
 import * as vscode from 'vscode';
-import { VisualizerRequests } from './visualizerRequests';
+import type { ExportSizes } from '../../webview/ExportDialog';
+import type { ImageChoice, ImageDrawing, HostToWebviewMessage, PngPixels } from './webviewProtocol';
+import { VisualizerRequests, type ExportAnswer } from './visualizerRequests';
 
-export interface ImageChoice {
-    id: number;
-    pane: number;
-    kind: string;
-    dpi: number;
-    scale: number;
-    widthInPixel?: number;
-    heightInPixel?: number;
+/** The PNG parts of an image choice, whose kind the user chose. */
+type PngChoice = Extract<ImageChoice, { kind: 'png' }>;
+
+/** Whether the answer of the image dialog has the sizes that the dialog shows. */
+function isExportSizes(answer: ExportAnswer): answer is ExportAnswer & ExportSizes {
+    return typeof answer.pixelWidth === 'number' && typeof answer.pixelHeight === 'number'
+        && typeof answer.width === 'string' && typeof answer.height === 'string'
+        && typeof answer.ratio === 'number' && typeof answer.totalWidth === 'number'
+        && typeof answer.totalHeight === 'number' && typeof answer.scale === 'number';
 }
 
-export interface ImagePixels {
-    id: number;
-    pane: number;
-    scale: number;
-    dpi: number;
-    file: string;
-    pixels: unknown;
+/** Whether the answer is the drawing that the page renders to a PNG. */
+function isImageDrawing(answer: ExportAnswer): answer is ExportAnswer & ImageDrawing {
+    return typeof answer.width === 'number' && typeof answer.height === 'number' && Array.isArray(answer.commands);
 }
 
 /**
@@ -27,18 +26,18 @@ export interface ImagePixels {
 export class ImageExport {
     constructor(
         private readonly requests: VisualizerRequests,
-        private readonly postToPage: (method: string, data: unknown) => void
+        private readonly postToPage: (message: HostToWebviewMessage) => void
     ) { }
 
     async openDialog({ id, pane }: { id: number, pane: number }): Promise<void> {
         const answer = await this.requests.export({ id, export: 'imageDialog', pane });
-        if (answer?.width !== undefined)
-            this.postToPage('exportDialog', { ...answer, id, pane });
+        if (answer && isExportSizes(answer))
+            this.postToPage({ method: 'exportDialog', data: { ...answer, id, pane } });
     }
 
     async exportImage(choice: ImageChoice): Promise<void> {
         const accepted = choice.kind === 'pdf' ? await this.acceptsResolution(choice) : await this.acceptsSize(choice);
-        this.postToPage('exportDialogDone', { close: accepted });
+        this.postToPage({ method: 'exportDialogDone', data: { close: accepted } });
         if (!accepted)
             return;
         const filters: { [name: string]: string[] } = choice.kind === 'pdf' ? { 'PDF file': ['pdf'] } : { 'PNG file': ['png'] };
@@ -47,22 +46,22 @@ export class ImageExport {
             await (choice.kind === 'pdf' ? this.writePdf(choice, file) : this.askPageToDraw(choice, file));
     }
 
-    async writePng({ id, pane, scale, dpi, file, pixels }: ImagePixels): Promise<void> {
+    async writePng({ id, pane, scale, dpi, file, pixels }: PngPixels): Promise<void> {
         const answer = await this.requests.export({ id, export: 'png', pane, scale, dpi, file, pixels });
         if (answer && !answer.message)
-            this.postToPage('exportDone', { dpi });
+            this.postToPage({ method: 'exportDone', data: { dpi } });
     }
 
     private async writePdf({ id, pane, dpi }: ImageChoice, file: string): Promise<void> {
         const answer = await this.requests.export({ id, export: 'pdf', pane, dpi: Math.trunc(dpi), file });
         if (answer && !answer.message)
-            this.postToPage('exportDone', { dpi });
+            this.postToPage({ method: 'exportDone', data: { dpi } });
     }
 
-    private async askPageToDraw({ id, pane, scale, dpi }: ImageChoice, file: string): Promise<void> {
+    private async askPageToDraw({ id, pane, scale, dpi }: PngChoice, file: string): Promise<void> {
         const drawing = await this.requests.export({ id, export: 'pngDrawing', pane, scale });
-        if (drawing?.commands)
-            this.postToPage('renderPng', { id, pane, scale, dpi, file, drawing });
+        if (drawing && isImageDrawing(drawing))
+            this.postToPage({ method: 'renderPng', data: { id, pane, scale, dpi, file, drawing } });
     }
 
     private async acceptsResolution({ dpi }: ImageChoice): Promise<boolean> {
@@ -72,7 +71,7 @@ export class ImageExport {
         return false;
     }
 
-    private async acceptsSize({ widthInPixel = 0, heightInPixel = 0 }: ImageChoice): Promise<boolean> {
+    private async acceptsSize({ widthInPixel = 0, heightInPixel = 0 }: PngChoice): Promise<boolean> {
         if (widthInPixel <= 4000 && heightInPixel <= 4000)
             return true;
         return await vscode.window.showWarningMessage(

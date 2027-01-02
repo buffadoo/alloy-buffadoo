@@ -4,6 +4,7 @@ import type { Extension } from "./Extension";
 import { hideMenus, isOpen } from "./Menus";
 import type { ShownInstance } from "./ShownInstance";
 import type { Drawing, PaneDrawing } from "./View";
+import type { ViewerEventKind } from "../src/visualizer/webviewProtocol";
 
 /** A part of the page in which the graph of a state is drawn as Java does. */
 export interface JavaPane {
@@ -99,7 +100,7 @@ export class JavaPanes {
         this.drawOn(pane, drawing);
     }
 
-    sendEvent(pane: JavaPane, kind: string, x = 0, y = 0): void {
+    sendEvent(pane: JavaPane, kind: ViewerEventKind, x = 0, y = 0): void {
         this.instance.post("viewerEvent", {
             pane: pane.index, kind, x: Math.floor(x), y: Math.floor(y),
             viewportWidth: pane.div.clientWidth, viewportHeight: pane.div.clientHeight });

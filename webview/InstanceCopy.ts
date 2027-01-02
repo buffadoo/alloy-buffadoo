@@ -1,3 +1,4 @@
+import type { InstanceContent } from "../src/visualizer/webviewProtocol";
 import { CopiedGraphs, type ShownGraphs } from "./CopiedGraphs";
 import { element, elementById, targetOf } from "./Elements";
 import { imageBeside } from "./GraphImage";
@@ -7,10 +8,6 @@ import { isModern } from "./Look";
 import type { RunResults } from "./RunResults";
 import type { ShownInstance } from "./ShownInstance";
 import { stepTitle } from "./TraceSteps";
-import type { View } from "./View";
-
-/** What the extension sends for a copy: the file of the instance, the view with its graphs, and the start of the names of the image files. */
-export type InstanceContent = { error: string } | { xml: string, view: View, imageStart: string, error?: undefined };
 
 interface CopiedInstance {
     text: string;
@@ -87,7 +84,7 @@ export class InstanceCopy {
     private request(): Promise<InstanceContent> {
         return new Promise(resolve => {
             this.receive = resolve;
-            this.instance.post("copyInstance");
+            this.instance.post("copyInstance", {});
         });
     }
 
