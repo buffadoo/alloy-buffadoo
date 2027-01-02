@@ -53,7 +53,7 @@ export class PaneCards {
         card.dataset.atom = atom;
         if (content.kind)
             card.append(element("div", "card-kind", content.kind));
-        card.append(...noteElements(content.notes, change.sets), ...this.valueElements(atom, content.values));
+        card.append(...noteElements(content.notes, change.sets), ...this.valueElements(atom, content));
         card.append(...this.partElements(parts));
         card.addEventListener("mouseover", ev => {
             ev.stopPropagation();
@@ -71,16 +71,19 @@ export class PaneCards {
             element("div", held.length > 3 ? "parts wide" : "parts", ...held.map(part => this.makeCard(part)))]);
     }
 
-    // The values that changed, and the others folded when there are many.
-    private valueElements(atom: string, values: Map<string, string>): HTMLElement[] {
+    // The values that cannot change, those that changed, and the others. When there are many,
+    // those that did not change are folded, first the ones that cannot.
+    private valueElements(atom: string, content: BoxContent): HTMLElement[] {
         const changed = this.changes.valuesOf(atom), fields = this.pane.traceValues ? this.changes.stepOf(atom).fields : new Map<string, StateVariable>();
-        const names = [...new Set([...fields.keys(), ...changed.keys(), ...values.keys()])];
+        const names = [...new Set([...fields.keys(), ...changed.keys(), ...content.values.keys()])];
         const [first, unchanged] = [true, false].map(isChanged => names.filter(name => (changed.has(name) || fields.has(name)) === isChanged));
         const isLong = unchanged.length > PaneCards.mostValues, isFolded = isLong && !this.actions.opened.has(atom);
-        const shown = isFolded ? unchanged.slice(0, PaneCards.valuesWhenFolded) : unchanged;
-        const cells = [...first, ...shown].flatMap(name =>
-            [element("span", "name", name), this.valueElement(atom, name, values.get(name) ?? "")].map((cell, i) => {
+        const isFixed = (name: string) => content.fixedValues.has(name);
+        const shown = isFolded ? unchanged.toSorted((one, other) => Number(isFixed(one)) - Number(isFixed(other))).slice(0, PaneCards.valuesWhenFolded) : unchanged;
+        const cells = [...shown.filter(isFixed), ...first, ...shown.filter(name => !isFixed(name))].flatMap(name =>
+            [element("span", "name", name), this.valueElement(atom, name, content.valueOf(name))].map((cell, i) => {
                 cell.dataset.row = [atom, name, i].join(" ");
+                cell.classList.toggle("fixed", isFixed(name));
                 return cell;
             }));
         const rows: HTMLElement[] = cells.length > 0 ? [element("div", "values", ...cells)] : [];

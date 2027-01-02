@@ -16,6 +16,8 @@ export interface Box {
     partBy?: string;
     /** The values by name, when they are not in the lines. */
     values?: [string, string][];
+    /** The names of the values that cannot change. */
+    fixedValues?: string[];
 }
 
 export interface Arrow {

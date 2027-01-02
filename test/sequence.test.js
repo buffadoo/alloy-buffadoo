@@ -54,6 +54,12 @@ test("gives a card the name, the group and the values of a thing", () => {
     assert.deepStrictEqual([tank.lines, tank.titleLine, tank.values], [["Hotel", "Tank"], 1, [["level", "1"]]]);
 });
 
+test("tells which values cannot change", () => {
+    const rows = [{ name: "price", value: "3", isFixed: true }, { name: "owner", value: "Guest", isFixed: false }];
+    const [book] = new SequenceGraphs({ things: [{ name: "Book", group: "", color: null }], states: [[{ rows, holder: null }]], steps: [[]] }).graphOf(0, []).boxes;
+    assert.deepStrictEqual([book.values.map(([name]) => name), book.fixedValues], [["price", "owner"], ["price"]]);
+});
+
 test("marks the things that a step changes", () => {
     const graphs = new SequenceGraphs(sequence);
     assert.deepStrictEqual([...graphs.changesBetween(0, 1).keys()], ["Key"]);

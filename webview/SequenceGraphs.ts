@@ -54,7 +54,7 @@ export class SequenceGraphs {
     private boxOf(thing: number, { rows }: SequenceBox): Box {
         const { name, group, color } = this.sequence.things[thing], border = color ?? plainColor;
         return { atom: name, lines: group ? [group, name] : [name], titleLine: group ? 1 : 0, fill: border, border, isBold: false, parts: [],
-            values: rows.map(({ name, value }) => [name, value]) };
+            values: rows.map(({ name, value }) => [name, value]), fixedValues: rows.filter(row => row.isFixed).map(({ name }) => name) };
     }
 
     private arrowsOf(step: number): Arrow[] {

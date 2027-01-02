@@ -164,7 +164,7 @@ export interface SequenceThing {
 
 export interface SequenceBox {
     /** The name is "" when the box is that of one variable. */
-    rows: { name: string, value: string }[];
+    rows: { name: string, value: string, isFixed?: boolean }[];
     /** The thing in which it is drawn, with the variable that has it, or "" when the thing is that variable. */
     holder: { thing: number, variable: string } | null;
 }

@@ -7,9 +7,12 @@ export class BoxContent {
     readonly title: string;
     readonly notes: string[] = [];
     readonly values: Map<string, string>;
+    /** The names of the values that cannot change. */
+    readonly fixedValues: Set<string>;
 
-    constructor({ atom, lines, titleLine, values }: Box) {
+    constructor({ atom, lines, titleLine, values, fixedValues }: Box) {
         this.values = new Map(values);
+        this.fixedValues = new Set(fixedValues);
         const texts = lines.map(withoutModulePaths);
         this.kind = texts.slice(0, titleLine).join(" ");
         this.title = texts[titleLine] || atom;
@@ -20,5 +23,10 @@ export class BoxContent {
             else
                 this.notes.push(text.replace(/^\((.*)\)$/, "$1"));
         }
+    }
+
+    /** The text of the value, or "" when the box does not have it. */
+    valueOf(name: string): string {
+        return this.values.get(name) ?? "";
     }
 }
