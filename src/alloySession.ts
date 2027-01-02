@@ -4,6 +4,7 @@ import { ModelCommands } from './runs/modelCommands';
 import { OutputMessage } from './runs/outputMessage';
 import { RunHistory } from './runs/runHistory';
 import { alloyProgram } from './server/alloyProgram';
+import { checkEngineProgram, EXPECTED_ENGINE_PROTOCOL_VERSION } from './server/engineVersion';
 import { JavaAlloy } from './server/javaAlloy';
 import { LanguageServer } from './server/languageServer';
 import { RunLinks } from './server/runLinks';
@@ -48,6 +49,17 @@ export class AlloySession {
     }
 
     async start(): Promise<void> {
+        const program = alloyProgram(this.context);
+        const customProgram = Settings.languageServerPath !== '';
+        const compatibility = await checkEngineProgram(program, EXPECTED_ENGINE_PROTOCOL_VERSION, { custom: customProgram });
+        if (!compatibility.compatible) {
+            void vscode.window.showErrorMessage(compatibility.message);
+            throw new Error(compatibility.message);
+        }
+        const engineOutput = vscode.window.createOutputChannel('Vet');
+        this.context.subscriptions.push(engineOutput);
+        engineOutput.appendLine(compatibility.message);
+        console.info(`Vet: ${compatibility.message}`);
         const { client } = this.server;
         client.onNotification('alloy/showExecutionOutput', (output: OutputMessage) => this.addOutput(output));
         // Java's server asks for a visualizer. The C++ server has its own.
