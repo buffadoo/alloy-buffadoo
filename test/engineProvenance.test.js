@@ -3,7 +3,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const provenance = require("../scripts/engineProvenance.js");
 const pluginPackage = require("../package.json");
 
-const valid = "alloy-cpp 0.1.0\nprotocol 1\nrevision 11414b0bf8af8c03fa441167c913cb02e96c97c8\n";
+const valid = "vet 0.1.0\nprotocol 1\nrevision 11414b0bf8af8c03fa441167c913cb02e96c97c8\n";
 
 function fakeProgram(output) {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), "vet-package-"));
@@ -19,7 +19,7 @@ test("packaging metadata records engine provenance, binary hash and plugin versi
     const program = fakeProgram(valid);
     const { metadata } = provenance.prepareBundledEngine(program, { platform: `${process.platform}-${process.arch}` });
     assert.deepStrictEqual(metadata, {
-        engineName: "alloy-cpp",
+        engineName: "vet",
         engineVersion: "0.1.0",
         protocolVersion: 1,
         sourceRevision: "11414b0bf8af8c03fa441167c913cb02e96c97c8",
@@ -34,12 +34,12 @@ test("packaging metadata records engine provenance, binary hash and plugin versi
 
 test("packaging metadata validation rejects protocol mismatches and missing fields", () => {
     const metadata = {
-        engineName: "alloy-cpp", engineVersion: "0.1.0", protocolVersion: 1,
+        engineName: "vet", engineVersion: "0.1.0", protocolVersion: 1,
         sourceRevision: "unknown", binary: "vet",
         binarySha256: "0".repeat(64), pluginVersion: "0.3.44"
     };
     assert.throws(() => provenance.validateEngineMetadata(metadata, 2), /requires protocol 2/);
-    assert.throws(() => provenance.validateEngineMetadata({ ...metadata, engineName: "other" }), /instead of "alloy-cpp"/);
+    assert.throws(() => provenance.validateEngineMetadata({ ...metadata, engineName: "other" }), /instead of "vet"/);
     assert.throws(() => provenance.validateEngineMetadata({ ...metadata, binarySha256: "abc" }), /SHA-256/);
     assert.throws(() => provenance.validateEngineMetadata({ ...metadata, sourceRevision: "bad value" }), /invalid source revision/);
     assert.throws(() => provenance.validateEngineMetadata({ ...metadata, pluginVersion: "" }), /plugin version/);
@@ -48,9 +48,9 @@ test("packaging metadata validation rejects protocol mismatches and missing fiel
 test("packaging fails clearly for a missing, legacy or mismatched bundled vet", { skip: process.platform === "win32" }, () => {
     assert.throws(() => provenance.versionTextForPackaging("/no/such/vet", { platform: "darwin-arm64", hostPlatform: "darwin-arm64" }),
         /does not exist/);
-    assert.throws(() => provenance.prepareBundledEngine(fakeProgram("alloy-cpp 0.1.0\n")),
+    assert.throws(() => provenance.prepareBundledEngine(fakeProgram("vet 0.1.0\n")),
         /older than this extension.*vet\.languageServerPath/s);
-    assert.throws(() => provenance.prepareBundledEngine(fakeProgram("alloy-cpp 0.2.0\nprotocol 2\nrevision abcdef0\n")),
+    assert.throws(() => provenance.prepareBundledEngine(fakeProgram("vet 0.2.0\nprotocol 2\nrevision abcdef0\n")),
         /engine protocol newer.*Update the Vet extension/s);
 });
 

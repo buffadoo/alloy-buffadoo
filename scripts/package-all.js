@@ -1,6 +1,6 @@
 // Builds the packages of the extension for all platforms, with the programs
-// that tools/platforms/build-programs.sh of alloy-cpp has built:
-//   node scripts/package-all.js <alloy-cpp>
+// that tools/platforms/build-programs.sh of vet-cli has built:
+//   node scripts/package-all.js <vet-cli>
 const path = require('path');
 const { execFileSync } = require('child_process');
 

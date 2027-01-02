@@ -1,5 +1,5 @@
 // What the server sends about the instance that the page shows, as
-// InstanceView::view of alloy-cpp describes it.
+// InstanceView::view describes it.
 import type { Graph } from "./Graph";
 import type { DrawCommand } from "./JavaDrawing";
 import type { TraceVariable } from "./LastingValues";

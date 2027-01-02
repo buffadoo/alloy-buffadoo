@@ -2,7 +2,7 @@ import { execFile } from 'child_process';
 
 /** The engine/plugin protocol version that this extension supports. */
 export const EXPECTED_ENGINE_PROTOCOL_VERSION = 1;
-export const ENGINE_NAME = 'alloy-cpp';
+export const ENGINE_NAME = 'vet';
 
 export interface EngineVersionInfo {
     name: string;
@@ -21,7 +21,7 @@ export type EngineVersionParseResult =
 
 /**
  * Parses the lines of `vet --version`:
- *   alloy-cpp VERSION
+ *   vet VERSION
  *   protocol PROTOCOL
  *   revision REVISION
  * Unknown key/value lines are ignored for forward compatibility.
@@ -30,9 +30,9 @@ export function parseEngineVersionOutput(text: string): EngineVersionParseResult
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
     if (lines.length === 0)
         return { ok: false, reason: 'empty', message: 'vet --version wrote no output' };
-    const first = lines[0].match(/^alloy-cpp\s+(\S+)$/);
+    const first = lines[0].match(/^vet\s+(\S+)$/);
     if (!first)
-        return { ok: false, reason: 'not-engine', message: `the first line is not "alloy-cpp VERSION": ${JSON.stringify(lines[0])}` };
+        return { ok: false, reason: 'not-engine', message: `the first line is not "vet VERSION": ${JSON.stringify(lines[0])}` };
     const values = new Map<string, string>();
     for (const line of lines.slice(1)) {
         const match = line.match(/^([a-z][a-z0-9-]*)\s+(\S+)$/);
@@ -44,12 +44,12 @@ export function parseEngineVersionOutput(text: string): EngineVersionParseResult
     }
     const protocolText = values.get('protocol');
     if (protocolText === undefined)
-        return { ok: false, reason: 'missing-protocol', version: first[1], message: `alloy-cpp ${first[1]} reports no protocol version` };
+        return { ok: false, reason: 'missing-protocol', version: first[1], message: `vet ${first[1]} reports no protocol version` };
     if (!/^[0-9]+$/.test(protocolText) || Number(protocolText) < 1 || !Number.isSafeInteger(Number(protocolText)))
         return { ok: false, reason: 'invalid-protocol', version: first[1], message: `invalid protocol version ${JSON.stringify(protocolText)}` };
     const revision = values.get('revision');
     if (revision === undefined)
-        return { ok: false, reason: 'missing-revision', version: first[1], message: `alloy-cpp ${first[1]} reports no source revision` };
+        return { ok: false, reason: 'missing-revision', version: first[1], message: `vet ${first[1]} reports no source revision` };
     if (!/^(unknown|[0-9a-fA-F]{7,64})$/.test(revision))
         return { ok: false, reason: 'invalid-revision', version: first[1], message: `invalid source revision ${JSON.stringify(revision)}` };
     return {
@@ -59,7 +59,7 @@ export function parseEngineVersionOutput(text: string): EngineVersionParseResult
 }
 
 export function describeEngineVersion(engine: EngineVersionInfo): string {
-    return `alloy-cpp ${engine.version} (protocol ${engine.protocolVersion}, revision ${engine.sourceRevision})`;
+    return `vet ${engine.version} (protocol ${engine.protocolVersion}, revision ${engine.sourceRevision})`;
 }
 
 export type EngineCompatibilityReason =
@@ -97,14 +97,14 @@ export function checkEngineCompatibility(
     const label = programPath ? `The vet program at ${programPath}` : 'The vet program';
     const parsed = parseEngineVersionOutput(text);
     const settingGuidance = custom
-        ? 'Set vet.languageServerPath to a compatible alloy-cpp vet program, or clear it to use the program in the extension.'
-        : 'Reinstall the Vet extension, or set vet.languageServerPath to a compatible alloy-cpp vet program.';
+        ? 'Set vet.languageServerPath to a compatible vet program, or clear it to use the program in the extension.'
+        : 'Reinstall the Vet extension, or set vet.languageServerPath to a compatible vet program.';
     if (!parsed.ok) {
         let message: string;
         if (parsed.reason === 'missing-protocol')
-            message = `${label} reports alloy-cpp ${parsed.version} without an engine protocol version, so the program is older than this extension, which requires engine protocol ${expected}. ${settingGuidance}`;
+            message = `${label} reports vet ${parsed.version} without an engine protocol version, so the program is older than this extension, which requires engine protocol ${expected}. ${settingGuidance}`;
         else if (parsed.reason === 'empty' || parsed.reason === 'not-engine')
-            message = `${label} did not answer "vet --version" as an alloy-cpp program (${parsed.message}). Check that vet.languageServerPath points to an alloy-cpp vet program, or clear the setting to use the bundled program.`;
+            message = `${label} did not answer "vet --version" as a vet program (${parsed.message}). Check that vet.languageServerPath points to a compatible vet program, or clear the setting to use the bundled program.`;
         else
             message = `${label} reported incomplete version information (${parsed.message}). ${settingGuidance}`;
         return { compatible: false, reason: parsed.reason, message, expectedProtocolVersion: expected };
@@ -116,9 +116,9 @@ export function checkEngineCompatibility(
         const guidance = older
             ? (custom
                 ? `Set vet.languageServerPath to a vet program with engine protocol ${expected}, or clear the setting to use the program in the extension.`
-                : `Reinstall the Vet extension with a matching alloy-cpp program, or set vet.languageServerPath to a vet program with engine protocol ${expected}.`)
+                : `Reinstall the Vet extension with a matching vet program, or set vet.languageServerPath to a vet program with engine protocol ${expected}.`)
             : (custom
-                ? `Update the Vet extension to one that supports engine protocol ${engine.protocolVersion}, or point vet.languageServerPath at an alloy-cpp program with engine protocol ${expected}.`
+                ? `Update the Vet extension to one that supports engine protocol ${engine.protocolVersion}, or point vet.languageServerPath at a vet program with engine protocol ${expected}.`
                 : `Update the Vet extension to one that supports engine protocol ${engine.protocolVersion}.`);
         return {
             compatible: false, reason: 'protocol-mismatch', engine,
@@ -154,8 +154,8 @@ export async function checkEngineProgram(
             ? 'the file does not exist or is not executable'
             : (failure.message || String(error));
         const guidance = custom
-            ? 'Check that vet.languageServerPath points to a compatible alloy-cpp vet program, or clear it to use the program in the extension.'
-            : 'Reinstall the Vet extension, or set vet.languageServerPath to a compatible alloy-cpp vet program.';
+            ? 'Check that vet.languageServerPath points to a compatible vet program, or clear it to use the program in the extension.'
+            : 'Reinstall the Vet extension, or set vet.languageServerPath to a compatible vet program.';
         return {
             compatible: false, reason: 'unreadable', expectedProtocolVersion: expected,
             message: `${label} could not be run with --version (${detail}). ${guidance}`

@@ -540,7 +540,7 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Path of another vet program, the C++ version of Alloy (alloy-cpp), to run the language server. When empty, the program in the extension runs it. Reload the window after a change."
+          "description": "Path of another vet program, the C++ version of Alloy, to run the language server. When empty, the program in the extension runs it. Reload the window after a change."
         },
         "vet.javaAlloyJar": {
           "type": "string",

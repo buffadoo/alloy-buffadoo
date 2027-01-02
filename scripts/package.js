@@ -1,6 +1,6 @@
 // Builds the package of the extension for one platform, with the program vet
-// of a build of alloy-cpp and the licenses of its solvers:
-//   node scripts/package.js <build folder of alloy-cpp> [<platform> <vet program>]
+// of a build of vet-cli and the licenses of its solvers:
+//   node scripts/package.js <build folder of vet-cli> [<platform> <vet program>]
 // Without a platform, it takes the platform of this machine and the program in
 // the build folder.
 const fs = require('fs'), path = require('path');
@@ -22,15 +22,15 @@ const sourceOf = cacheText => {
     return match[1];
 };
 if (!fs.existsSync(path.join(buildFolder, 'CMakeCache.txt')))
-    throw new Error(`No CMakeCache.txt in ${buildFolder}. Pass the build folder of alloy-cpp, as Build.md describes.`);
+    throw new Error(`No CMakeCache.txt in ${buildFolder}. Pass the build folder of vet-cli, as Build.md describes.`);
 const cache = cacheOf(buildFolder);
 
 // Check the program before changing the existing bin folder.
 if (!fs.existsSync(program))
-    throw new Error(`The vet program ${program} does not exist. Build alloy-cpp and pass its build folder or program path, as Build.md describes.`);
+    throw new Error(`The vet program ${program} does not exist. Build vet-cli and pass its build folder or program path, as Build.md describes.`);
 const { metadata } = provenance.prepareBundledEngine(program, { platform });
 if (metadata.sourceRevision === 'unknown')
-    console.warn('Warning: the bundled vet program reports source revision "unknown". Build inside a git checkout or configure alloy-cpp with -DALLOY_CPP_SOURCE_REVISION=<commit> to record its source.');
+    console.warn('Warning: the bundled vet program reports source revision "unknown". Build inside a git checkout or configure vet-cli with -DALLOY_CPP_SOURCE_REVISION=<commit> to record its source.');
 
 // The source folder of a solver, which CMake downloads or gets as an option.
 function sourceFolder(solver) {
@@ -66,7 +66,7 @@ if (platform === hostPlatform) {
         throw new Error(`The copied vet program ${copiedProgram} reports different provenance from ${program}.`);
 }
 fs.writeFileSync(path.join(programFolder, 'engine.json'), provenance.formatEngineMetadata(metadata));
-fs.copyFileSync(path.join(sourceOf(cache), 'LICENSE'), path.join(programFolder, 'licenses', 'alloy-cpp.txt'));
+fs.copyFileSync(path.join(sourceOf(cache), 'LICENSE'), path.join(programFolder, 'licenses', 'vet.txt'));
 for (const solver of ['cadical', 'glucose', 'minisat', 'minisatprover'])
     fs.copyFileSync(path.join(sourceFolder(solver), 'LICENSE'), path.join(programFolder, 'licenses', solver + '.txt'));
 

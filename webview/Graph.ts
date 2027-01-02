@@ -1,5 +1,5 @@
-// The graphs that the server sends for the modern look, as graph_json of
-// alloy-cpp writes them: boxes and arrows without places.
+// The graphs that the server sends for the modern look, as the engine writes
+// them: boxes and arrows without places.
 
 import type { TlaTraceValues } from "./TlaTraceValues";
 

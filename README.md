@@ -198,7 +198,7 @@ npm run build
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs type check, lint, unit tests with coverage and build on Node 22 for each push and pull request, and uploads the coverage report as an artifact.
 
-`npm run test:editor` is separate and is not run in CI. It needs a display (or xvfb on Linux), an installed VS Code and the locally built alloy-cpp `bin/vet` program, which is not in the repository. See `Build.md` for running the tests in VS Code.
+`npm run test:editor` is separate and is not run in CI. It needs a display (or xvfb on Linux), an installed VS Code and the locally built `bin/vet` program, which is not in the repository. See `Build.md` for running the tests in VS Code.
 
 ## Credits
 
