@@ -150,6 +150,8 @@ A property can hide variables with `\EE`, for example to compare a model with a 
 
 A module can extend the standard modules and most of the TLA+ Community Modules without a copy of them in the folder.
 
+`VIEW` in the configuration file names an expression over a state. TLC keeps one state for each value of it, which makes the search smaller and can hide a counterexample that another value would show. Vet uses the view only to find a counterexample faster. When it finds none with the view, it explores all states again without the view and reports that count, so that it does not miss a counterexample.
+
 With the modules `Json` and `CSV`, a model reads and writes files. For example, `JsonDeserialize("books.json")` is the value in the file `books.json`, and `CSVWrite("%1$s", <<x>>, "log.csv")` adds a line with the value of `x`. A file name without a folder is a file in the folder of the module. A check of such a model can change your files, so look at the module first when you did not write it. The fields of a record are written in the order of their names, while TLC can write them in another order.
 
 With the module `IOUtils`, a model can run a program and use what it writes. For example, `IOExec(<<"echo", "hello">>).stdout` is the text `hello` with the end of the line. The model waits until the program ends. A check of such a model can do everything that you can do on your computer, so look at the module first when you did not write it. Opening a module never runs a program. With `--trace`, and in the editor, the steps of a counterexample are evaluated again to find their names, so a program in a step then runs again.
@@ -160,7 +162,7 @@ These parts of TLA+ are not supported:
 
 - Proofs are read, but not checked.
 - PlusCal algorithms are not translated. A module with a translation in it can be checked.
-- The modules `Apalache` and `Toolbox` are not there.
+- The module `Apalache` is not there.
 
 When you also use the TLA+ extension of the TLA+ Foundation, both extensions show the outline and the definitions of a module.
 
