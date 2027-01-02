@@ -49,7 +49,6 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         await settings.update("runLinkPlace", undefined, true);
     });
     await step("language features", async () => {
-        const place = new vscode.Position(6, 31);
         const symbols = await vscode.commands.executeCommand("vscode.executeDocumentSymbolProvider", file);
         assert.ok(symbols.length > 3);
         const references = await vscode.commands.executeCommand("vscode.executeReferenceProvider", file, new vscode.Position(3, 5));
@@ -234,7 +233,7 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         await checked(11, "eventuallyRed is machine-closed", "noCounterexample");
         await choose("checkClosure", [0, 1 + place("colourSelectedInStep", "eventuallyRed")]);
         const green = await checked(12, "eventuallyRed is machine-closed within colourSelectedInStep", "counterexample");
-        assert.match(green.states, /State 1\n  shown = \{Green/);
+        assert.match(green.states, /State 1\n {2}shown = \{Green/);
     });
     if (process.env.ALLOY_TEST_WAIT) {
         await vscode.commands.executeCommand("workbench.action.closeSidebar");

@@ -5,3 +5,11 @@ bin/
 .DS_Store
 .vscode-test/
 *.jar
+
+# Local editor and tooling state.
+.vscode/
+coverage/
+
+# TLA+ Toolbox/TLC output and state files.
+*.out
+states/
