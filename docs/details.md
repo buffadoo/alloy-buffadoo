@@ -152,11 +152,38 @@ A module can extend the standard modules and most of the TLA+ Community Modules 
 
 `VIEW` in the configuration file names an expression over a state. TLC keeps one state for each value of it, which makes the search smaller and can hide a counterexample that another value would show. Vet uses the view only to find a counterexample faster. When it finds none with the view, it explores all states again without the view and reports that count, so that it does not miss a counterexample.
 
-With the modules `Json` and `CSV`, a model reads and writes files. For example, `JsonDeserialize("books.json")` is the value in the file `books.json`, and `CSVWrite("%1$s", <<x>>, "log.csv")` adds a line with the value of `x`. A file name without a folder is a file in the folder of the module. A check of such a model can change your files, so look at the module first when you did not write it. The fields of a record are written in the order of their names, while TLC can write them in another order.
+### Modules that run programs or use files
+> **Warning:** Checking or simulating a TLA+ model can run external programs and read or write files on your computer. Only run a model that you trust.
 
-With the module `IOUtils`, a model can run a program and use what it writes. For example, `IOExec(<<"echo", "hello">>).stdout` is the text `hello` with the end of the line. The model waits until the program ends. A check of such a model can do everything that you can do on your computer, so look at the module first when you did not write it. Opening a module never runs a program. With `--trace`, and in the editor, the steps of a counterexample are evaluated again to find their names, so a program in a step then runs again.
+These operators of the standard modules have side effects when the model evaluates them:
 
-`IOSerialize` and `IODeserialize` use the file format of TLC, so that both can read the files of the other. That format has no names of model values, so a value with a model value in it cannot be written.
+| Module | Operators | Effect |
+|---|---|---|
+| `IOUtils` | `IOExec`, `IOEnvExec`, `IOExecTemplate`, `IOEnvExecTemplate` | Run an external program and wait until it ends. |
+| `IOUtils` | `Serialize`, `IOSerialize` | Write a file. |
+| `IOUtils` | `Deserialize`, `IODeserialize` | Read a file. |
+| `IOUtils` | `IOEnv` | Read the environment variables. |
+| `Json` | `JsonSerialize`, `ndJsonSerialize` | Write a file. |
+| `Json` | `JsonDeserialize`, `ndJsonDeserialize` | Read a file. |
+| `CSV` | `CSVWrite`, `CSVWriteRecord` | Append to a file. |
+| `CSV` | `CSVRead`, `CSVRecords` | Read a file. |
+| `SVG` | `SVGSerialize` | Write an SVG file through `IOUtils!Serialize`. |
+
+The bundled community modules `SVG` and `ShiViz` import `IOUtils` and `Json`, respectively. For example, `IOExec(<<"echo", "hello">>).stdout` is the text `hello` with the end of the line, `JsonDeserialize("books.json")` is the value in the file `books.json`, and `CSVWrite("%1$s", <<x>>, "log.csv")` adds a line with the value of `x`. A file name without a folder is a file in the folder of the module. The fields of a record are written in the order of their names in JSON files, while TLC can write them in another order. `IOSerialize` and `IODeserialize` use the file format of TLC, so that both can read the files of the other. That format has no names of model values, so a value with a model value in it cannot be written.
+
+*Check Model*, *Simulate Model*, *Check Reachability* and *Check Machine Closure* evaluate the model expressions in every explored state or step. An operator with a side effect can therefore run many times during one check, and a program call waits for the program to end each time. A check of such a model can change your files or run programs, so look at the module first when you did not write it. Opening a module never runs a program. With `--trace`, and when the editor shows or re-evaluates the steps of a counterexample, the steps are evaluated again, so a program call in a step can run again. File-writing operators are skipped during that re-evaluation, but program calls and file reads can still run. The evaluator in the visualizer also evaluates expressions in the module, so it can call these operators too.
+
+### Confirmation before a TLA+ check
+
+Before *Check Model*, *Simulate Model*, *Check Reachability* or *Check Machine Closure*, the extension scans the checked module and the local modules it imports for `EXTENDS` and `INSTANCE`. When they reach `IOUtils`, `Json` or `CSV` (directly or through another module, including the bundled `SVG` and `ShiViz`), the extension shows a modal warning with the checked module file and the names of these modules. Choose *Run* to continue. *Cancel* or closing the dialog does not run the check. Models that do not import these modules run without a dialog.
+
+The setting `vet.tlaConfirmSideEffects` has default `true`. When it is `false`, the modal confirmation is skipped in a trusted workspace. The setting has machine scope, so a workspace cannot turn it off.
+
+In an untrusted VS Code workspace (Restricted Mode), the extension does not run a TLA+ model that imports these modules, even when `vet.tlaConfirmSideEffects` is `false`; it shows a warning instead. Models without side-effecting imports still run. The extension declares limited support in untrusted workspaces for this reason.
+
+The scan is static and conservative. It checks module imports, not which operators the model calls, so a model that imports `Json` only for `ToJsonObject`, or `SVG` without `SVGSerialize`, is still confirmed. Local modules are read from the folder of the checked module. A local file with the name of a bundled module replaces the bundled module, as in the program. A standard module name always means the standard module. Missing or unreadable modules are ignored by the scan.
+
+The confirmation only applies to the four check commands. Showing a trace or using the evaluator can still evaluate expressions and run programs from the model, so do not open traces or use the evaluator for models that you do not trust.
 
 These parts of TLA+ are not supported:
 

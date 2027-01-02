@@ -109,6 +109,8 @@ A line above the graph names the filters. Click one to remove it, or choose *Sho
 
 Is something true in every state that a design can reach? [TLA+](https://lamport.azurewebsites.net/tla/tla.html) is another language for such questions, and this extension also checks its models, without Java. For example, [Lamp.tla](https://github.com/buffadoo/vet/blob/main/examples/Lamp.tla) describes a lamp with a button. *Check Model* finds no state in which the lamp is on before somebody pressed the button.
 
+> **Warning: TLA+ models can run external programs and read or write files on your computer.** The standard module `IOUtils` runs programs (`IOExec`, `IOEnvExec`, `IOExecTemplate`, `IOEnvExecTemplate`), reads or writes files (`Serialize`, `Deserialize`, `IOSerialize`, `IODeserialize`), and reads environment variables (`IOEnv`). The standard modules `Json` and `CSV` read or write files. The bundled community modules `SVG` and `ShiViz` import `IOUtils` and `Json`. *Check Model*, *Simulate Model*, *Check Reachability* and *Check Machine Closure* evaluate the model, so these effects can happen during a check and can happen again for each state or step. With `--trace`, and when the editor shows or re-evaluates the steps of a counterexample, a program call in a step can run again. Only run models that you trust. The extension shows a modal confirmation naming the model file and the side-effecting modules before checking a model that imports them; the setting `vet.tlaConfirmSideEffects` (default on) turns this question off. In an untrusted VS Code workspace, such models are blocked. See [the detailed warning](https://github.com/buffadoo/alloy-buffadoo/blob/main/docs/details.md#modules-that-run-programs-or-use-files).
+
 | Command | What it checks |
 |---|---|
 | *Check Model* | The formulas in the configuration file, in all states of the model. |
@@ -159,6 +161,7 @@ The extension saves changed models before it runs a command.
 | `vet.languageServerPath` | Use another `vet` program than the one in the extension. It must report the engine protocol version that the extension supports; the extension checks `vet --version` at startup and names the mismatch if it does not. |
 | `vet.javaAlloyJar` | The jar of Java Alloy, for *Open Model in Java Alloy* and for comparing the two versions. |
 | `vet.useJavaLanguageServer` | Run the language server of that jar. |
+| `vet.tlaConfirmSideEffects` | Ask before running a TLA+ model that imports side-effecting modules (`IOUtils`, `Json`, `CSV`, or a module that imports them). Machine-scoped, default on. |
 
 ## Requirements
 

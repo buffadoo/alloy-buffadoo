@@ -12,9 +12,12 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         fs.writeFileSync(pathOf("books.json"), '{"count": 3}');
         await vscode.window.showTextDocument(vscode.Uri.file(pathOf("Books.tla")), vscode.ViewColumn.One);
         await until(() => vscode.window.activeTextEditor?.document.fileName.endsWith("Books.tla"), "editor of the module");
+        const settings = vscode.workspace.getConfiguration("vet");
+        await settings.update("tlaConfirmSideEffects", false, vscode.ConfigurationTarget.Global);
         const before = latestNumber();
         await command("tla.checkModel");
         await finished(before + 1);
+        await settings.update("tlaConfirmSideEffects", true, vscode.ConfigurationTarget.Global);
         assert.match(JSON.stringify(history.runs[0]), /ASSUME has no counterexample/);
         assert.strictEqual(fs.readFileSync(pathOf("books.csv"), "utf8"), "3 0\n");
     });
