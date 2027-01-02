@@ -22,7 +22,7 @@ import { ViewFileChange, VisualizerView } from './visualizerView';
 
 interface PageMessage {
     method: string;
-    data: any;
+    data: any; // eslint-disable-line @typescript-eslint/no-explicit-any -- messages from the page have different shapes
 }
 
 /** The window with the results of the runs at the left and the visualizer of the C++ language server at the right. */
@@ -32,7 +32,7 @@ export class VisualizerPanel {
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
-    private readonly actionsOfPage: Map<string, (data: any) => unknown>;
+    private readonly actionsOfPage: Map<string, (data: any) => unknown>; // eslint-disable-line @typescript-eslint/no-explicit-any -- messages from the page have different shapes
     private panel: vscode.WebviewPanel | undefined;
     private pageIsReady = false;
     /** The messages that make the page show the current view when VS Code loads it again. */
@@ -69,7 +69,7 @@ export class VisualizerPanel {
         const themeMenu = new ThemeMenu(this.requests, this.defaults);
         const fileMenu = new FileMenu(this.requests, this.defaults);
         const imageExport = new ImageExport(this.requests, (method, data) => this.post({ method, data }));
-        this.actionsOfPage = new Map(Object.entries<(data: any) => unknown>({
+        this.actionsOfPage = new Map(Object.entries<(data: any) => unknown>({ // eslint-disable-line @typescript-eslint/no-explicit-any -- messages from the page have different shapes
             ...this.results.actionsOfPage,
             ready: () => this.showAgain(),
             measuredTexts: data => this.requests.notify('MeasuredTexts', data),

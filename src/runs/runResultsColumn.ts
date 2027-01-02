@@ -12,7 +12,7 @@ export class RunResultsColumn {
     private updateIsPlanned = false;
     private shownLink: string | undefined;
     private shownFile: string | undefined;
-    readonly actionsOfPage: { [method: string]: (data: any) => unknown } = {
+    readonly actionsOfPage: { [method: string]: (data: any) => unknown } = { // eslint-disable-line @typescript-eslint/no-explicit-any -- messages from the page have different shapes
         openResult: ({ link }) => this.actions.open(link),
         stopRun: () => this.actions.stop(),
         showProblems: () => vscode.commands.executeCommand('workbench.actions.view.problems'),

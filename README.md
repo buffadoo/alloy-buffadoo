@@ -174,6 +174,29 @@ Export to PDF works only on a Mac.
 
 Turn off other extensions for Alloy, because they give the same files a second language server or other colours.
 
+## Development checks
+
+For development you need Node.js 22 or later.
+
+```bash
+npm ci
+npm run check
+npm run lint
+npm test
+npm run test:coverage
+npm run build
+```
+
+- `npm run check` type checks the extension and the webview.
+- `npm run lint` runs ESLint on the TypeScript and JavaScript sources and tests.
+- `npm test` runs the unit tests after compiling their entry points into `out/test`.
+- `npm run test:coverage` runs the unit tests with Node's built-in coverage, prints a summary and writes `coverage/lcov.info`. It covers the source files loaded by the unit tests; there is no percentage threshold.
+- `npm run build` removes `out/` and builds `out/extension.js` and `out/visualizer.js`.
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs type check, lint, unit tests with coverage and build on Node 22 for each push and pull request, and uploads the coverage report as an artifact.
+
+`npm run test:editor` is separate and is not run in CI. It needs a display (or xvfb on Linux), an installed VS Code and the locally built alloy-cpp `bin/vet` program, which is not in the repository. See `Build.md` for running the tests in VS Code.
+
 ## Credits
 
 Alloy was designed by [Daniel Jackson](https://people.csail.mit.edu/dnj/) and his students at MIT, and is developed by the [Alloy community](https://alloytools.org/). This extension began as a version of the [Alloy extension of Arash Sahebolamri](https://github.com/s-arash/VSCodeAlloyExtension) and was written anew in version 0.2.0.

@@ -18,7 +18,7 @@ export class ModelCommands {
         private readonly stop: () => Promise<void>) { }
 
     register(): vscode.Disposable[] {
-        const actions: { [name: string]: (...parameters: any[]) => unknown } = {
+        const actions: { [name: string]: (() => unknown) | ((...target: RunTarget) => unknown) } = {
             [RunLinks.commandName]: (...target: RunTarget) => this.runTarget(target),
             'vet.runCommandAtCursor': () => this.runAtCursor(),
             'vet.runAllCommands': () => this.withModel(({ document }) =>
