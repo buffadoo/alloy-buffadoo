@@ -1,6 +1,7 @@
 import { elementById } from "./Elements";
 import type { Extension } from "./Extension";
 import { javaDoubleText, parseJavaDouble } from "./JavaDouble";
+import type { ImageChoicePayload } from "../src/visualizer/webviewProtocol";
 
 /** The graph to export, with the sizes that the dialog shows. */
 export interface ExportSizes {
@@ -145,7 +146,7 @@ export class ExportDialog {
     }
 
     // What the user chose, or null when a size is wrong.
-    private imageChoice(): object | null {
+    private imageChoice(): ImageChoicePayload | null {
         const { totalWidth, totalHeight, scale } = this.sizes!;
         if (this.pdfChoice.checked)
             return { kind: "pdf", dpi: parseJavaDouble(this.pdfResolution.value) ?? -1 };
@@ -154,7 +155,7 @@ export class ExportDialog {
         const widthInPixel = this.checkSizes("resolution"), scaleOfImage = widthInPixel / totalWidth;
         if (this.message.textContent!.trim().length > 0)
             return null;
-        return { kind: "png", dpi: parseJavaDouble(this.fields.resolution.value), scale: scaleOfImage, widthInPixel,
+        return { kind: "png", dpi: parseJavaDouble(this.fields.resolution.value) ?? 0, scale: scaleOfImage, widthInPixel,
                  heightInPixel: Math.trunc(totalHeight * scaleOfImage) };
     }
 }

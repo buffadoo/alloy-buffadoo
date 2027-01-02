@@ -1,4 +1,5 @@
 import type { FilterRule } from "./GraphFilter";
+import type { WebviewToHostDataMap, WebviewToHostMessageOf, WebviewToHostMethod } from "../src/visualizer/webviewProtocol";
 
 /** What VS Code keeps for the page when it loads the page again. */
 interface PageState {
@@ -21,8 +22,8 @@ export class Extension {
         return this.api !== null;
     }
 
-    post(method: string, data?: object): void {
-        this.api?.postMessage(data === undefined ? { method } : { method, data });
+    post<M extends WebviewToHostMethod>(method: M, data: WebviewToHostDataMap[M]): void {
+        this.api?.postMessage({ method, data } satisfies WebviewToHostMessageOf<M>);
     }
 
     get filterRules(): FilterRule[] | undefined {

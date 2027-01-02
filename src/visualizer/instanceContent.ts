@@ -1,8 +1,8 @@
 import { mkdtemp, readFile, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import * as path from 'path';
+import type { ShowViz } from './webviewProtocol';
 import { VisualizerRequests } from './visualizerRequests';
-import { VisualizerView } from './visualizerView';
 
 /**
  * What the page needs to copy an instance: its file, which has all states, and
@@ -12,11 +12,11 @@ import { VisualizerView } from './visualizerView';
 export class InstanceContent {
     private imageFolder: string | undefined;
     private copyCount = 0;
-    private onGraphs: ((view: VisualizerView) => void) | undefined;
+    private onGraphs: ((view: ShowViz) => void) | undefined;
 
     constructor(private readonly requests: VisualizerRequests) { }
 
-    async read(view: VisualizerView): Promise<{ xml: string, view: VisualizerView, imageStart: string }> {
+    async read(view: ShowViz): Promise<{ xml: string, view: ShowViz, imageStart: string }> {
         const xml = await readFile(view.file, 'utf8');
         this.imageFolder ??= await mkdtemp(path.join(tmpdir(), 'alloy-graphs-'));
         const imageStart = path.join(this.imageFolder, `copy${++this.copyCount}-graph`);
@@ -30,7 +30,7 @@ export class InstanceContent {
     }
 
     /** Takes a view that the server sends. True when it is only for the copy. */
-    take(view: VisualizerView): boolean {
+    take(view: ShowViz): boolean {
         const { onGraphs } = this;
         if (!onGraphs || view.mode !== 'viz')
             return false;
@@ -39,8 +39,8 @@ export class InstanceContent {
         return true;
     }
 
-    private async withGraphs({ id, mode }: VisualizerView): Promise<VisualizerView> {
-        const graphs = await new Promise<VisualizerView>(resolve => {
+    private async withGraphs({ id, mode }: ShowViz): Promise<ShowViz> {
+        const graphs = await new Promise<ShowViz>(resolve => {
             this.onGraphs = resolve;
             this.requests.do({ id, action: 'mode', mode: 'viz' });
         });

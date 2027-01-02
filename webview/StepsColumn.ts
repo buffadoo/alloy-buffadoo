@@ -48,7 +48,7 @@ export class StepsColumn {
     // Goes to the predicate of the shown step in the model.
     private openSource(): void {
         if (isModern())
-            this.instance.post("openStepSource");
+            this.instance.post("openStepSource", {});
     }
 
     show(trace: Trace | null): void {

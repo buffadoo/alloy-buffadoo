@@ -72,7 +72,7 @@ export class SequenceView implements ContainmentChoice {
 
     private viewFileButton(): HTMLElement {
         return textButton("Create View File", "Create the .view file of the model, or open the existing one", () =>
-            this.instance.post("createViewFile"), "fold");
+            this.instance.post("createViewFile", {}), "fold");
     }
 
     private playButton(trace: Trace): HTMLElement {
