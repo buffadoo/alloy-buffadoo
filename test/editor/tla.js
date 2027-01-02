@@ -4,6 +4,8 @@ const vscode = require("vscode");
 const { until, step, pathOf, openModel, runOf } = require("./extensionWindow");
 
 async function scenario({ history, visualizer, command, outcomes, finished, latestNumber, choose, checked }) {
+    // The trace of the reachability counterexample, which the .view test uses later.
+    let traceLink;
     await step("read and write files in the folder of a TLA+ module", async () => {
         fs.writeFileSync(pathOf("Books.tla"), '---- MODULE Books ----\nEXTENDS Json, CSV, IOUtils\nASSUME CSVWrite("%1$s %2$s", <<JsonDeserialize("books.json").count, IOExec(<<"cat", "books.json">>).exitValue>>, "books.csv")\n====\n');
         fs.writeFileSync(pathOf("Books.cfg"), "");
@@ -44,6 +46,7 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         const off = await checked(before + 3, "IsOff stays reachable", "counterexample");
         assert.match(off.states, /status = "broken"/);
         const { link } = off.result[0], { results, actionsOfPage } = visualizer;
+        traceLink = link;
         actionsOfPage.get("openResult")({ link });
         await until(() => results.shownFile === fs.realpathSync(link.slice(5)), "trace of the TLA+ model");
         const { variables } = visualizer.viewMessages.find(({ method }) => method === "showViz").data;
@@ -59,6 +62,29 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         await vscode.window.showTextDocument(lamp, vscode.ViewColumn.One);
         await command("tla.checkClosure");
         await checked(before + 4, "The fairness of Lamp is machine-closed", "noCounterexample");
+    });
+    await step("define the containments of a TLA+ trace in a .view file", async () => {
+        const { actionsOfPage, results } = visualizer;
+        const viewIn = mode => until(() => visualizer.viewMessages.findLast(({ method, data }) => method === "showViz" && data.mode === mode)?.data, "view " + mode);
+        const setMode = mode => actionsOfPage.get("vizAction")({ id: visualizer.shownId, action: "mode", mode });
+        actionsOfPage.get("openResult")({ link: traceLink });
+        await until(() => results.shownFile === fs.realpathSync(traceLink.slice(5)), "the trace of the TLA+ model");
+        await setMode("sequence");
+        const viewFile = pathOf("Lamp.tla").replace(/\.tla$/, ".view"), fileIn = async () => (await viewIn("sequence")).viewFile;
+        assert.strictEqual(await fileIn(), null);
+        await actionsOfPage.get("createViewFile")();
+        const text = fs.readFileSync(viewFile, "utf8");
+        assert.ok(text.startsWith("// Containment view of ") && text.includes("Lamp"), text.slice(0, 60));
+        assert.ok(vscode.window.visibleTextEditors.some(({ document }) => document.fileName === viewFile));
+        await until(async () => await fileIn() !== null, "the cards of the view file");
+        // A line with a name that the model does not have gets a warning at its line.
+        fs.writeFileSync(viewFile, "Nonsense contains Something\n");
+        const problems = await until(() => vscode.languages.getDiagnostics(vscode.Uri.file(viewFile)).length > 0
+            && vscode.languages.getDiagnostics(vscode.Uri.file(viewFile)), "the problem of the view file");
+        assert.deepStrictEqual(problems.map(({ message, range }) => [message, range.start.line]), [["Unknown name: Nonsense", 0]]);
+        fs.rmSync(viewFile);
+        await until(async () => await fileIn() === null, "the cards without the view file");
+        await setMode("viz");
     });
     await step("show the text that a TLA+ module without variables prints", async () => {
         // Without the other columns, the module that is shown is the active editor.
@@ -176,6 +202,14 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         const card = await checkedTank("INVARIANT IsWithinLimit\n");
         assert.deepStrictEqual([card.title, card.outcome], ["IsWithinLimit", "noCounterexample"]);
         assert.match(history.runs[0].notes[0], /^4 different states/);
+    });
+    await step("show the results and move them to a new window", async () => {
+        await command("tla.showResults");
+        await until(() => visualizer.isShown, "the results page");
+        await command("tla.moveResultsToNewWindow");
+        await until(() => visualizer.pageIsReady, "the page in the new window");
+        await command("tla.openLatestInstance");
+        await until(() => visualizer.results.shownFile, "an instance in the new window");
     });
     await step("stop a run", async () => {
         const before = latestNumber();
