@@ -156,7 +156,7 @@ The extension saves changed models before it runs a command.
 | `vet.solver` | The solver for `run` and `check`: MiniSat, MiniSat with unsat cores, Glucose or CaDiCaL. |
 | `vet.preventOverflow` | Leave out instances with a calculation whose result is not one of the numbers in the scope. |
 | `vet.recursionDepth` | How many times a predicate or function can call itself. With -1, it cannot call itself. |
-| `vet.languageServerPath` | Use another `vet` program than the one in the extension. |
+| `vet.languageServerPath` | Use another `vet` program than the one in the extension. It must report the engine protocol version that the extension supports; the extension checks `vet --version` at startup and names the mismatch if it does not. |
 | `vet.javaAlloyJar` | The jar of Java Alloy, for *Open Model in Java Alloy* and for comparing the two versions. |
 | `vet.useJavaLanguageServer` | Run the language server of that jar. |
 

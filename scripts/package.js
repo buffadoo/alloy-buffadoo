@@ -5,17 +5,32 @@
 // the build folder.
 const fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
+const provenance = require('./engineProvenance');
 
 const buildFolder = path.resolve(process.argv[2] || '');
 const platform = process.argv[3] || `${process.platform}-${process.arch}`;
+const hostPlatform = `${process.platform}-${process.arch}`;
 const programName = platform.startsWith('win32') ? 'vet.exe' : 'vet';
 const program = path.resolve(process.argv[4] || path.join(buildFolder, programName));
 const extensionFolder = path.join(__dirname, '..');
 const programFolder = path.join(extensionFolder, 'bin');
 const dependencies = path.join(buildFolder, '_deps');
 const cacheOf = folder => fs.readFileSync(path.join(folder, 'CMakeCache.txt'), 'utf8');
-const sourceOf = cacheText => cacheText.match(/^CMAKE_HOME_DIRECTORY:INTERNAL=(.+)$/m)[1];
+const sourceOf = cacheText => {
+    const match = cacheText.match(/^CMAKE_HOME_DIRECTORY:INTERNAL=(.+)$/m);
+    if (!match) throw new Error(`No CMAKE_HOME_DIRECTORY in ${path.join(buildFolder, 'CMakeCache.txt')}.`);
+    return match[1];
+};
+if (!fs.existsSync(path.join(buildFolder, 'CMakeCache.txt')))
+    throw new Error(`No CMakeCache.txt in ${buildFolder}. Pass the build folder of alloy-cpp, as Build.md describes.`);
 const cache = cacheOf(buildFolder);
+
+// Check the program before changing the existing bin folder.
+if (!fs.existsSync(program))
+    throw new Error(`The vet program ${program} does not exist. Build alloy-cpp and pass its build folder or program path, as Build.md describes.`);
+const { metadata } = provenance.prepareBundledEngine(program, { platform });
+if (metadata.sourceRevision === 'unknown')
+    console.warn('Warning: the bundled vet program reports source revision "unknown". Build inside a git checkout or configure alloy-cpp with -DALLOY_CPP_SOURCE_REVISION=<commit> to record its source.');
 
 // The source folder of a solver, which CMake downloads or gets as an option.
 function sourceFolder(solver) {
@@ -39,6 +54,18 @@ if (platform.startsWith('darwin'))
 fs.rmSync(programFolder, { recursive: true, force: true });
 fs.mkdirSync(path.join(programFolder, 'licenses'), { recursive: true });
 fs.copyFileSync(program, path.join(programFolder, programName));
+const copiedProgram = path.join(programFolder, programName);
+if (provenance.sha256OfFile(copiedProgram) !== metadata.binarySha256)
+    throw new Error(`The copied vet program ${copiedProgram} does not have the same SHA-256 as ${program}.`);
+if (platform === hostPlatform) {
+    const copiedOutput = provenance.versionTextForPackaging(copiedProgram, { platform, hostPlatform });
+    const copiedCheck = provenance.checkEngineCompatibility(copiedOutput, metadata.protocolVersion,
+        { programPath: copiedProgram, custom: false });
+    if (!copiedCheck.compatible || copiedCheck.engine.version !== metadata.engineVersion
+        || copiedCheck.engine.sourceRevision !== metadata.sourceRevision)
+        throw new Error(`The copied vet program ${copiedProgram} reports different provenance from ${program}.`);
+}
+fs.writeFileSync(path.join(programFolder, 'engine.json'), provenance.formatEngineMetadata(metadata));
 fs.copyFileSync(path.join(sourceOf(cache), 'LICENSE'), path.join(programFolder, 'licenses', 'alloy-cpp.txt'));
 for (const solver of ['cadical', 'glucose', 'minisat', 'minisatprover'])
     fs.copyFileSync(path.join(sourceFolder(solver), 'LICENSE'), path.join(programFolder, 'licenses', solver + '.txt'));
