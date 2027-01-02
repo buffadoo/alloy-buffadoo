@@ -9,7 +9,6 @@ import { FileMenu } from './fileMenu';
 import { ImageExport } from './imageExport';
 import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
-import { InsideChoices } from './insideChoices';
 import { ModelPlace } from './modelPlace';
 import { ViewFile } from './viewFile';
 import { RunContent } from './runContent';
@@ -19,7 +18,7 @@ import { ThemeMenu } from './themeMenu';
 import { VisualizerDefaults } from './visualizerDefaults';
 import { VisualizerPage } from './visualizerPage';
 import { VisualizerRequests } from './visualizerRequests';
-import { VisualizerView } from './visualizerView';
+import { ViewFileChange, VisualizerView } from './visualizerView';
 
 interface PageMessage {
     method: string;
@@ -33,7 +32,6 @@ export class VisualizerPanel {
     readonly results: RunResultsColumn;
     private readonly requests: VisualizerRequests;
     private readonly defaults = new VisualizerDefaults();
-    private readonly insideChoices: InsideChoices;
     private readonly actionsOfPage: Map<string, (data: any) => unknown>;
     private panel: vscode.WebviewPanel | undefined;
     private pageIsReady = false;
@@ -48,8 +46,7 @@ export class VisualizerPanel {
     private readonly instanceQueue: InstanceQueue;
     private readonly instanceContent: InstanceContent;
     private readonly runContent: RunContent;
-    /** Drawing nothing else inside makes the server read the file again and send the view. */
-    private readonly viewFile = new ViewFile(() => this.doIfShown({ action: 'drawInside', relations: {} }));
+    private readonly viewFile = new ViewFile(() => this.doIfShown({ action: 'readViewFile' }));
     private readonly serverLayout = new ServerLayout(on => this.doIfShown({ action: 'layout', on }));
 
     constructor(
@@ -60,7 +57,6 @@ export class VisualizerPanel {
         actionsOfResults: { stop(): void, open(link: string): void }
     ) {
         const { client } = server;
-        this.insideChoices = new InsideChoices(savedChoices);
         this.results = new RunResultsColumn(history, actionsOfResults, (method, data) => this.post({ method, data }));
         this.instanceQueue = new InstanceQueue(link => {
             this.serverLayout.noteInstance(!Settings.modernTheme);
@@ -91,6 +87,7 @@ export class VisualizerPanel {
             openStepSource: ({ id }) => this.stepHighlight.openSource(id),
             copyRunText: data => vscode.env.clipboard.writeText(data.text),
             createViewFile: () => this.createViewFile(),
+            changeViewFile: data => this.changeViewFile(data),
             saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
         }));
@@ -172,14 +169,14 @@ export class VisualizerPanel {
             return;
         const panel = this.openPanel();
         this.shownId = view.id;
-        const action = this.defaults.actionBefore(view) ?? this.insideChoices.actionBefore(view);
+        const action = this.defaults.actionBefore(view);
         if (action) {
             this.requests.do(action);
             return;
         }
         if (view.file)
             panel.title = `Visualizer: ${path.basename(view.file)}`;
-        this.viewFile.noteView(view.model, view.sequence?.picture);
+        this.viewFile.noteView(view.model, view.viewFile);
         this.restoreMode(view);
         if (this.takesFocus)
             panel.reveal(panel.viewColumn, false);
@@ -197,13 +194,24 @@ export class VisualizerPanel {
     }
 
     /** Creates the .view file of the model, or opens the existing one, beside the picture. */
-    private async createViewFile(): Promise<void> {
-        if (this.shownId === undefined)
+    private createViewFile(): Promise<void> {
+        return this.withViewFile('The .view file was not opened. ', async file => void await this.modelPlace.open(file));
+    }
+
+    /** Changes the .view file of the model, which is created first when there is none. */
+    private changeViewFile(change: ViewFileChange): Promise<void> {
+        return this.withViewFile('The .view file was not changed. ', (file, id) =>
+            ViewFile.change(file, text => this.requests.viewFileEdits(id, text, change)));
+    }
+
+    private async withViewFile(failure: string, use: (file: string, id: number) => Promise<void>): Promise<void> {
+        const id = this.shownId;
+        if (id === undefined)
             return;
         try {
-            await this.modelPlace.open(await ViewFile.create(await this.requests.derivedViewFile(this.shownId)));
+            await use(await ViewFile.create(await this.requests.derivedViewFile(id)), id);
         } catch (error) {
-            void vscode.window.showWarningMessage('The .view file was not opened. ' + String(error));
+            void vscode.window.showWarningMessage(failure + String(error));
         }
     }
 
@@ -256,7 +264,6 @@ export class VisualizerPanel {
         if (action.action === 'mode')
             void this.savedChoices.update(VisualizerPanel.modeName, action.mode);
         this.defaults.noteActionOfUser(action.action);
-        this.insideChoices.noteActionOfUser(action);
         this.requests.do(action);
     }
 

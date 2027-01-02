@@ -192,6 +192,13 @@ Relations are considered to be associations by default. In the view *Sequence*, 
 
 Containments are defined in a `.view` file beside the model, such as `Hotel.view` for `Hotel.als`. *Create View File* derives this file from the model and opens it. An existing file is opened and not changed.
 
+Dragging a card also changes the file, and creates it when there is none:
+
+- On a card that can contain it, the line for the two sigs becomes active, such as `Room contains Lock`. Lines that contradict it become comments. When several relations connect the sigs, a menu has the possible lines.
+- Out of its parent card, the line becomes a comment.
+
+A containment applies to all atoms of a sig. While a card is dragged, the cards that move with it have a dashed outline, and the cards that can contain it have a solid one. The file is saved after the change. *Undo* in the editor of the file restores the old text.
+
 ```
 // Containment view of Hotel.als
 //
@@ -208,10 +215,14 @@ The lines are grouped per sig, in the order of the model. A relation that can ch
 
 The picture is updated when the file is saved. The steps and arrows do not depend on the file.
 
+For an Alloy model, the view *Graph* shows the same containments. The theme has no setting for them.
+
 The syntax is `<whole> contains <part>`. Both are:
 
 - in Alloy, a sig or an atom;
 - in TLA+, a set that is a constant or a definition, an element or a value.
+
+A card can only be dragged to another card. A TLA+ value without a card, such as `"west"`, needs a line in the file.
 
 The direction of the field in the model does not matter: `Room contains Lock` also applies to the field `installedIn` of `Lock`. A relation that cannot change has priority over one that can. When several relations remain, add the name of the field:
 

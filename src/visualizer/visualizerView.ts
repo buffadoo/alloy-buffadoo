@@ -8,7 +8,8 @@ export interface VisualizerView {
     mode: string;
     /** The trace, with the number of the state before the shown step. */
     variables?: { before: number } | null;
-    sequence?: { picture: ViewFileProblems } | null;
+    /** Null when the model has no view file. */
+    viewFile?: ViewFileProblems | null;
     projection: {
         showsSigs?: boolean | null;
         predicateChangesOnly?: boolean | null;
@@ -23,10 +24,20 @@ export interface DerivedViewFile {
     text: string;
 }
 
-/** What the server tells about the view file of the model. The file is null when there is none. */
+/** The path of a view file and its lines that change nothing. */
 export interface ViewFileProblems {
-    file: string | null;
+    file: string;
     problems: { line: number, text: string }[];
+}
+
+/** What a drag in the Sequence view changes: a sentence becomes active, or the sentences that put the part in the whole become comments. */
+export type ViewFileChange = { sentence: string } | { part: string, whole: string };
+
+/** A change of a line, with its number from 1. A new text comes after the line, and another one replaces it. */
+export interface LineEdit {
+    line: number;
+    isNew: boolean;
+    text: string;
 }
 
 /** The parameter of the server's VizAction. */

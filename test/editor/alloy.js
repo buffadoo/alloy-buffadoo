@@ -99,12 +99,31 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         const { sequence, variables } = await viewIn("sequence");
         assert.ok(sequence.things.some(({ name }) => name.startsWith("Light")), JSON.stringify(sequence.things));
         assert.deepStrictEqual([sequence.states.length, sequence.steps.length], [variables.states.length, variables.states.length]);
-        const viewFile = file.fsPath.replace(/\.als$/, ".view"), pictureIn = async () => (await viewIn("sequence")).sequence.picture;
-        assert.strictEqual((await pictureIn()).file, null);
+        const viewFile = file.fsPath.replace(/\.als$/, ".view"), fileIn = async () => (await viewIn("sequence")).viewFile;
+        assert.strictEqual(await fileIn(), null);
         await visualizer.actionsOfPage.get("createViewFile")();
         assert.ok(fs.readFileSync(viewFile, "utf8").startsWith("// Containment view of "));
         assert.ok(vscode.window.visibleTextEditors.some(({ document }) => document.fileName === viewFile));
-        await until(async () => (await pictureIn()).file !== null, "cards of the view file");
+        await until(async () => await fileIn() !== null, "cards of the view file");
+        // A drag changes one line, as one step for undo, and keeps what the user did not save.
+        const document = await vscode.workspace.openTextDocument(viewFile), derivedText = document.getText();
+        const unsaved = new vscode.WorkspaceEdit(), sentence = "Colour contains Light";
+        unsaved.insert(document.uri, new vscode.Position(0, 0), "// Mine\n");
+        await vscode.workspace.applyEdit(unsaved);
+        await visualizer.actionsOfPage.get("changeViewFile")({ sentence });
+        assert.ok(fs.readFileSync(viewFile, "utf8").startsWith("// Mine\n" + derivedText.trimEnd()));
+        assert.ok(fs.readFileSync(viewFile, "utf8").split("\n").includes(sentence));
+        const lightIn = async isIn => until(async () => {
+            const { things, states } = (await viewIn("sequence")).sequence.picture, light = things.findIndex(({ name }) => name.startsWith("Light"));
+            return states.every(boxes => (boxes[light].holder !== null) === isIn) && { part: things[light].name, whole: things[states[0][light].holder?.thing]?.name };
+        }, "light " + isIn);
+        await visualizer.actionsOfPage.get("changeViewFile")(await lightIn(true));
+        assert.ok(fs.readFileSync(viewFile, "utf8").split("\n").includes("// " + sentence));
+        await lightIn(false);
+        await vscode.commands.executeCommand("undo");
+        assert.ok(document.getText().split("\n").includes(sentence));
+        await document.save();
+        await lightIn(true);
         const ownText = "Light contains Desk\nDesk in Light\n";
         fs.writeFileSync(viewFile, ownText);
         const problems = await until(() => vscode.languages.getDiagnostics(vscode.Uri.file(viewFile)).length > 0 && vscode.languages.getDiagnostics(vscode.Uri.file(viewFile)), "problem");
@@ -114,7 +133,7 @@ async function scenario({ history, visualizer, command, outcomes, finished, late
         assert.strictEqual(fs.readFileSync(viewFile, "utf8"), ownText);
         await vscode.commands.executeCommand("workbench.action.closeActiveEditor");
         fs.rmSync(viewFile);
-        await until(async () => (await pictureIn()).file === null, "cards without the view file");
+        await until(async () => await fileIn() === null, "cards without the view file");
         await setMode("viz");
         assert.strictEqual((await viewIn("viz")).sequence, null);
     });

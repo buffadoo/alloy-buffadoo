@@ -10,7 +10,7 @@ type Projection = VisualizerView['projection'];
  * of the user stays.
  */
 export class VisualizerDefaults {
-    private static readonly themeChanges = ['themeText', 'themeSelect', 'themeClick', 'themeValue', 'drawInside'];
+    private static readonly themeChanges = ['themeText', 'themeSelect', 'themeClick', 'themeValue'];
     private readonly choicesToMake = new Map<string, (projection: Projection) => boolean | null | undefined>([
         ['lightColors', projection => projection.lightColors],
         ['showSigs', projection => projection.showsSigs],

@@ -1,7 +1,6 @@
 import { element, elementById, textButton, textSpan } from "./Elements";
 import { menuItem, openMenuBelow } from "./Menus";
 import { MoreMenu } from "./MoreMenu";
-import type { ProjectionMenus } from "./ProjectionMenus";
 import type { ShownInstance } from "./ShownInstance";
 import type { Toolbar } from "./Toolbar";
 import { toolbarButtons } from "./ToolbarButtons";
@@ -30,7 +29,7 @@ export class ModernToolbar {
     private readonly moreMenu: MoreMenu;
 
     constructor(private readonly instance: ShownInstance, private readonly javaToolbar: Toolbar,
-                private readonly projectionMenus: ProjectionMenus, private readonly copyInstance: () => void, private readonly copyImage: () => void) {
+                private readonly copyInstance: () => void, private readonly copyImage: () => void) {
         this.moreMenu = new MoreMenu(instance);
     }
 
@@ -102,14 +101,6 @@ export class ModernToolbar {
     private projectionButtons(b: ActionItem, view: View): HTMLElement[] {
         const projection = this.buttonOf(b, withoutModulePaths(b.text.replace(": none", "")));
         projection.id = "projection";
-        return [...this.changesButton(view), ...this.insideButtons(view), projection];
-    }
-
-    private insideButtons({ projection: { inside } }: View): HTMLElement[] {
-        if (!inside || inside.length === 0)
-            return [];
-        const button = this.projectionMenus.insideButton(inside, "Inside");
-        button.className = inside.some(item => item.on) ? "chip on" : "chip";
-        return [button];
+        return [...this.changesButton(view), projection];
     }
 }

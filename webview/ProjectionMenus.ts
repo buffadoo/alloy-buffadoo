@@ -1,18 +1,10 @@
 import { elementById } from "./Elements";
 import { checkMark, menuItem, showMenu } from "./Menus";
 import type { ShownInstance } from "./ShownInstance";
-import type { InsideItem } from "./View";
 
-// "Book.chapters" for "chapters :  a/Book -> a/Chapter".
-function fieldName({ name, title }: InsideItem): string {
-    const sig = title.slice(title.indexOf(" :  ") + 4).split(" -> ")[0];
-    return sig.slice(sig.lastIndexOf("/") + 1) + "." + name;
-}
-
-/** The menus with the types that are projected and with the relations that are drawn inside. */
+/** The menu with the types that are projected and with what the graphs show. */
 export class ProjectionMenus {
     private readonly projectionMenu = elementById("projectionMenu");
-    private readonly insideMenu = elementById("insideMenu");
 
     constructor(private readonly instance: ShownInstance) {}
 
@@ -27,21 +19,6 @@ export class ProjectionMenus {
         const orders = (projection.orderedSigs ?? []).map(({ name, on }, index) =>
             this.item(on, "Steps from each " + name + " to the next", { action: "orderedSig", index }));
         this.open(this.projectionMenu, button, [...types, ...orders, ...this.choices()]);
-    }
-
-    // The button for the relations whose atoms are drawn inside each other or
-    // can be, which Java does not have.
-    insideButton(items: InsideItem[], label: string): HTMLButtonElement {
-        const count = items.filter(item => item.on).length, button = document.createElement("button");
-        button.id = "inside";
-        button.textContent = label + ": " + (count === 0 ? "none" : count === 1 ? "1 relation" : count + " relations");
-        button.title = "Draw the atoms of a relation inside each other";
-        button.addEventListener("click", () => this.open(this.insideMenu, button, items.map(item => {
-            const row = this.item(item.on, fieldName(item), { action: "drawInside", relations: { [item.title]: !item.on } });
-            row.title = item.title;
-            return row;
-        })));
-        return button;
     }
 
     // Hides what is the same in the states shown, and the changes that the

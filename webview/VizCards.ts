@@ -3,6 +3,7 @@
 // after a step have the same layout, so that an atom is at the same place in both.
 import { alignRows } from "./AlignedRows";
 import { AtomChanges, type StepChange } from "./AtomChanges";
+import type { CardDrag } from "./CardDrag";
 import type { GraphState } from "./Graph";
 import { GraphArrows } from "./GraphArrows";
 import { FoldedParts } from "./FoldedParts";
@@ -104,7 +105,7 @@ export class VizCards {
         panes.forEach(pane => pane.limitCardWidth(GraphView.readableWidth(pane.div.clientWidth) - 2));
         const changes = new AtomChanges(this.stepChanges, panes);
         panes.forEach((pane, i) => {
-            new PaneMouse(pane, this.view, (atom, distance) => this.moveCard(atom, distance));
+            new PaneMouse(pane, this.view, card => this.dragOf(card));
             new PaneCards(pane, changes, i === 1, this).add();
         });
         for (const [atom, card] of panes[0]?.roots ?? []) {
@@ -146,6 +147,11 @@ export class VizCards {
             pane.placeCards(this.places!.places);
         const drawings = this.panes.map(pane => new PaneArrows(pane, this.arrows!.in(pane), this.places!));
         drawings.forEach(drawing => drawing.draw());
+    }
+
+    private dragOf(card: HTMLElement): CardDrag {
+        const { atom } = card.closest<HTMLElement>(".root")!.dataset;
+        return { move: distance => this.moveCard(atom!, this.view.inGraph(distance)), stop: () => {} };
     }
 
     private moveCard(atom: string, { x, y }: Point): void {

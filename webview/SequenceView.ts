@@ -1,4 +1,6 @@
+import type { ContainmentChoice } from "./ContainmentDrag";
 import { element, elementById, textButton } from "./Elements";
+import { menuItem, openMenuBelow } from "./Menus";
 import { SequenceDiagram } from "./SequenceDiagram";
 import { withMainArrows } from "./SequenceMainArrows";
 import { SequencePicture } from "./SequencePicture";
@@ -10,10 +12,10 @@ import type { Trace, View } from "./View";
 import { withWrittenPlaces } from "./WrittenSequence";
 
 /** The Sequence view: a picture of the shown step beside the diagram of all steps. */
-export class SequenceView {
+export class SequenceView implements ContainmentChoice {
     private static readonly millisecondsPerStep = 1700;
     private readonly container = elementById("sequence");
-    private readonly picture = new SequencePicture(this.container);
+    private readonly picture = new SequencePicture(this.container, this);
     private readonly diagram: SequenceDiagram;
     private timer: number | undefined;
     private shownId: number | undefined;
@@ -47,6 +49,18 @@ export class SequenceView {
         this.diagram.show(sequence, trace, this.hasDetails);
         // The lines below the name of the step and below the heads of the columns are at the same height.
         this.container.style.setProperty("--heads", this.diagram.headsHeight + "px");
+    }
+
+    /** The extension makes the sentence active in the .view file. With several sentences, the user chooses one. */
+    contain(sentences: string[], whole: HTMLElement): void {
+        const choose = (sentence: string) => this.instance.post("changeViewFile", { sentence });
+        if (sentences.length === 1)
+            return choose(sentences[0]);
+        openMenuBelow(elementById("containmentMenu"), whole, sentences.map(sentence => menuItem(sentence, () => choose(sentence))));
+    }
+
+    takeOut(part: string, whole: string): void {
+        this.instance.post("changeViewFile", { part, whole });
     }
 
     private detailsButton(): HTMLElement {

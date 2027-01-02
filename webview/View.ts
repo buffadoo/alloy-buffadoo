@@ -28,20 +28,12 @@ export interface TypePanel {
     right: boolean;
 }
 
-export interface InsideItem {
-    name: string;
-    title: string;
-    on: boolean;
-}
-
 /** The choices of the projection menu. A choice that the instance does not have is null. */
 export interface Projection {
     text: string;
     items: { name: string, on: boolean }[];
     /** The ordered sigs whose atoms are shown as the states of a trace, or can be. */
     orderedSigs?: { name: string, on: boolean }[];
-    /** The relations whose atoms are drawn inside each other or can be. */
-    inside?: InsideItem[];
     changesOnly: boolean | null;
     predicateChangesOnly: boolean | null;
     showsSigs: boolean | null;
@@ -190,6 +182,14 @@ export interface Sequence {
 export interface WrittenPicture {
     things: SequenceThing[];
     states: SequenceBox[][];
+    containments: Containment[];
+}
+
+/** A sentence that the .view file can have, such as "Room contains Guest (inside)", with the names of the things that it is about. */
+export interface Containment {
+    sentence: string;
+    parts: string[];
+    wholes: string[];
 }
 
 export interface View {

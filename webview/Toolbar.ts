@@ -15,14 +15,13 @@ export class Toolbar {
 
     show(buttons: ActionItem[], projection: Projection): void {
         this.toolbar.replaceChildren(...buttons.filter(b => b.visible).flatMap(b => {
-            const { inside, changesOnly } = projection, isLimited = b.name === "projection" && changesOnly;
+            const isLimited = b.name === "projection" && projection.changesOnly;
             const button = this.buttonOf(b, b.text + (isLimited ? ", only what changed" : ""));
             if (b.name === "tree")
                 return [button, element("div", "divider")];
-            if (b.name !== "projection")
-                return [button];
-            button.id = "projection";
-            return [button, ...(inside && inside.length > 0 ? [this.projectionMenus.insideButton(inside, "Draw inside")] : [])];
+            if (b.name === "projection")
+                button.id = "projection";
+            return [button];
         }));
     }
 

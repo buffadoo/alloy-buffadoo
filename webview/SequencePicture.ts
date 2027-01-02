@@ -1,11 +1,12 @@
 import { AtomChanges } from "./AtomChanges";
 import type { CardActions } from "./CardActions";
+import { type ContainmentChoice, ContainmentDrag } from "./ContainmentDrag";
 import { element } from "./Elements";
 import { FoldedParts } from "./FoldedParts";
 import type { GraphState } from "./Graph";
 import { GraphPane } from "./GraphPane";
 import { GraphView } from "./GraphView";
-import type { Layout, Size } from "./Layout";
+import type { Layout, Point, Size } from "./Layout";
 import { PaneCards } from "./PaneCards";
 import { PaneMouse } from "./PaneMouse";
 import { SequenceGraphs } from "./SequenceGraphs";
@@ -35,7 +36,7 @@ export class SequencePicture implements CardActions {
     private layout: { trace: string, heights: Map<string, number>, places: Layout } | undefined;
 
     /** The container has the picture and the diagram beside it. */
-    constructor(private readonly container: HTMLElement) {
+    constructor(private readonly container: HTMLElement, private readonly choice: ContainmentChoice) {
         new ResizeObserver(() => this.layOutAgain()).observe(container);
     }
 
@@ -72,7 +73,11 @@ export class SequencePicture implements CardActions {
         this.addCards(pane, changes);
         pane.keepHeights(this.layout.heights);
         pane.placeCards(layout.places);
-        new PaneMouse(pane, this.view, () => {});
+        const { containments } = this.sequence.picture;
+        const possible = { containments, inGraph: (distance: Point) => this.view.inGraph(distance), choice: this.choice };
+        new PaneMouse(pane, this.view, card => ContainmentDrag.of(card, pane, possible));
+        for (const [atom, card] of pane.cards)
+            card.classList.toggle("draggable", containments.some(({ parts }) => parts.includes(atom)));
         this.view.panes = [pane];
         this.view.drawing = layout;
         this.view.show(this.div);
