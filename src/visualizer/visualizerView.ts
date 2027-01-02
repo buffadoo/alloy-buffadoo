@@ -8,7 +8,7 @@ export interface VisualizerView {
     mode: string;
     /** The trace, with the number of the state before the shown step. */
     variables?: { before: number } | null;
-    sequence?: { picture?: PlaceFileView | null } | null;
+    sequence?: { picture: ViewFileProblems } | null;
     projection: {
         showsSigs?: boolean | null;
         predicateChangesOnly?: boolean | null;
@@ -17,9 +17,15 @@ export interface VisualizerView {
     };
 }
 
-/** What the server tells about the place file of the model. */
-export interface PlaceFileView {
+/** A view file and the text that the server derives for it. */
+export interface DerivedViewFile {
     file: string;
+    text: string;
+}
+
+/** What the server tells about the view file of the model. The file is null when there is none. */
+export interface ViewFileProblems {
+    file: string | null;
     problems: { line: number, text: string }[];
 }
 

@@ -11,7 +11,7 @@ import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
 import { InsideChoices } from './insideChoices';
 import { ModelPlace } from './modelPlace';
-import { PlaceFile } from './placeFile';
+import { ViewFile } from './viewFile';
 import { RunContent } from './runContent';
 import { ServerLayout } from './serverLayout';
 import { StepHighlight } from './stepHighlight';
@@ -49,7 +49,7 @@ export class VisualizerPanel {
     private readonly instanceContent: InstanceContent;
     private readonly runContent: RunContent;
     /** Drawing nothing else inside makes the server read the file again and send the view. */
-    private readonly placeFile = new PlaceFile(() => this.doIfShown({ action: 'drawInside', relations: {} }));
+    private readonly viewFile = new ViewFile(() => this.doIfShown({ action: 'drawInside', relations: {} }));
     private readonly serverLayout = new ServerLayout(on => this.doIfShown({ action: 'layout', on }));
 
     constructor(
@@ -90,6 +90,7 @@ export class VisualizerPanel {
             copyRun: data => this.sendRunToCopy(data),
             openStepSource: ({ id }) => this.stepHighlight.openSource(id),
             copyRunText: data => vscode.env.clipboard.writeText(data.text),
+            createViewFile: () => this.createViewFile(),
             saveImages: data => this.instanceContent.saveImages(data),
             copyFailed: data => this.copyText(data)
         }));
@@ -178,7 +179,7 @@ export class VisualizerPanel {
         }
         if (view.file)
             panel.title = `Visualizer: ${path.basename(view.file)}`;
-        this.placeFile.noteView(view.model, view.sequence?.picture);
+        this.viewFile.noteView(view.model, view.sequence?.picture);
         this.restoreMode(view);
         if (this.takesFocus)
             panel.reveal(panel.viewColumn, false);
@@ -193,6 +194,17 @@ export class VisualizerPanel {
         void this.stepHighlight.show(view);
         if (this.instanceQueue.complete())
             this.results.markFile(view.file);
+    }
+
+    /** Creates the .view file of the model, or opens the existing one, beside the picture. */
+    private async createViewFile(): Promise<void> {
+        if (this.shownId === undefined)
+            return;
+        try {
+            await this.modelPlace.open(await ViewFile.create(await this.requests.derivedViewFile(this.shownId)));
+        } catch (error) {
+            void vscode.window.showWarningMessage('The .view file was not opened. ' + String(error));
+        }
     }
 
     private async sendInstanceToCopy(): Promise<void> {

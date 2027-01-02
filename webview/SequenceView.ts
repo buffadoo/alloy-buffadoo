@@ -41,7 +41,7 @@ export class SequenceView {
             this.playFrom(trace);
         const { before, after } = trace, nextOf = (state: number) => stateAfter(trace, state), isEnd = isEndOfTrace(trace, before);
         const sequence = this.hasDetails ? allArrows : withMainArrows(allArrows, nextOf);
-        this.shownStep.replaceChildren(element("div", "sequence-number", isEnd ? "At the end" : `Step ${before + 1} of ${stepCount(trace)}`, this.playButton(trace), this.detailsButton()),
+        this.shownStep.replaceChildren(element("div", "sequence-number", isEnd ? "At the end" : `Step ${before + 1} of ${stepCount(trace)}`, this.playButton(trace), this.detailsButton(), this.viewFileButton()),
             element("div", "sequence-name", isEnd ? "" : stepNameText(trace, before)));
         this.picture.show(withWrittenPlaces(sequence), { before, after, nextOf, traceValues: trace.isTla ? TlaTraceValues.of(trace) : undefined });
         this.diagram.show(sequence, trace, this.hasDetails);
@@ -54,6 +54,11 @@ export class SequenceView {
             this.hasDetails = !this.hasDetails;
             this.show(this.instance.view!);
         }, "fold");
+    }
+
+    private viewFileButton(): HTMLElement {
+        return textButton("Create View File", "Create the .view file of the model, or open the existing one", () =>
+            this.instance.post("createViewFile"), "fold");
     }
 
     private playButton(trace: Trace): HTMLElement {

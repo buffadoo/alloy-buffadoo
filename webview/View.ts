@@ -182,16 +182,14 @@ export interface Sequence {
     states: SequenceBox[][];
     /** For the step from each state, its arrows between the numbers of two things. */
     steps: SequenceArrow[][];
-    /** The cards as the place file of the model tells. Null without that file. */
-    picture?: WrittenPicture | null;
+    /** The cards with the containment that the file beside the model defines. */
+    picture: WrittenPicture;
 }
 
-/** The cards of a trace as the place file of its model tells. The things are those of the sequence, and then places without other values. */
+/** The cards of a trace with the containment that the file beside its model defines. The things are those of the sequence, and then places without other values. */
 export interface WrittenPicture {
     things: SequenceThing[];
     states: SequenceBox[][];
-    /** The numbers of the things without a card. */
-    hidden: number[];
 }
 
 export interface View {

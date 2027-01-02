@@ -48,7 +48,6 @@ export class ModernToolbar {
             ...(views.length > 0 ? [element("div", "views", ...views)] : []),
             ...(trace ? this.stepButtons(trace) : []), textSpan("", "space"),
             ...(mode === "table" ? this.changesButton(view) : []), ...this.copyButtons(),
-            ...(mode === "sequence" && trace && !trace.isTla ? this.insideButtons(view) : []),
             ...others.flatMap(b => b.name === "projection" ? this.projectionButtons(b, view) :
                 [this.buttonOf(b, otherNames[b.name] ?? sentenceCase(b.text))]),
             element("div", "last", ...this.newButtons(named(newNames)), textButton("\u22ef", "More", button => this.moreMenu.openBelow(button))));

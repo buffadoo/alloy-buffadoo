@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { LanguageClient } from 'vscode-languageclient/node';
 import { StepSource } from './stepSource';
-import { VisualizerAction } from './visualizerView';
+import { DerivedViewFile, VisualizerAction } from './visualizerView';
 
 /** What the server answers to VizExport. An alert of Java Alloy comes back as "message". */
 export interface ExportAnswer {
@@ -22,6 +22,10 @@ export class VisualizerRequests {
 
     notify(method: string, parameters: unknown): void {
         void this.client.sendNotification(method, parameters);
+    }
+
+    derivedViewFile(id: number): Promise<DerivedViewFile> {
+        return this.client.sendRequest('VizExport', { id, export: 'viewFile' });
     }
 
     async export(parameters: { id: number, export: string, [option: string]: unknown }): Promise<ExportAnswer | null> {

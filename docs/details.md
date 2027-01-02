@@ -186,36 +186,49 @@ In the last two formulas, `n` adds nothing to the meaning. It only shows that on
 - `OneChangeMore` is `AtMostOne -+-> AtMostTwo`. As long as there was at most one change, there are at most two changes one state later. Vet finds no counterexample, because a step changes the light at most once.
 - `NoChangeMore` is `AtMostOne -+-> AtMostOne`. As long as there was at most one change, there is still at most one change one state later. Vet finds a counterexample for both specifications: the light goes on and then off. After the first step there was one change, and one state later there are two.
 
-## Choose what is drawn inside what
+## Define containment
 
-The view *Sequence* draws cards inside each other, such as a guest in a room. Vet finds from the model what is inside what. When you want something else, write it in a file beside the model with the same name and the extension `.view`. For `Hotel.als`, that is `Hotel.view`:
+Relations are considered to be associations by default. In the view *Sequence*, a thing with values has its own card, and its relations are values on the card. The keyword 'contains' shows a related atom within the parent card.
 
-```
-Lock in Room
-```
-
-Each lock is now drawn in its room. Vet still decides everything that the file does not tell. When you save the file, the picture changes. The steps and arrows beside the cards stay the same.
-
-| Line | What it does |
-|---|---|
-| `Guest in Room` | Draws each guest in the room that the model connects with the guest. |
-| `Guest in Room.inside` | Does the same with the field `inside`, when there are several connections. |
-| `Cars in place` | Draws each car in the value of its variable `place`, such as `"ferry"`. |
-| `Guest in view` | Draws each guest outside other cards. |
-| `Desk in nowhere` | Draws no card for the desk. |
-| `Card.room in nowhere` | Leaves the value `room` out of each card. |
-
-Alloy and TLA+ do not tell whether a field gives the parts of a thing or only a connection with another thing. Vet assumes that it gives parts, which is an aggregation, and draws them inside when each has one place. When a field is only a connection, write that it is an association:
+Containments are defined in a `.view` file beside the model, such as `Hotel.view` for `Hotel.als`. *Create View File* derives this file from the model and opens it. An existing file is opened and not changed.
 
 ```
-association Channel.link
+// Containment view of Hotel.als
+//
+// Relations are considered to be associations by default.
+// The keyword 'contains' shows a related atom within the parent card.
+// Comment out what does not apply.
+
+Hotel contains Room
+
+// Room contains Guest
 ```
 
-The linked device then has its own card, and the card of the channel shows the value of `link`. With `aggregation`, Vet draws the values inside also when it does not do so itself. In TLA+, write the name of the variable, such as `association holds`.
+The lines are grouped per sig, in the order of the model. A relation that can change is a comment. In TLA+, all relations can change, so all lines are comments.
 
-The first name is a sig in Alloy, and a constant or a definition of a set in TLA+. It can also be the name of one card. The text after `//` is a comment.
+The picture is updated when the file is saved. The steps and arrows do not depend on the file.
 
-A line that Vet cannot use changes nothing, and the editor shows the reason at that line.
+The syntax is `<whole> contains <part>`. Both are:
+
+- in Alloy, a sig or an atom;
+- in TLA+, a set that is a constant or a definition, an element or a value.
+
+The direction of the field in the model does not matter: `Room contains Lock` also applies to the field `installedIn` of `Lock`. A relation that cannot change has priority over one that can. When several relations remain, add the name of the field:
+
+```
+Room contains Guest (inside)
+```
+
+A TLA+ value can be a whole. For a variable `place` with the values `"west"` and `"ferry"`:
+
+```
+west contains Cars
+ferry contains Cars
+```
+
+With a definition `Places` of the set of values, one line is sufficient: `Places contains Cars`.
+
+Invalid lines are ignored and have a warning in the editor.
 
 ## When there is no answer
 

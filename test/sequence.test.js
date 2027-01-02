@@ -31,15 +31,14 @@ test("draws a thing that the steps only name when it has an arrow", () => {
     assert.deepStrictEqual(atoms([[{ from: 4, to: 0 }], [], []]), ["Tank", "Guest", "Desk", "Cook"]);
 });
 
-test("draws the cards as the place file tells", () => {
+test("draws the cards with the containment of the file", () => {
     const things = [...sequence.things, { name: "Safe", group: "", color: null }], states = sequence.states.map(([tank, guest, desk, key]) =>
         [tank, { ...guest, holder: inside(0, "") }, desk, key, box(undefined, inside(0, ""))]);
-    const written = withWrittenPlaces({ ...sequence, picture: { things, states, hidden: [2] } }), graphs = new SequenceGraphs(written);
+    const written = withWrittenPlaces({ ...sequence, picture: { things, states } }), graphs = new SequenceGraphs(written);
     const { boxes, edges } = graphs.graphOf(0, [0]);
-    assert.deepStrictEqual(boxes.map(({ atom, parts }) => [atom, parts.map(part => part.atom)]), [["Tank", ["Guest", "Safe"]], ["Key", []]]);
-    assert.deepStrictEqual(edges, []);
+    assert.deepStrictEqual(boxes.map(({ atom, parts }) => [atom, parts.map(part => part.atom)]), [["Tank", ["Guest", "Safe"]], ["Desk", ["Key"]]]);
+    assert.deepStrictEqual(edges.map(({ from, to }) => [from, to]), [["Desk", "Guest"]]);
     assert.deepStrictEqual([...graphs.changesBetween(0, 1).keys()], ["Key"]);
-    assert.strictEqual(withWrittenPlaces(sequence), sequence);
 });
 
 test("draws a thing that stays in its place above those that come and go", () => {
