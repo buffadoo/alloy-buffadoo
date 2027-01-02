@@ -1,6 +1,7 @@
 // The graphs and columns of the Sequence view: node --test test/sequence.test.js
 const test = require("node:test"), assert = require("node:assert");
 const { SequenceGraphs } = require("../out/test/webview/SequenceGraphs.js");
+const { withWrittenPlaces } = require("../out/test/webview/WrittenSequence.js");
 const { withMainArrows } = require("../out/test/webview/SequenceMainArrows.js");
 const { SequenceColumns } = require("../out/test/webview/SequenceColumns.js");
 
@@ -28,6 +29,24 @@ test("draws a thing that the steps only name when it has an arrow", () => {
     const atoms = steps => new SequenceGraphs({ ...withCook, steps }).graphOf(0, []).boxes.map(({ atom }) => atom);
     assert.deepStrictEqual(atoms(sequence.steps), ["Tank", "Guest", "Desk"]);
     assert.deepStrictEqual(atoms([[{ from: 4, to: 0 }], [], []]), ["Tank", "Guest", "Desk", "Cook"]);
+});
+
+test("draws the cards as the place file tells", () => {
+    const things = [...sequence.things, { name: "Safe", group: "", color: null }], states = sequence.states.map(([tank, guest, desk, key]) =>
+        [tank, { ...guest, holder: inside(0, "") }, desk, key, box(undefined, inside(0, ""))]);
+    const written = withWrittenPlaces({ ...sequence, picture: { things, states, hidden: [2] } }), graphs = new SequenceGraphs(written);
+    const { boxes, edges } = graphs.graphOf(0, [0]);
+    assert.deepStrictEqual(boxes.map(({ atom, parts }) => [atom, parts.map(part => part.atom)]), [["Tank", ["Guest", "Safe"]], ["Key", []]]);
+    assert.deepStrictEqual(edges, []);
+    assert.deepStrictEqual([...graphs.changesBetween(0, 1).keys()], ["Key"]);
+    assert.strictEqual(withWrittenPlaces(sequence), sequence);
+});
+
+test("draws a thing that stays in its place above those that come and go", () => {
+    const things = ["Room", "Guest", "Lock"].map(name => ({ name, group: "", color: null })), lock = box(undefined, inside(0, ""));
+    const states = [[box(), box(undefined, inside(0)), lock], [box(), box(), lock]];
+    const partsIn = state => new SequenceGraphs({ things, states, steps: [[], []] }).graphOf(state, []).boxes[0].parts.map(({ atom }) => atom);
+    assert.deepStrictEqual([partsIn(0), partsIn(1)], [["Lock", "Guest"], ["Lock"]]);
 });
 
 test("gives a card the name, the group and the values of a thing", () => {

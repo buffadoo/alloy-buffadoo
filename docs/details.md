@@ -186,6 +186,29 @@ In the last two formulas, `n` adds nothing to the meaning. It only shows that on
 - `OneChangeMore` is `AtMostOne -+-> AtMostTwo`. As long as there was at most one change, there are at most two changes one state later. Vet finds no counterexample, because a step changes the light at most once.
 - `NoChangeMore` is `AtMostOne -+-> AtMostOne`. As long as there was at most one change, there is still at most one change one state later. Vet finds a counterexample for both specifications: the light goes on and then off. After the first step there was one change, and one state later there are two.
 
+## Choose what is drawn inside what
+
+The view *Sequence* draws cards inside each other, such as a guest in a room. Vet finds from the model what is inside what. When you want something else, write it in a file beside the model with the same name and the extension `.view`. For `Hotel.als`, that is `Hotel.view`:
+
+```
+Lock in Room
+```
+
+Each lock is now drawn in its room. Vet still decides everything that the file does not tell. When you save the file, the picture changes. The steps and arrows beside the cards stay the same.
+
+| Line | What it does |
+|---|---|
+| `Guest in Room` | Draws each guest in the room that the model connects with the guest. |
+| `Guest in Room.inside` | Does the same with the field `inside`, when there are several connections. |
+| `Cars in place` | Draws each car in the value of its variable `place`, such as `"ferry"`. |
+| `Guest in view` | Draws each guest outside other cards. |
+| `Desk in nowhere` | Draws no card for the desk. |
+| `Card.room in nowhere` | Leaves the value `room` out of each card. |
+
+The first name is a sig in Alloy, and a constant or a definition of a set in TLA+. It can also be the name of one card. The text after `//` is a comment.
+
+A line that Vet cannot use changes nothing, and the editor shows the reason at that line.
+
 ## When there is no answer
 
 | Message | What to do |

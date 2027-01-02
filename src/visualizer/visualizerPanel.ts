@@ -11,6 +11,7 @@ import { InstanceContent } from './instanceContent';
 import { InstanceQueue } from './instanceQueue';
 import { InsideChoices } from './insideChoices';
 import { ModelPlace } from './modelPlace';
+import { PlaceFile } from './placeFile';
 import { RunContent } from './runContent';
 import { ServerLayout } from './serverLayout';
 import { StepHighlight } from './stepHighlight';
@@ -47,6 +48,8 @@ export class VisualizerPanel {
     private readonly instanceQueue: InstanceQueue;
     private readonly instanceContent: InstanceContent;
     private readonly runContent: RunContent;
+    /** Drawing nothing else inside makes the server read the file again and send the view. */
+    private readonly placeFile = new PlaceFile(() => this.doIfShown({ action: 'drawInside', relations: {} }));
     private readonly serverLayout = new ServerLayout(on => this.doIfShown({ action: 'layout', on }));
 
     constructor(
@@ -175,6 +178,7 @@ export class VisualizerPanel {
         }
         if (view.file)
             panel.title = `Visualizer: ${path.basename(view.file)}`;
+        this.placeFile.noteView(view.model, view.sequence?.picture);
         this.restoreMode(view);
         if (this.takesFocus)
             panel.reveal(panel.viewColumn, false);

@@ -8,12 +8,19 @@ export interface VisualizerView {
     mode: string;
     /** The trace, with the number of the state before the shown step. */
     variables?: { before: number } | null;
+    sequence?: { picture?: PlaceFileView | null } | null;
     projection: {
         showsSigs?: boolean | null;
         predicateChangesOnly?: boolean | null;
         changesOnly?: boolean | null;
         lightColors?: boolean;
     };
+}
+
+/** What the server tells about the place file of the model. */
+export interface PlaceFileView {
+    file: string;
+    problems: { line: number, text: string }[];
 }
 
 /** The parameter of the server's VizAction. */
