@@ -121,7 +121,7 @@ function versionTextForPackaging(program, options = {}) {
         try {
             return execFileSync(program, ['--version'], { encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'pipe'] });
         } catch (error) {
-            throw new Error(`Could not run ${program} --version: ${error.message}`);
+            throw new Error(`Could not run ${program} --version: ${error.message}`, { cause: error });
         }
     }
     const sidecar = versionSidecarPath(program);
